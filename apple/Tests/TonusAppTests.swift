@@ -3620,7 +3620,7 @@ final class TonusAppTests: XCTestCase {
         XCTAssertEqual(store.localizedInputDeviceName("Display Built-in Microphone"), "Display Built-in Microphone")
     }
 
-    func testDemoStoppedPreviewAndPauseResumePositionBpmCreditAndReset() throws {
+    func testDemoStoppedPreviewAndPauseResumePositionBpmCreditAndReset() async throws {
         let t0 = Date(timeIntervalSince1970: 1_798_500_000)
         let clock = Mutex(t0)
         let cmds = Mutex<[UInt32]>([])
@@ -3645,11 +3645,13 @@ final class TonusAppTests: XCTestCase {
         let slots = store.trainerSlotDisplays()
         XCTAssertGreaterThanOrEqual(slots.count, 4)
 
-        // 1. Stopped preview: previews clicked chord without starting playback.
+        // 1. Stopped preview: previews clicked chord without starting playback, and survives polling frames.
         store.previewTrainerChordSlot(3, slot: slots[3])
         XCTAssertFalse(store.trainerPlaying)
         XCTAssertFalse(store.trainerPaused)
         XCTAssertEqual(store.inspectedChordSlot, 3)
+        store.observeFrame(.empty)
+        XCTAssertEqual(store.inspectedChordSlot, 3, "stopped preview must survive observeFrame polls")
         XCTAssertEqual(chordsAuditioned.withLock { $0.count }, 1)
         XCTAssertEqual(
             TonusChordText.demoDisplaySlotIndex(slotCount: slots.count, playing: false, paused: false, activeChordSlot: 0, inspectedChordSlot: store.inspectedChordSlot),
@@ -3736,11 +3738,14 @@ final class TonusAppTests: XCTestCase {
 
         // 4. Real DSP engine pause/resume preserves slot and rescales countdown on BPM change while paused.
         let engine = try TonusEngineHandle()
-        let config = store.buildTrainerParams()
-        try engine.configureTrainer(config)
+        store.trainerBpm = 60
+        try engine.configureTrainer(store.buildTrainerParams())
         try engine.trainerTransport(0)
-        var buf = [Float](repeating: 0, count: 512)
-        for _ in 0..<(48_000 / 512) {
+        var buf = [Float](repeating: 0, count: 256)
+        _ = try engine.processSynthOnly(synthOut: &buf)
+        let startStep = engine.readTrainerFrame().activeStep
+        // Advance ~12,000 frames (halfway through 60 BPM 8th-note step = 24,000 frames).
+        for _ in 0..<(12_000 / 256) {
             _ = try engine.processSynthOnly(synthOut: &buf)
         }
         try engine.trainerTransport(3)
@@ -3750,17 +3755,23 @@ final class TonusAppTests: XCTestCase {
         XCTAssertTrue(pausedSnap.paused)
         XCTAssertEqual(pausedSnap.pulse(for: 0), 0)
 
-        store.trainerBpm = 180
+        store.trainerBpm = 120
         try engine.configureTrainer(store.buildTrainerParams())
         _ = try engine.processSynthOnly(synthOut: &buf)
         let afterBpm = engine.readTrainerFrame()
         XCTAssertTrue(afterBpm.paused)
-        XCTAssertEqual(afterBpm.currentBpmMilli, 180_000)
+        XCTAssertEqual(afterBpm.currentBpmMilli, 120_000)
         XCTAssertEqual(afterBpm.activeChordSlot, pausedSnap.activeChordSlot)
         XCTAssertEqual(afterBpm.activeStep, pausedSnap.activeStep)
 
         try engine.trainerTransport(4)
-        _ = try engine.processSynthOnly(synthOut: &buf)
+        var framesToNext = 0
+        for _ in 0..<200 {
+            _ = try engine.processSynthOnly(synthOut: &buf)
+            framesToNext += 256
+            if engine.readTrainerFrame().activeStep != startStep { break }
+        }
+        XCTAssertTrue(framesToNext > 1_000 && framesToNext < 10_000, "expected rescaled countdown ~6k frames after 2x BPM change while paused, got \(framesToNext)")
         let resumedSnap = engine.readTrainerFrame()
         XCTAssertTrue(resumedSnap.playing)
         XCTAssertFalse(resumedSnap.paused)
@@ -3769,5 +3780,27 @@ final class TonusAppTests: XCTestCase {
         let stoppedSnap = engine.readTrainerFrame()
         XCTAssertFalse(stoppedSnap.playing)
         XCTAssertFalse(stoppedSnap.paused)
+
+        // 5. Toggling microphone while paused cleanly stops trainer instead of leaving dead Resume state.
+        let micAuth = MockMicAuthorizer(status: .authorized)
+        let micStore = TonusStore(
+            micAuthorizer: micAuth,
+            inputDevicesProvider: { [] },
+            startEngineHandler: { _, _, _ in },
+            startOutputEngineHandler: { _, _ in },
+            isEngineRunningProvider: { true },
+            trainerTransportHandler: { _ in },
+            stopEngineHandler: {},
+            stateFileURL: makeTempStateURL()
+        )
+        micStore.selectedTab = .rhythms
+        micStore.trainerMode = .demo
+        micStore.toggleTrainerPlayback()
+        XCTAssertTrue(micStore.pauseTrainerPlayback())
+        XCTAssertTrue(micStore.trainerPlaying && micStore.trainerPaused)
+        let micOk = await micStore.startMic()
+        XCTAssertTrue(micOk)
+        XCTAssertFalse(micStore.trainerPlaying)
+        XCTAssertFalse(micStore.trainerPaused)
     }
 }

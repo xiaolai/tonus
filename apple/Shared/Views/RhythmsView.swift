@@ -151,6 +151,7 @@ public struct RhythmsView: View {
         Toggle(store.t("practice", "progression", fallback: "Progression"), isOn: Binding(
             get: { store.useProgressionLoop },
             set: { val in
+                if store.trainerPaused { store.stopTrainerPlayback() }
                 store.useProgressionLoop = val
                 store.setInspectedChordSlot(nil)
                 if store.trainerPlaying { store.pushTrainerConfig() }
@@ -420,6 +421,7 @@ public struct RhythmsView: View {
     }
 
     private func selectProgression(_ prog: ProgressionDefModel) {
+        if store.trainerPaused { store.stopTrainerPlayback() }
         store.selectedProgressionId = prog.id
         store.setInspectedChordSlot(nil)
         store.trainerBpm = Double(prog.defaultBpm)

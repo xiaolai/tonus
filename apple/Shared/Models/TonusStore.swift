@@ -482,7 +482,7 @@ public final class TonusStore {
         if let id = selectedCapoVoicingId, !solvedVoicings.contains(where: { $0.id == id }) { selectedCapoVoicingId = nil }
     }
     public func selectChordInstrument(_ inst: TonusChordInstrumentKind) {
-        let changed = inst != chordInstrument; stopChordAudition(); chordInstrument = inst; chordVoicingIndex = 0; selectedCapoVoicingId = nil; selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil; if changed { inspectedChordSlot = nil }; stringMaterial = inst.defaultMaterial
+        let changed = inst != chordInstrument; stopChordAudition(); if changed && trainerPaused { stopTrainerPlayback() }; chordInstrument = inst; chordVoicingIndex = 0; selectedCapoVoicingId = nil; selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil; if changed { inspectedChordSlot = nil }; stringMaterial = inst.defaultMaterial
         let tid: String? = switch inst { case .ukuleleHighG: "ukulele-standard"; case .ukuleleLowG: "ukulele-low-g"; case .guitarStandard: (currentPreset?.shouldSyncChordInstrument == true && currentPreset?.instrument == "guitar") ? nil : "guitar-standard" }
         if let tid, tid != selectedPresetId, presets.contains(where: { $0.id == tid }) { selectedPresetId = tid; selectedStringIndex = 0; autoMode = true; tunerCapoFret = 0; capoDetectMode = false; capoEstimate = .empty; capoSetDetectModeAction(false); capoResetAction(); tunedStrings.removeAll() }
         audioEngine.updateRuntime(runtimeParams()); recomputeChords(); if chordLibCategory == .slash && activeChordVoicings.isEmpty { selectChordRoot(chordRootPC) }; if trainerPlaying { pushTrainerConfig() }; saveState()
@@ -620,7 +620,7 @@ public final class TonusStore {
         if let ns = kernel.snapshot() { pullSnap(ns) }; drainEffects()
     }
     public func selectInputDevice(_ id: String) {
-        selectedInputId = id; saveState(); guard micActive else { return }; let wm = metroRunning, wt = trainerPlaying && !trainerPaused; stopAudioEngine(); micActive = false; updatePollingState()
+        selectedInputId = id; saveState(); guard micActive else { return }; if trainerPaused { stopTrainerPlayback() }; let wm = metroRunning, wt = trainerPlaying && !trainerPaused; stopAudioEngine(); micActive = false; updatePollingState()
         do { updateMixAction(mixParams()); try startAudioEngine(runtimeParams(), metroParams(), validatedInputDeviceId()); rearmCapoDetectorAfterEngineStart(); micActive = true; rearmActiveTransports(wasMetro: wm, wasTrainer: wt); dismissAudioError() }
         catch { if wt { stopTrainerPlayback(recordCredit: false) }; if wm { metroRunning = false; if transportOwner == .metronome { transportOwner = .none } }; audioErrorNeedsMicSettings = false; audioErrorMessage = error.localizedDescription }
         updatePollingState()
@@ -628,7 +628,7 @@ public final class TonusStore {
     public func toggleMic() {
         if isSelfTesting { stopSelfTest() }
         if micActive {
-            micStartTask?.cancel(); micStartTask = nil; let wm = metroRunning, wt = trainerPlaying && !trainerPaused; stopAudioEngine(); micActive = false; clearCapoDetectState(); clearTunerPitchState(); stopChordAudition()
+            micStartTask?.cancel(); micStartTask = nil; if trainerPaused { stopTrainerPlayback() }; let wm = metroRunning, wt = trainerPlaying && !trainerPaused; stopAudioEngine(); micActive = false; clearCapoDetectState(); clearTunerPitchState(); stopChordAudition()
             if wm || wt { recoverOutputOnly(wasMetro: wm, wasTrainer: wt, surfaceError: true) } else { transportOwner = .none }
             updatePollingState()
         } else { stopChordAudition(); guard micStartTask == nil else { return }; micStartTask = Task { @MainActor [weak self] in guard let self else { return }; defer { self.micStartTask = nil }; _ = await self.startMic() } }
@@ -640,7 +640,7 @@ public final class TonusStore {
         case .notDetermined: let ok = await micAuthorizer.requestAccess(); guard !Task.isCancelled else { return false }; guard ok else { audioErrorNeedsMicSettings = true; audioErrorMessage = t("errors", "micDenied", fallback: Self.micDeniedErrorMessage); micActive = false; return false }
         case .denied, .restricted: audioErrorNeedsMicSettings = true; audioErrorMessage = t("errors", "micDenied", fallback: Self.micDeniedErrorMessage); micActive = false; return false
         }
-        let wm = metroRunning, wt = trainerPlaying && !trainerPaused
+        if trainerPaused { stopTrainerPlayback() }; let wm = metroRunning, wt = trainerPlaying && !trainerPaused
         do { updateMixAction(mixParams()); try startAudioEngine(runtimeParams(), metroParams(), validatedInputDeviceId()); rearmCapoDetectorAfterEngineStart(); tunedStrings.removeAll(); clearTunerPitchState(); micActive = true; rearmActiveTransports(wasMetro: wm, wasTrainer: wt); dismissAudioError(); updatePollingState(); return true }
         catch { audioErrorNeedsMicSettings = false; audioErrorMessage = error.localizedDescription; micActive = false; if (wm || wt) && !isAudioEngineRunning() { recoverOutputOnly(wasMetro: wm, wasTrainer: wt, surfaceError: false) }; updatePollingState(); return false }
     }

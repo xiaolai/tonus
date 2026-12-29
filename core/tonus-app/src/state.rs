@@ -1440,11 +1440,14 @@ impl AppState {
                     let slot = if v.is_null() { None } else { v.as_u64().map(|n| n as usize) };
                     self.trainer.set_inspected_chord_slot(slot);
                 }
+                let prev_playing = self.trainer.trainer_playing;
                 if let Some(v) = get_bool("trainer_playing") {
                     self.trainer.trainer_playing = v;
                     if !v {
                         self.trainer.trainer_paused = false;
-                        self.trainer.clear_inspected_chord_slot();
+                        if prev_playing {
+                            self.trainer.clear_inspected_chord_slot();
+                        }
                     }
                 }
                 if let Some(v) = get_bool("trainer_paused") {
@@ -1626,11 +1629,18 @@ mod tests {
         assert!(st.dispatch("select_preset", &sel).ok);
         assert_eq!(st.trainer.inspected_chord_slot, None);
 
-        // STOP clears both trainer_paused and inspected_chord_slot
+        // Stopped preview persists across repeated trainer_playing=false polls.
+        st.trainer.trainer_playing = false;
         assert!(st.dispatch("set_inspected_chord_slot", &p).ok);
-        let mut stop_sync = Map::new();
-        stop_sync.insert("trainer_playing".into(), json!(false));
-        assert!(st.dispatch("sync_snapshot_fields", &stop_sync).ok);
+        let mut poll_stopped = Map::new();
+        poll_stopped.insert("trainer_playing".into(), json!(false));
+        assert!(st.dispatch("sync_snapshot_fields", &poll_stopped).ok);
+        assert_eq!(st.trainer.inspected_chord_slot, Some(3));
+
+        // Transition true -> false (STOP) clears both trainer_paused and inspected_chord_slot.
+        st.trainer.trainer_playing = true;
+        st.trainer.trainer_paused = true;
+        assert!(st.dispatch("sync_snapshot_fields", &poll_stopped).ok);
         assert!(!st.trainer.trainer_paused);
         assert_eq!(st.trainer.inspected_chord_slot, None);
     }

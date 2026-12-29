@@ -718,8 +718,80 @@ test("WASM trainer pause/resume sets byte 22 and zeroes pulses, and Demo renders
     exp.tonus_wasm_dealloc(trainerPtr, 32);
     exp.tonus_wasm_free(handle);
   }
+  // Exercise real Demo click flow (pause at G, inspect F, resume from G) in compiled app.js.
   const appJsSrc = fs.readFileSync(path.join(WEB_ROOT, "dist", "app.js"), "utf8");
-  assert.ok(appJsSrc.includes("data-demo-slot"), "Demo chips must render clickable buttons");
-  assert.ok(appJsSrc.includes("trainer-stop-btn"), "Demo must render secondary Stop button while active");
-  assert.ok(appJsSrc.includes("previewingFormat"), "Demo must render localized previewingFormat badge");
+  const trainerJsSrc = fs.readFileSync(path.join(WEB_ROOT, "dist", "trainer.js"), "utf8");
+  const pickerJsSrc = fs.readFileSync(path.join(WEB_ROOT, "dist", "tuning_picker.js"), "utf8");
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tonus-web-pause-"));
+  try {
+    fs.writeFileSync(path.join(tmpDir, "package.json"), JSON.stringify({ type: "module" }));
+    fs.writeFileSync(path.join(tmpDir, "trainer.js"), trainerJsSrc);
+    fs.writeFileSync(path.join(tmpDir, "tuning_picker.js"), pickerJsSrc);
+    const probeSrc = appJsSrc.replace(/^applyQueryParams\(\);[\s\S]*$/m, "");
+    const driver = `
+${probeSrc}
+import fs from "node:fs";
+presets = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(REPO_ROOT, "contracts", "tunings_seed.json"))})).presets;
+const setTheory = (v) => { theory = v; };
+const setWorklet = (n) => { workletNode = n; };
+export { state, render, setTheory, setWorklet, startOrStopTrainer, pauseTrainerPlayback, resumeTrainerPlayback };
+`;
+    fs.writeFileSync(path.join(tmpDir, "probe.mjs"), driver);
+    const posted = [];
+    const handlers = new Map();
+    const demoSlotButtons = [0, 1, 2, 3].map((i) => ({
+      dataset: { demoSlot: String(i) },
+      addEventListener(ev, fn) { handlers.set(`demo-slot-${i}:${ev}`, fn); },
+    }));
+    const main = {
+      innerHTML: "",
+      querySelectorAll(sel) { return sel === "[data-demo-slot]" ? demoSlotButtons : []; },
+    };
+    globalThis.getComputedStyle = () => ({ getPropertyValue: () => "#34d399" });
+    globalThis.window = { addEventListener() {} };
+    globalThis.document = {
+      documentElement: { dataset: {} },
+      querySelectorAll: () => [],
+      getElementById(id) {
+        if (id === "app-main") return main;
+        if (id === "trainer-play-btn") return { addEventListener(ev, fn) { handlers.set(`play:${ev}`, fn); } };
+        if (id === "trainer-stop-btn") return { addEventListener(ev, fn) { handlers.set(`stop:${ev}`, fn); } };
+        return null;
+      },
+    };
+    globalThis.fetch = async () => ({ ok: false, arrayBuffer: async () => new ArrayBuffer(0) });
+    globalThis.AudioContext = class { constructor() { this.audioWorklet = { addModule: async () => {} }; } createMediaStreamSource() { return { connect() {}, disconnect() {} }; } async close() {} };
+    globalThis.AudioWorkletNode = class { constructor() { this.port = { postMessage(m) { posted.push(m); } }; } connect() { queueMicrotask(() => this.port.onmessage({ data: { type: "ready" } })); } disconnect() {} };
+    const mod = await import(path.join(tmpDir, "probe.mjs"));
+    mod.setTheory({ queryChords, patterns: bundle.patterns, progressions: bundle.progressions, presets: bundle.practice_presets });
+    mod.setWorklet({ port: { postMessage(m) { posted.push(m); } } });
+    mod.state.tab = "rhythms";
+    mod.state.trainerMode = "demo";
+    mod.state.useProgression = true;
+    mod.state.progressionId = "pop-1564";
+    mod.state.trainerPlaying = true;
+    mod.state.trainerPaused = false;
+    mod.state.trainerFrame = { ...mod.state.trainerFrame, playing: true, paused: false, activeChordSlot: 1, nextChordSlot: 2 };
+    mod.render();
+
+    // Click slot 3 (F) while playing at slot 1 (G) -> pauses (cmd 3), keeps held slot 1, shows preview badge.
+    handlers.get("demo-slot-3:click")();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(mod.state.trainerPaused, true);
+    assert.equal(mod.state.inspectedChordSlot, 3);
+    assert.equal(mod.state.trainerFrame.activeChordSlot, 1);
+    assert.ok(posted.some((m) => m.type === "trainerTransport" && m.cmd === 3));
+    assert.ok(main.innerHTML.includes("Previewing F · Paused at G"));
+    assert.ok(main.innerHTML.includes('data-paused-slot="true"'));
+
+    // Click Resume -> sends cmd 4, clears inspected slot, keeps activeChordSlot at 1.
+    handlers.get("play:click")();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(mod.state.trainerPaused, false);
+    assert.equal(mod.state.inspectedChordSlot, null);
+    assert.equal(mod.state.trainerFrame.activeChordSlot, 1);
+    assert.ok(posted.some((m) => m.type === "trainerTransport" && m.cmd === 4));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
