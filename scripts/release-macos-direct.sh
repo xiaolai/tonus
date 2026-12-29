@@ -9,8 +9,8 @@ set -euo pipefail
 #   scripts/release-macos-direct.sh [options]
 #
 # Options:
-#   --version <ver>           MARKETING_VERSION (default: 1.0.3)
-#   --build-number <n>        CURRENT_PROJECT_VERSION (default: 4)
+#   --version <ver>           MARKETING_VERSION (default: 1.0.4)
+#   --build-number <n>        CURRENT_PROJECT_VERSION (default: 5)
 #   --identity <name>         Codesigning identity (default: Developer ID Application: XIAOLAI LI (G5AR6VCNMA))
 #   --notary-profile <prof>   xcrun notarytool keychain profile (default: legiod-pando-notary)
 #   --skip-notary             Skip notarization and stapling even when signing
@@ -22,8 +22,8 @@ set -euo pipefail
 #   -h, --help                Show this help
 
 ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
-VERSION="1.0.3"
-BUILD_NUMBER="4"
+VERSION="1.0.4"
+BUILD_NUMBER="5"
 SIGN_IDENTITY="${TONUS_SIGN_IDENTITY:-Developer ID Application: XIAOLAI LI (G5AR6VCNMA)}"
 NOTARY_PROFILE="${TONUS_NOTARY_PROFILE:-legiod-pando-notary}"
 SKIP_NOTARY=0

@@ -14,8 +14,8 @@ set -euo pipefail
 #
 # Options:
 #   --team-id <id>       Apple Developer Team ID (defaults to $APPLE_TEAM_ID)
-#   --version <ver>      MARKETING_VERSION (default: 1.0.3)
-#   --build-number <n>   CURRENT_PROJECT_VERSION (default: 4)
+#   --version <ver>      MARKETING_VERSION (default: 1.0.4)
+#   --build-number <n>   CURRENT_PROJECT_VERSION (default: 5)
 #   --platform <p>       macos | ios | both (default: both)
 #   --output <dir>       Output directory (default: dist/apple-mas)
 #   --archive-only       Stop after creating & verifying .xcarchive(s) (preserves existing exports)
@@ -25,8 +25,8 @@ set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 TEAM_ID="${APPLE_TEAM_ID:-}"
-VERSION="1.0.3"
-BUILD_NUMBER="4"
+VERSION="1.0.4"
+BUILD_NUMBER="5"
 PLATFORM="both"
 OUT_DIR="$ROOT_DIR/dist/apple-mas"
 ARCHIVE_ONLY=0
