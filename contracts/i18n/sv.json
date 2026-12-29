@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Kapo %d (%@)",
     "muteClickHelp": "Tysta eller återställ klick",
-    "muteGuitarHelp": "Tysta eller återställ gitarr"
+    "muteGuitarHelp": "Tysta eller återställ gitarr",
+    "pause": "Pausa",
+    "resume": "Återuppta",
+    "playPauseHelp": "Spela, pausa eller återuppta övningsloop (Mellanslag)",
+    "previewingFormat": "Förhandsvisar %@ · Pausad vid %@",
+    "playbackError": "Uppspelningen misslyckades. Försök igen."
   },
   "rhythms": {
     "title": "Högerhandsmönster",

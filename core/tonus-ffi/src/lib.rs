@@ -251,7 +251,7 @@ fn pack_trainer_frame(tf: TrainerFrame) -> [u32; 8] {
         w2,
         tf.practice_bar,
         tf.current_bpm_milli,
-        tf.last_onset_err_ms as u16 as u32,
+        (tf.last_onset_err_ms as u16 as u32) | ((tf.paused as u32) << 16),
         u32::from_le_bytes([p[0], p[1], p[2], p[3]]),
         u32::from_le_bytes([p[4], p[5], p[6], p[7]]),
     ]
@@ -275,7 +275,8 @@ fn unpack_trainer_frame(w: [u32; 8]) -> TonusTrainerFrame {
         practice_bar: w[3],
         current_bpm_milli: w[4],
         last_onset_err_ms: (w[5] & 0xFFFF) as u16 as i16,
-        _pad0: [0; 2],
+        paused: ((w[5] >> 16) & 0xFF) as u8,
+        _pad0: 0,
         string_pulse_q8: [
             p_lo[0], p_lo[1], p_lo[2], p_lo[3],
             p_hi[0], p_hi[1], p_hi[2], p_hi[3],
@@ -369,7 +370,7 @@ pub struct TonusEngine {
     control_mu: Mutex<ControlState>,
     sample_bank_mask: AtomicU8,
     has_rendered: AtomicBool,
-    /// Pre-first-render transport state override: 0=none, 1=stopped, 2=playing.
+    /// Pre-first-render transport state override: 0=none, 1=stopped, 2=playing, 3=paused.
     pending_trainer_playing: AtomicU8,
     /// Lock-free priority Stop/Reset slots packed as `(seq << 2) | cmd` (0 = empty).
     urgent_metro_cmd: AtomicU64,
@@ -451,6 +452,12 @@ impl TonusEngine {
                     }
                     1 | 2 => {
                         self.pending_trainer_playing.store(1, Ordering::Release);
+                    }
+                    3 if self.pending_trainer_playing.load(Ordering::Relaxed) == 2 => {
+                        self.pending_trainer_playing.store(3, Ordering::Release);
+                    }
+                    4 if self.pending_trainer_playing.load(Ordering::Relaxed) == 3 => {
+                        self.pending_trainer_playing.store(2, Ordering::Release);
                     }
                     _ => {}
                 }
@@ -545,7 +552,7 @@ impl TonusEngine {
             }
             EngineCommand::ConfigureTrainer(cfg) => pipeline.configure_trainer(cfg),
             EngineCommand::TrainerTransport(cmd) => {
-                if cmd <= 2 {
+                if cmd <= 4 {
                     self.last_trainer_cmd_seq.store(seq, Ordering::Relaxed);
                     self.last_metro_cmd_seq.store(seq, Ordering::Relaxed);
                 }
@@ -948,7 +955,8 @@ pub struct TonusTrainerFrame {
     pub practice_bar: u32,
     pub current_bpm_milli: u32,
     pub last_onset_err_ms: i16,
-    pub _pad0: [u8; 2],
+    pub paused: u8,
+    pub _pad0: u8,
     pub string_pulse_q8: [u8; 8],
 }
 
@@ -1795,7 +1803,7 @@ pub unsafe extern "C" fn tonus_trainer_transport(
         if engine.is_null() {
             return TonusStatus::TonusErrNullPtr;
         }
-        if cmd > 2 {
+        if cmd > 4 {
             return TonusStatus::TonusErrInvalidArg;
         }
         unsafe { &*engine }.enqueue(EngineCommand::TrainerTransport(cmd as u8))
@@ -1815,9 +1823,89 @@ pub unsafe extern "C" fn tonus_trainer_get_frame(
         let pending = eng.pending_trainer_playing.load(Ordering::Acquire);
         let mut frame = unpack_trainer_frame(eng.trainer_snap.read());
         if !eng.has_rendered.load(Ordering::Acquire) && pending != 0 {
-            frame.playing = if pending == 2 { 1 } else { 0 };
+            match pending {
+                2 => {
+                    frame.playing = 1;
+                    frame.paused = 0;
+                }
+                3 => {
+                    frame.playing = 1;
+                    frame.paused = 1;
+                }
+                _ => {
+                    frame.playing = 0;
+                    frame.paused = 0;
+                }
+            }
         }
         unsafe { *out_frame = frame; }
         TonusStatus::TonusOk
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn trainer_frame_abi_size_remains_32_bytes_and_urgent_stop_overrides_pause() {
+        assert_eq!(std::mem::size_of::<TonusTrainerFrame>(), 32);
+
+        let ecfg = TonusEngineConfig {
+            sample_rate_hz: 48_000,
+            max_block_frames: 512,
+            a4_milli_hz: 440_000,
+            instrument: 0,
+            string_material: 0,
+            temperament: 0,
+            route_is_speaker: 1,
+        };
+        let mut ptr: *mut TonusEngine = std::ptr::null_mut();
+        assert_eq!(unsafe { tonus_engine_new(&ecfg, &mut ptr) }, TonusStatus::TonusOk);
+        assert!(!ptr.is_null());
+
+        let mut tcfg = TonusTrainerConfig::default();
+        tcfg.mode = 1;
+        tcfg.chord_count = 4;
+        tcfg.beats_per_chord = 4;
+        tcfg.base_bpm_milli = 96_000;
+        tcfg.speed_pct = 100;
+        assert_eq!(unsafe { tonus_trainer_configure(ptr, &tcfg) }, TonusStatus::TonusOk);
+        assert_eq!(unsafe { tonus_trainer_transport(ptr, 0) }, TonusStatus::TonusOk);
+        assert_eq!(unsafe { tonus_trainer_transport(ptr, 3) }, TonusStatus::TonusOk);
+
+        // Pre-first-render frame reports active + paused.
+        let mut pre_frame = TonusTrainerFrame::default();
+        assert_eq!(unsafe { tonus_trainer_get_frame(ptr, &mut pre_frame) }, TonusStatus::TonusOk);
+        assert_eq!(pre_frame.playing, 1);
+        assert_eq!(pre_frame.paused, 1);
+
+        // Fill remaining command ring slots so the next PAUSE fails with QUEUE_FULL while STOP succeeds urgently.
+        let mut saw_queue_full_pause = false;
+        for _ in 0..(CMD_RING_CAP + 8) {
+            let st = unsafe { tonus_trainer_transport(ptr, 3) };
+            if st == TonusStatus::TonusErrQueueFull {
+                saw_queue_full_pause = true;
+                break;
+            }
+            assert_eq!(st, TonusStatus::TonusOk);
+        }
+        assert!(saw_queue_full_pause, "expected queue-full rejection for PAUSE when ring saturated");
+
+        // Urgent STOP bypasses full ring, overrides queued PAUSEs, and returns TONUS_OK.
+        assert_eq!(unsafe { tonus_trainer_transport(ptr, 1) }, TonusStatus::TonusOk);
+
+        let mut out = [0.0f32; 512];
+        let mut tframe = TonusTunerFrame::default();
+        assert_eq!(
+            unsafe { tonus_engine_process_synth_only(ptr, out.as_mut_ptr(), 512, &mut tframe) },
+            TonusStatus::TonusOk
+        );
+        let mut after_frame = TonusTrainerFrame::default();
+        assert_eq!(unsafe { tonus_trainer_get_frame(ptr, &mut after_frame) }, TonusStatus::TonusOk);
+        assert_eq!(after_frame.playing, 0, "urgent STOP must override queued PAUSEs");
+        assert_eq!(after_frame.paused, 0, "urgent STOP must clear paused flag");
+
+        unsafe { tonus_engine_free(ptr) };
+    }
 }

@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Capo %d (%@)",
     "muteClickHelp": "Silenciar ou restaurar o clique",
-    "muteGuitarHelp": "Silenciar ou restaurar o violão"
+    "muteGuitarHelp": "Silenciar ou restaurar o violão",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "playPauseHelp": "Tocar, pausar ou retomar o loop (Espaço)",
+    "previewingFormat": "Prévia %@ · Pausado em %@",
+    "playbackError": "Falha na reprodução. Tente novamente."
   },
   "rhythms": {
     "title": "Levadas da mão direita",

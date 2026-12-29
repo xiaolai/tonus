@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Cejilla %d (%@)",
     "muteClickHelp": "Silenciar o restaurar clic",
-    "muteGuitarHelp": "Silenciar o restaurar guitarra"
+    "muteGuitarHelp": "Silenciar o restaurar guitarra",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "playPauseHelp": "Reproducir, pausar o reanudar bucle (Espacio)",
+    "previewingFormat": "Vista previa %@ · Pausado en %@",
+    "playbackError": "Error de reproducción. Inténtalo de nuevo."
   },
   "rhythms": {
     "title": "Patrones de Mano Derecha",

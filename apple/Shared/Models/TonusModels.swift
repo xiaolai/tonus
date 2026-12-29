@@ -859,6 +859,16 @@ public enum TonusChordText {
         return String(format: format, snd, Int(capoFret), shape)
     }
 
+    public static func demoDisplaySlotIndex(slotCount: Int, playing: Bool, paused: Bool, activeChordSlot: Int, inspectedChordSlot: Int?) -> Int {
+        guard slotCount > 0 else { return 0 }
+        if let inspected = inspectedChordSlot, inspected >= 0 && inspected < slotCount { return inspected }
+        return (playing || paused) ? ((activeChordSlot % slotCount) + slotCount) % slotCount : 0
+    }
+
+    public static func demoPreviewBadgeText(previewSymbol: String, pausedSymbol: String, format: String) -> String {
+        String(format: format, previewSymbol, pausedSymbol)
+    }
+
     public static func rootName(_ pc: UInt8, flats: Bool) -> String {
         let i = Int(pc % 12)
         return flats ? flatRoots[i] : sharpRoots[i]

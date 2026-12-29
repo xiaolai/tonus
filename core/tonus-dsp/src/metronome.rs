@@ -559,7 +559,7 @@ impl MetronomeClock {
         self.poly_rem = Self::rescale_u128(self.poly_rem, old_poly_den, new_poly_den);
         self.poly_den = new_poly_den;
 
-        if self.running && !self.first_tick_pending {
+        if !self.first_tick_pending {
             if self.adv.enabled && old_adv_unit > 0 && new_adv_unit > 0 {
                 let rescaled = ((old_remaining as u128) * old_adv_unit) / new_adv_unit;
                 self.frames_until_next = (rescaled as u64).max(1);

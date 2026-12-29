@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Capo %d (%@)",
     "muteClickHelp": "Metronoomklik dempen of herstellen",
-    "muteGuitarHelp": "Gitaargeluid dempen of herstellen"
+    "muteGuitarHelp": "Gitaargeluid dempen of herstellen",
+    "pause": "Pauzeren",
+    "resume": "Hervatten",
+    "playPauseHelp": "Oefenloop afspelen, pauzeren of hervatten (Spatie)",
+    "previewingFormat": "Voorbeeld %@ · Gepauzeerd bij %@",
+    "playbackError": "Afspelen mislukt. Probeer het opnieuw."
   },
   "rhythms": {
     "title": "Rechterhandpatronen",

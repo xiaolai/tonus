@@ -720,6 +720,7 @@ public struct TonusTrainerFrameSnapshot: Sendable, Equatable {
     public let practiceBar: UInt32
     public let currentBpmMilli: UInt32
     public let lastOnsetErrMs: Int16
+    public let paused: Bool
     public let stringPulseQ8: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)
 
     public init(
@@ -737,6 +738,7 @@ public struct TonusTrainerFrameSnapshot: Sendable, Equatable {
         practiceBar: UInt32,
         currentBpmMilli: UInt32,
         lastOnsetErrMs: Int16,
+        paused: Bool = false,
         stringPulseQ8: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)
     ) {
         self.playing = playing
@@ -753,6 +755,7 @@ public struct TonusTrainerFrameSnapshot: Sendable, Equatable {
         self.practiceBar = practiceBar
         self.currentBpmMilli = currentBpmMilli
         self.lastOnsetErrMs = lastOnsetErrMs
+        self.paused = paused
         self.stringPulseQ8 = stringPulseQ8
     }
 
@@ -771,6 +774,7 @@ public struct TonusTrainerFrameSnapshot: Sendable, Equatable {
             && lhs.practiceBar == rhs.practiceBar
             && lhs.currentBpmMilli == rhs.currentBpmMilli
             && lhs.lastOnsetErrMs == rhs.lastOnsetErrMs
+            && lhs.paused == rhs.paused
             && lhs.stringPulseQ8.0 == rhs.stringPulseQ8.0
             && lhs.stringPulseQ8.1 == rhs.stringPulseQ8.1
             && lhs.stringPulseQ8.2 == rhs.stringPulseQ8.2
@@ -785,7 +789,7 @@ public struct TonusTrainerFrameSnapshot: Sendable, Equatable {
         playing: false, inCountIn: false, countInBeatsLeft: 0, activeChordSlot: 0,
         nextChordSlot: 0, beatsUntilChange: 0, activeFingerMask: 0, activeAction: 0,
         activeStep: -1, pluckedStringMask: 0, micMatchScoreQ8: 0, practiceBar: 0,
-        currentBpmMilli: 96_000, lastOnsetErrMs: 0, stringPulseQ8: (0, 0, 0, 0, 0, 0, 0, 0)
+        currentBpmMilli: 96_000, lastOnsetErrMs: 0, paused: false, stringPulseQ8: (0, 0, 0, 0, 0, 0, 0, 0)
     )
 
     public func pulse(for stringIndex: Int) -> Float {
@@ -820,6 +824,7 @@ public struct TonusTrainerFrameSnapshot: Sendable, Equatable {
         self.practiceBar = raw.practice_bar
         self.currentBpmMilli = raw.current_bpm_milli
         self.lastOnsetErrMs = raw.last_onset_err_ms
+        self.paused = raw.paused != 0
         self.stringPulseQ8 = raw.string_pulse_q8
     }
 }

@@ -530,7 +530,7 @@ pub unsafe extern "C" fn tonus_wasm_trainer_configure(
 
 #[no_mangle]
 pub unsafe extern "C" fn tonus_wasm_trainer_transport(ptr: *mut TonusPipeline, cmd: u32) {
-    if !ptr.is_null() && cmd <= 2 {
+    if !ptr.is_null() && cmd <= 4 {
         unsafe { (&mut *ptr).trainer_transport(cmd as u8) };
     }
 }
@@ -557,7 +557,7 @@ pub unsafe extern "C" fn tonus_wasm_trainer_read_frame(ptr: *const TonusPipeline
     dst[12..16].copy_from_slice(&tf.practice_bar.to_le_bytes());
     dst[16..20].copy_from_slice(&tf.current_bpm_milli.to_le_bytes());
     dst[20..22].copy_from_slice(&tf.last_onset_err_ms.to_le_bytes());
-    dst[22] = 0;
+    dst[22] = tf.paused;
     dst[23] = 0;
     dst[24..32].copy_from_slice(&tf.string_pulse_q8);
     0

@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Capo %d (%@)",
     "muteClickHelp": "Tắt hoặc mở tiếng máy đếm nhịp",
-    "muteGuitarHelp": "Tắt hoặc mở tiếng guitar"
+    "muteGuitarHelp": "Tắt hoặc mở tiếng guitar",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "playPauseHelp": "Phát, tạm dừng hoặc tiếp tục vòng lặp tập (Space)",
+    "previewingFormat": "Đang xem trước %@ · Tạm dừng tại %@",
+    "playbackError": "Phát không thành công. Vui lòng thử lại."
   },
   "rhythms": {
     "title": "Điệu tay phải",

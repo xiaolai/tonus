@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Kapo %d (%@)",
     "muteClickHelp": "Wycisz lub przywróć klik",
-    "muteGuitarHelp": "Wycisz lub przywróć gitarę"
+    "muteGuitarHelp": "Wycisz lub przywróć gitarę",
+    "pause": "Pauza",
+    "resume": "Wznów",
+    "playPauseHelp": "Odtwórz, wstrzymaj lub wznów pętlę (Spacja)",
+    "previewingFormat": "Podgląd %@ · Wstrzymano na %@",
+    "playbackError": "Nie udało się odtworzyć. Spróbuj ponownie."
   },
   "rhythms": {
     "title": "Wzory prawej ręki",

@@ -375,8 +375,8 @@ public unsafe struct TonusTrainerFrame
     public uint PracticeBar;
     public uint CurrentBpmMilli;
     public short LastOnsetErrMs;
+    public byte Paused;
     public byte _pad0;
-    public byte _pad1;
     public fixed byte StringPulseQ8[8];
 }
 

@@ -311,14 +311,30 @@ pub fn apply_fixture(state: &mut AppState, name: &str, now_s: f64) -> bool {
             state.trainer.chord_instrument = ChordInstrumentKind::GuitarStandard; state.trainer.use_progression_loop = true;
             state.trainer.selected_progression_id = "pop-1564".to_string(); state.trainer.selected_pattern_index = 14;
             state.trainer.trainer_playing = true; state.metro.transport_owner = TransportOwner::Trainer;
-            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 1, beats_until_change: 2, active_finger_mask: 0x05, active_action: 5, active_step: 2, plucked_string_mask: 0x12, mic_match_score_q8: 0, practice_bar: 3, current_bpm_milli: 92_000, last_onset_err_ms: 0, string_pulse_q8: [20, 220, 80, 140, 240, 60, 0, 0] };
+            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 1, beats_until_change: 2, active_finger_mask: 0x05, active_action: 5, active_step: 2, plucked_string_mask: 0x12, mic_match_score_q8: 0, practice_bar: 3, current_bpm_milli: 92_000, last_onset_err_ms: 0, paused: false, string_pulse_q8: [20, 220, 80, 140, 240, 60, 0, 0] };
+        }
+        "demo_stopped_preview" => {
+            state.selected_tab = TonusTab::Rhythms; state.trainer.trainer_mode = TrainerStudioMode::Demo;
+            state.trainer.chord_instrument = ChordInstrumentKind::GuitarStandard; state.trainer.use_progression_loop = true;
+            state.trainer.selected_progression_id = "pop-1564".to_string(); state.trainer.selected_pattern_index = 1;
+            state.trainer.trainer_playing = false; state.trainer.trainer_paused = false;
+            state.trainer.inspected_chord_slot = Some(3);
+            state.trainer.trainer_frame = TrainerFrameSnapshot::default();
+        }
+        "demo_paused_preview" => {
+            state.selected_tab = TonusTab::Rhythms; state.trainer.trainer_mode = TrainerStudioMode::Demo;
+            state.trainer.chord_instrument = ChordInstrumentKind::GuitarStandard; state.trainer.use_progression_loop = true;
+            state.trainer.selected_progression_id = "pop-1564".to_string(); state.trainer.selected_pattern_index = 1;
+            state.trainer.trainer_playing = true; state.trainer.trainer_paused = true;
+            state.trainer.inspected_chord_slot = Some(3); state.metro.transport_owner = TransportOwner::Trainer;
+            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 1, next_chord_slot: 2, beats_until_change: 2, active_finger_mask: 0, active_action: 3, active_step: 4, plucked_string_mask: 0, mic_match_score_q8: 0, practice_bar: 2, current_bpm_milli: 96_000, last_onset_err_ms: 0, paused: true, string_pulse_q8: [0; 8] };
         }
         "trainer_chord_drill" => {
             state.selected_tab = TonusTab::Rhythms; state.trainer.trainer_mode = TrainerStudioMode::ChordDrill;
             state.trainer.trainer_ramp_enabled = true; state.trainer.trainer_ramp_target_bpm = 112.0;
             state.trainer.trainer_mic_check_enabled = true; state.trainer.trainer_count_in_bars = 1;
             state.trainer.trainer_playing = true; state.metro.transport_owner = TransportOwner::Trainer;
-            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 1, next_chord_slot: 2, beats_until_change: 2, active_finger_mask: 0, active_action: 2, active_step: 4, plucked_string_mask: 0x3F, mic_match_score_q8: 204, practice_bar: 5, current_bpm_milli: 88_000, last_onset_err_ms: -12, string_pulse_q8: [210, 180, 160, 150, 130, 190, 0, 0] };
+            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 1, next_chord_slot: 2, beats_until_change: 2, active_finger_mask: 0, active_action: 2, active_step: 4, plucked_string_mask: 0x3F, mic_match_score_q8: 204, practice_bar: 5, current_bpm_milli: 88_000, last_onset_err_ms: -12, paused: false, string_pulse_q8: [210, 180, 160, 150, 130, 190, 0, 0] };
         }
         "trainer_pattern_drill_slow" => {
             state.selected_tab = TonusTab::Rhythms; state.trainer.trainer_mode = TrainerStudioMode::PatternDrill;
@@ -326,7 +342,7 @@ pub fn apply_fixture(state: &mut AppState, name: &str, now_s: f64) -> bool {
             state.string_material = "nylon".to_string(); state.trainer.selected_pattern_index = 2;
             state.trainer.trainer_speed_pct = 70; state.trainer.trainer_single_bar_loop = true; state.trainer.trainer_click_mix = 2;
             state.trainer.trainer_playing = true; state.metro.transport_owner = TransportOwner::Trainer;
-            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 0, beats_until_change: 4, active_finger_mask: 0, active_action: 4, active_step: 2, plucked_string_mask: 0, mic_match_score_q8: 0, practice_bar: 2, current_bpm_milli: 70_000, last_onset_err_ms: 0, string_pulse_q8: [0; 8] };
+            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 0, beats_until_change: 4, active_finger_mask: 0, active_action: 4, active_step: 2, plucked_string_mask: 0, mic_match_score_q8: 0, practice_bar: 2, current_bpm_milli: 70_000, last_onset_err_ms: 0, paused: false, string_pulse_q8: [0; 8] };
         }
         "trainer_presets_progress" => {
             state.selected_tab = TonusTab::Rhythms; state.trainer.trainer_mode = TrainerStudioMode::ChordDrill;
@@ -388,7 +404,7 @@ pub fn apply_fixture(state: &mut AppState, name: &str, now_s: f64) -> bool {
                 state.trainer.trainer_bpm = pat.default_bpm as f64;
             }
             state.trainer.trainer_playing = true; state.metro.transport_owner = TransportOwner::Trainer;
-            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 1, beats_until_change: 2, active_finger_mask: 0, active_action: 3, active_step: 10, plucked_string_mask: 0x38, mic_match_score_q8: 0, practice_bar: 1, current_bpm_milli: 84_000, last_onset_err_ms: 0, string_pulse_q8: [0, 0, 0, 140, 185, 230, 0, 0] };
+            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 1, beats_until_change: 2, active_finger_mask: 0, active_action: 3, active_step: 10, plucked_string_mask: 0x38, mic_match_score_q8: 0, practice_bar: 1, current_bpm_milli: 84_000, last_onset_err_ms: 0, paused: false, string_pulse_q8: [0, 0, 0, 140, 185, 230, 0, 0] };
         }
         "trainer_pattern_drill_capo" => {
             state.selected_tab = TonusTab::Rhythms; state.trainer.trainer_mode = TrainerStudioMode::PatternDrill;
@@ -401,14 +417,14 @@ pub fn apply_fixture(state: &mut AppState, name: &str, now_s: f64) -> bool {
             state.trainer.trainer_speed_pct = 80; state.trainer.trainer_click_mix = 2;
             state.metro.metro_volume = 0.55; state.metro.practice_guitar_volume = DEFAULT_GUITAR_VOLUME;
             state.trainer.trainer_playing = true; state.metro.transport_owner = TransportOwner::Trainer;
-            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 0, beats_until_change: 3, active_finger_mask: 0, active_action: 3, active_step: 13, plucked_string_mask: 0x38, mic_match_score_q8: 0, practice_bar: 1, current_bpm_milli: 67_200, last_onset_err_ms: 0, string_pulse_q8: [0, 0, 0, 120, 165, 220, 0, 0] };
+            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: false, count_in_beats_left: 0, active_chord_slot: 0, next_chord_slot: 0, beats_until_change: 3, active_finger_mask: 0, active_action: 3, active_step: 13, plucked_string_mask: 0x38, mic_match_score_q8: 0, practice_bar: 1, current_bpm_milli: 67_200, last_onset_err_ms: 0, paused: false, string_pulse_q8: [0, 0, 0, 120, 165, 220, 0, 0] };
         }
         "trainer_chord_drill_countin" => {
             state.selected_tab = TonusTab::Rhythms; state.trainer.trainer_mode = TrainerStudioMode::ChordDrill;
             state.trainer.chord_instrument = ChordInstrumentKind::GuitarStandard; state.trainer.trainer_count_in_bars = 1;
             state.trainer.trainer_click_mix = 2; state.metro.metro_volume = 0.60; state.metro.practice_guitar_volume = DEFAULT_GUITAR_VOLUME;
             state.trainer.trainer_bpm = 88.0; state.trainer.trainer_playing = true; state.metro.transport_owner = TransportOwner::Trainer;
-            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: true, count_in_beats_left: 1, active_chord_slot: 0, next_chord_slot: 1, beats_until_change: 4, active_finger_mask: 0, active_action: 0, active_step: -1, plucked_string_mask: 0, mic_match_score_q8: 0, practice_bar: 0, current_bpm_milli: 88_000, last_onset_err_ms: 0, string_pulse_q8: [0; 8] };
+            state.trainer.trainer_frame = TrainerFrameSnapshot { playing: true, in_count_in: true, count_in_beats_left: 1, active_chord_slot: 0, next_chord_slot: 1, beats_until_change: 4, active_finger_mask: 0, active_action: 0, active_step: -1, plucked_string_mask: 0, mic_match_score_q8: 0, practice_bar: 0, current_bpm_milli: 88_000, last_onset_err_ms: 0, paused: false, string_pulse_q8: [0; 8] };
         }
         "capo_detecting" => {
             state.selected_tab = TonusTab::Tuner; state.selected_preset_id = "guitar-standard".to_string();

@@ -20,6 +20,7 @@ public struct RhythmsView: View {
                 if store.trainerPlaying {
                     store.stopTrainerPlayback()
                 }
+                store.setInspectedChordSlot(nil)
                 store.trainerMode = next
             }
         )
@@ -151,6 +152,7 @@ public struct RhythmsView: View {
             get: { store.useProgressionLoop },
             set: { val in
                 store.useProgressionLoop = val
+                store.setInspectedChordSlot(nil)
                 if store.trainerPlaying { store.pushTrainerConfig() }
             }
         ))
@@ -419,6 +421,7 @@ public struct RhythmsView: View {
 
     private func selectProgression(_ prog: ProgressionDefModel) {
         store.selectedProgressionId = prog.id
+        store.setInspectedChordSlot(nil)
         store.trainerBpm = Double(prog.defaultBpm)
         if let idx = store.libPatterns.firstIndex(where: { $0.id == prog.suggestedPatternId }) {
             store.selectedPatternIndex = idx
@@ -567,11 +570,25 @@ private struct DemoStageCardView: View {
 
     var body: some View {
         let slots = store.trainerSlotDisplays()
-        let activeIdx = slots.isEmpty ? 0 : (store.trainerPlaying ? (store.trainerFrame.activeChordSlot % slots.count) : 0)
-        let upcoming = PracticeChordPreviews.upcomingIndices(count: slots.count, active: activeIdx)
-        let activeSlot = slots.indices.contains(activeIdx) ? slots[activeIdx] : nil
+        let pausedIdx = slots.isEmpty ? 0 : (store.trainerPlaying ? (store.trainerFrame.activeChordSlot % slots.count) : 0)
+        let displayIdx = TonusChordText.demoDisplaySlotIndex(
+            slotCount: slots.count,
+            playing: store.trainerPlaying,
+            paused: store.trainerPaused,
+            activeChordSlot: store.trainerFrame.activeChordSlot,
+            inspectedChordSlot: store.inspectedChordSlot
+        )
+        let showPausedBadge = store.trainerPlaying
+            && store.trainerPaused
+            && store.inspectedChordSlot.map({ $0 >= 0 && $0 < slots.count && $0 != pausedIdx }) == true
+        let upcomingAnchor = store.trainerPlaying ? pausedIdx : displayIdx
+        let upcoming = PracticeChordPreviews.upcomingIndices(count: slots.count, active: upcomingAnchor)
+        let activeSlot = slots.indices.contains(displayIdx) ? slots[displayIdx] : nil
         let pattern = store.activeLibPattern
-        let pulses = (0..<max(4, store.chordInstrument.openMidis.count)).map { store.trainerFrame.pulse(for: $0) }
+        let pulseCount = max(4, store.chordInstrument.openMidis.count)
+        let pulses: [Float] = store.trainerPaused
+            ? Array(repeating: 0, count: pulseCount)
+            : (0..<pulseCount).map { store.trainerFrame.pulse(for: $0) }
         let singleCapo = store.useProgressionLoop ? UInt8(0) : store.capoFret
 
         let activeChordBlock: AnyView? = activeSlot.map { active in
@@ -597,6 +614,19 @@ private struct DemoStageCardView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    if showPausedBadge && slots.indices.contains(pausedIdx) {
+                        Text(TonusChordText.demoPreviewBadgeText(
+                            previewSymbol: active.symbol,
+                            pausedSymbol: slots[pausedIdx].symbol,
+                            format: store.t("practice", "previewingFormat", fallback: "Previewing %@ · Paused at %@")
+                        ))
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, TonusMetrics.spaceSM)
+                        .padding(.vertical, TonusMetrics.spaceXXS)
+                        .background(Capsule().fill(store.palette.accentSoft))
+                        .foregroundStyle(store.palette.accentBright)
+                        .lineLimit(1)
+                    }
                     FretboardDiagramView(
                         voicing: active.voicing,
                         palette: store.palette,
@@ -619,7 +649,16 @@ private struct DemoStageCardView: View {
             )
         }
 
-        let previews = PracticeChordPreviews(store: store, slots: slots, upcoming: upcoming)
+        let previews = PracticeChordPreviews(
+            store: store,
+            slots: slots,
+            upcoming: upcoming,
+            inspectedSlotIndex: (showPausedBadge || (!store.trainerPlaying && store.inspectedChordSlot != nil)) ? displayIdx : nil,
+            pausedSlotIndex: showPausedBadge ? pausedIdx : nil,
+            onSelectSlot: { idx in
+                store.previewTrainerChordSlot(idx, slot: slots[idx], capoFret: singleCapo)
+            }
+        )
         let stageChords = ViewThatFits(in: .horizontal) {
             HStack(alignment: .bottom, spacing: TonusMetrics.spaceMD) {
                 if let activeChordBlock { activeChordBlock }
@@ -635,33 +674,62 @@ private struct DemoStageCardView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: TonusMetrics.spaceXS) {
                     ForEach(Array(slots.enumerated()), id: \.element.id) { idx, s in
-                        let lit = idx == activeIdx
-                        Text(s.symbol)
-                            .font(.subheadline.weight(lit ? .bold : .medium))
-                            .padding(.horizontal, TonusMetrics.spaceSM)
-                            .padding(.vertical, TonusMetrics.spaceXS)
-                            .background(RoundedRectangle(cornerRadius: TonusMetrics.radiusXS, style: .continuous).fill(lit ? store.palette.accent : Color.primary.opacity(TonusMetrics.opacitySubtle * 0.45)))
-                            .foregroundStyle(lit ? store.palette.accentContrast : .primary)
+                        let lit = idx == displayIdx
+                        let isPausedHeld = showPausedBadge && idx == pausedIdx
+                        Button {
+                            store.previewTrainerChordSlot(idx, slot: s, capoFret: singleCapo)
+                        } label: {
+                            Text(s.symbol)
+                                .font(.subheadline.weight(lit ? .bold : .medium))
+                                .padding(.horizontal, TonusMetrics.spaceSM)
+                                .padding(.vertical, TonusMetrics.spaceXS)
+                                #if os(iOS)
+                                .frame(minWidth: TonusMetrics.touchMin, minHeight: TonusMetrics.touchMin)
+                                #else
+                                .frame(minHeight: TonusMetrics.controlHeightMac)
+                                #endif
+                                .background(RoundedRectangle(cornerRadius: TonusMetrics.radiusXS, style: .continuous).fill(lit ? store.palette.accent : Color.primary.opacity(TonusMetrics.opacitySubtle * 0.45)))
+                                .overlay(RoundedRectangle(cornerRadius: TonusMetrics.radiusXS, style: .continuous).strokeBorder(isPausedHeld ? store.palette.accentBright : Color.clear, lineWidth: TonusMetrics.strokeMed))
+                                .foregroundStyle(lit ? store.palette.accentContrast : .primary)
+                                .contentShape(RoundedRectangle(cornerRadius: TonusMetrics.radiusXS, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(isPausedHeld ? "\(s.symbol), \(store.t("practice", "pause", fallback: "Pause"))" : s.symbol)
+                        .accessibilityHint(store.t("chords", "tapToHear", fallback: "Tap to hear"))
+                        .accessibilityAddTraits(lit ? .isSelected : [])
                     }
                 }
             }
             .tonusHorizontalScrollFade()
 
+            let primaryLabel = store.trainerPlaying
+                ? (store.trainerPaused ? store.t("practice", "resume", fallback: "Resume") : store.t("practice", "pause", fallback: "Pause"))
+                : store.t("practice", "play", fallback: "Play")
+            let primaryIcon = (store.trainerPlaying && !store.trainerPaused) ? "pause.fill" : "play.fill"
             let playBtn = Button {
                 store.toggleTrainerPlayback()
             } label: {
-                Label(
-                    store.trainerPlaying ? store.t("practice", "stop", fallback: "Stop") : store.t("practice", "play", fallback: "Play"),
-                    systemImage: store.trainerPlaying ? "stop.fill" : "play.fill"
-                )
-                .foregroundStyle(store.trainerPlaying ? store.palette.onFlatIndicator : store.palette.accentContrast)
-                .lineLimit(1)
+                Label(primaryLabel, systemImage: primaryIcon)
+                    .foregroundStyle(store.palette.accentContrast)
+                    .lineLimit(1)
             }
             .tonusSolidProminentButtonStyle(
-                fill: store.trainerPlaying ? store.palette.flatIndicator : (store.usesSystemAccent ? Color.accentColor : store.palette.accent),
-                foreground: store.trainerPlaying ? store.palette.onFlatIndicator : store.palette.accentContrast
+                fill: store.usesSystemAccent ? Color.accentColor : store.palette.accent,
+                foreground: store.palette.accentContrast
             )
-            .help(store.t("practice", "playStopHelp", fallback: "Play or stop practice loop (Space)"))
+            .help(store.t("practice", "playPauseHelp", fallback: "Play, pause, or resume practice loop (Space)"))
+
+            let stopBtn: AnyView? = store.trainerPlaying ? AnyView(
+                Button {
+                    store.stopTrainerPlayback()
+                } label: {
+                    Label(store.t("practice", "stop", fallback: "Stop"), systemImage: "stop.fill")
+                        .lineLimit(1)
+                }
+                .buttonStyle(.bordered)
+                .tint(store.palette.flatIndicator)
+                .help(store.t("practice", "stop", fallback: "Stop"))
+            ) : nil
 
             let bpmCtrl = Stepper(value: Binding(
                 get: { Int(store.trainerBpm.rounded()) },
@@ -680,11 +748,15 @@ private struct DemoStageCardView: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: TonusMetrics.spaceSM) {
                     playBtn
+                    if let stopBtn { stopBtn }
                     bpmCtrl
                     Spacer(minLength: TonusMetrics.spaceZero)
                 }
                 VStack(alignment: .leading, spacing: TonusMetrics.spaceSM) {
-                    playBtn
+                    HStack(spacing: TonusMetrics.spaceSM) {
+                        playBtn
+                        if let stopBtn { stopBtn }
+                    }
                     bpmCtrl
                 }
             }

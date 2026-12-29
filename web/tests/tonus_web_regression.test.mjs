@@ -657,3 +657,69 @@ test("Capo bar anchors at nut line and chord library forbids high-neck Easy labe
   const hh = Number(hTag[0].match(/\bheight="([^"]+)"/)?.[1]);
   assert.ok(Math.abs(hy + hh / 2 - expectedNutY.hero) <= 0.1, `High-pos capo bar center mismatch: ${hy + hh / 2}`);
 });
+
+test("WASM trainer pause/resume sets byte 22 and zeroes pulses, and Demo renders clickable chord buttons", async () => {
+  const { encodeTrainerConfigBuffer } = await import(path.join(WEB_ROOT, "dist", "trainer.js"));
+  const { exp, mem, bundle, queryChords } = await loadWasmPipeline();
+  const sr = 48000;
+  const handle = exp.tonus_wasm_new(sr, 440000, 0, 0, 0, 1);
+  const blockFrames = 512;
+  const inPtr = exp.tonus_wasm_alloc(blockFrames * 4);
+  const outPtr = exp.tonus_wasm_alloc(blockFrames * 4);
+  const snapPtr = exp.tonus_wasm_alloc(14 * 8);
+  const trainerPtr = exp.tonus_wasm_alloc(32);
+
+  try {
+    exp.tonus_wasm_set_config(handle, 440000, 400, 900, 0.004, -1, 0, 0, 0, 0, 0, 1, 0, 0);
+    const prog = bundle.progressions.find((p) => p.id === "pop-1564");
+    const slots = prog.chords.map((c) => ({ ...queryChords(0, c.semi_offset % 12, c.quality, -1)[0], beats: c.beats }));
+    const buf = encodeTrainerConfigBuffer({
+      mode: 1, patternIndex: 1, beatsPerChord: 4, countInBars: 0, speedPct: 100,
+      clickMix: 1, material: 0, micCheckEnabled: false, baseBpmMilli: 96000,
+      rampEnabled: false, rampBarsPerStep: 4, rampTargetBpmMilli: 120000, rampStepBpmMilli: 4000,
+      swingBps: 5000, slots,
+    });
+    const cfgBytes = new Uint8Array(buf);
+    const cfgPtr = exp.tonus_wasm_alloc(cfgBytes.length);
+    new Uint8Array(mem.buffer, cfgPtr, cfgBytes.length).set(cfgBytes);
+    exp.tonus_wasm_trainer_configure(handle, cfgPtr, cfgBytes.length);
+    exp.tonus_wasm_dealloc(cfgPtr, cfgBytes.length);
+
+    exp.tonus_wasm_trainer_transport(handle, 0);
+    new Float32Array(mem.buffer, inPtr, blockFrames).fill(0);
+    for (let i = 0; i < 6; i++) {
+      exp.tonus_wasm_process_block_v2(handle, inPtr, blockFrames, outPtr, snapPtr);
+    }
+    exp.tonus_wasm_trainer_transport(handle, 3); // PAUSE
+    exp.tonus_wasm_process_block_v2(handle, inPtr, blockFrames, outPtr, snapPtr);
+    assert.equal(exp.tonus_wasm_trainer_read_frame(handle, trainerPtr), 0);
+    let tf = new Uint8Array(mem.buffer, trainerPtr, 32);
+    assert.equal(tf[0], 1, "playing stays 1 while paused");
+    assert.equal(tf[22], 1, "paused byte 22 must be 1");
+    assert.deepEqual([...tf.slice(24, 32)], [0, 0, 0, 0, 0, 0, 0, 0], "pulses zeroed while paused");
+
+    exp.tonus_wasm_trainer_transport(handle, 4); // RESUME
+    exp.tonus_wasm_process_block_v2(handle, inPtr, blockFrames, outPtr, snapPtr);
+    exp.tonus_wasm_trainer_read_frame(handle, trainerPtr);
+    tf = new Uint8Array(mem.buffer, trainerPtr, 32);
+    assert.equal(tf[0], 1);
+    assert.equal(tf[22], 0, "paused byte 22 clears on resume");
+
+    exp.tonus_wasm_trainer_transport(handle, 1); // STOP
+    exp.tonus_wasm_process_block_v2(handle, inPtr, blockFrames, outPtr, snapPtr);
+    exp.tonus_wasm_trainer_read_frame(handle, trainerPtr);
+    tf = new Uint8Array(mem.buffer, trainerPtr, 32);
+    assert.equal(tf[0], 0);
+    assert.equal(tf[22], 0);
+  } finally {
+    exp.tonus_wasm_dealloc(inPtr, blockFrames * 4);
+    exp.tonus_wasm_dealloc(outPtr, blockFrames * 4);
+    exp.tonus_wasm_dealloc(snapPtr, 14 * 8);
+    exp.tonus_wasm_dealloc(trainerPtr, 32);
+    exp.tonus_wasm_free(handle);
+  }
+  const appJsSrc = fs.readFileSync(path.join(WEB_ROOT, "dist", "app.js"), "utf8");
+  assert.ok(appJsSrc.includes("data-demo-slot"), "Demo chips must render clickable buttons");
+  assert.ok(appJsSrc.includes("trainer-stop-btn"), "Demo must render secondary Stop button while active");
+  assert.ok(appJsSrc.includes("previewingFormat"), "Demo must render localized previewingFormat badge");
+});

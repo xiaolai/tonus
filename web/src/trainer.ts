@@ -124,6 +124,7 @@ export interface TrainerLiveFrame {
   practiceBar: number;
   currentBpmMilli: number;
   lastOnsetErrMs: number;
+  paused: boolean;
   stringPulseQ8: number[];
 }
 
@@ -191,6 +192,7 @@ export function emptyTrainerFrame(): TrainerLiveFrame {
     practiceBar: 0,
     currentBpmMilli: 96000,
     lastOnsetErrMs: 0,
+    paused: false,
     stringPulseQ8: [0, 0, 0, 0, 0, 0, 0, 0],
   };
 }

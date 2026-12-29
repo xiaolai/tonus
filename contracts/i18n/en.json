@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Capo %d (%@)",
     "muteClickHelp": "Mute or restore metronome click",
-    "muteGuitarHelp": "Mute or restore guitar audio"
+    "muteGuitarHelp": "Mute or restore guitar audio",
+    "pause": "Pause",
+    "resume": "Resume",
+    "playPauseHelp": "Play, pause, or resume practice loop (Space)",
+    "previewingFormat": "Previewing %@ · Paused at %@",
+    "playbackError": "Playback failed. Please try again."
   },
   "rhythms": {
     "title": "Right-Hand Patterns",

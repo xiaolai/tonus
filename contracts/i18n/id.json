@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Kapo %d (%@)",
     "muteClickHelp": "Bisukan atau nyalakan klik metronom",
-    "muteGuitarHelp": "Bisukan atau nyalakan suara gitar"
+    "muteGuitarHelp": "Bisukan atau nyalakan suara gitar",
+    "pause": "Jeda",
+    "resume": "Lanjutkan",
+    "playPauseHelp": "Putar, jeda, atau lanjutkan loop latihan (Spasi)",
+    "previewingFormat": "Pratinjau %@ · Dijeda di %@",
+    "playbackError": "Pemutaran gagal. Silakan coba lagi."
   },
   "rhythms": {
     "title": "Pola Tangan Kanan",

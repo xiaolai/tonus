@@ -352,7 +352,8 @@ typedef struct TonusTrainerFrame {
     uint32_t practice_bar;
     uint32_t current_bpm_milli;
     int16_t last_onset_err_ms;
-    uint8_t _pad0[2];
+    uint8_t paused;
+    uint8_t _pad0;
     uint8_t string_pulse_q8[8];
 } TonusTrainerFrame;
 

@@ -169,6 +169,7 @@ public struct TonusKernelTrainerFrameJSON: Codable, Sendable, Equatable {
     public var practiceBar: UInt32
     public var currentBpmMilli: UInt32
     public var lastOnsetErrMs: Int16
+    public var paused: Bool
     public var stringPulseQ8: [UInt8]
 
     enum CodingKeys: String, CodingKey {
@@ -186,6 +187,7 @@ public struct TonusKernelTrainerFrameJSON: Codable, Sendable, Equatable {
         case practiceBar = "practice_bar"
         case currentBpmMilli = "current_bpm_milli"
         case lastOnsetErrMs = "last_onset_err_ms"
+        case paused
         case stringPulseQ8 = "string_pulse_q8"
     }
 
@@ -204,6 +206,7 @@ public struct TonusKernelTrainerFrameJSON: Codable, Sendable, Equatable {
         self.practiceBar = tf.practiceBar
         self.currentBpmMilli = tf.currentBpmMilli
         self.lastOnsetErrMs = tf.lastOnsetErrMs
+        self.paused = tf.paused
         let p = tf.stringPulseQ8
         self.stringPulseQ8 = [p.0, p.1, p.2, p.3, p.4, p.5, p.6, p.7]
     }
@@ -225,6 +228,7 @@ public struct TonusKernelTrainerFrameJSON: Codable, Sendable, Equatable {
             practiceBar: practiceBar,
             currentBpmMilli: currentBpmMilli,
             lastOnsetErrMs: lastOnsetErrMs,
+            paused: paused,
             stringPulseQ8: (at(0), at(1), at(2), at(3), at(4), at(5), at(6), at(7))
         )
     }
@@ -393,6 +397,8 @@ public struct TonusKernelSnapshot: Codable, Sendable, Equatable {
     public var trainerMicCheckEnabled: Bool
     public var trainerCustomSlots: [[UInt8]]
     public var trainerPlaying: Bool
+    public var trainerPaused: Bool
+    public var inspectedChordSlot: Int?
     public var trainerFrame: TonusKernelTrainerFrameJSON
     public var trainerProgress: TonusKernelTrainerProgressJSON
     public var pendingTrainerEligibleSeconds: Int
@@ -506,6 +512,8 @@ public struct TonusKernelSnapshot: Codable, Sendable, Equatable {
         case trainerMicCheckEnabled = "trainer_mic_check_enabled"
         case trainerCustomSlots = "trainer_custom_slots"
         case trainerPlaying = "trainer_playing"
+        case trainerPaused = "trainer_paused"
+        case inspectedChordSlot = "inspected_chord_slot"
         case trainerFrame = "trainer_frame"
         case trainerProgress = "trainer_progress"
         case pendingTrainerEligibleSeconds = "pending_trainer_eligible_seconds"
@@ -804,6 +812,7 @@ public final class TonusKernelClient: @unchecked Sendable {
               var dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return
         }
+        dict["inspected_chord_slot"] = snap.inspectedChordSlot ?? NSNull()
         dict["is_editing_bpm"] = isEditingBpm
         _ = dispatch("sync_snapshot_fields", dict)
     }

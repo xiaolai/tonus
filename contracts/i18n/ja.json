@@ -384,7 +384,12 @@
     "swingBadge": "スイング %d%%",
     "capoSoundingFormat": "%@ · カポ %d (%@)",
     "muteClickHelp": "クリックを消音/復帰",
-    "muteGuitarHelp": "ギター音を消音/復帰"
+    "muteGuitarHelp": "ギター音を消音/復帰",
+    "pause": "一時停止",
+    "resume": "再開",
+    "playPauseHelp": "練習ループを再生/一時停止/再開（スペース）",
+    "previewingFormat": "%@ をプレビュー中 · %@ で一時停止",
+    "playbackError": "再生に失敗しました。もう一度お試しください。"
   },
   "rhythms": {
     "title": "右手ストローク",

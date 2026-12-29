@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Kapo %d (%@)",
     "muteClickHelp": "Metronom tıkını kapat veya aç",
-    "muteGuitarHelp": "Gitar sesini kapat veya aç"
+    "muteGuitarHelp": "Gitar sesini kapat veya aç",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "playPauseHelp": "Pratik döngüsünü oynat, duraklat veya sürdür (Boşluk)",
+    "previewingFormat": "Önizleme %@ · %@ üzerinde duraklatıldı",
+    "playbackError": "Oynatma başarısız oldu. Lütfen tekrar deneyin."
   },
   "rhythms": {
     "title": "Sağ El Ritimleri",

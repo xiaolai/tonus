@@ -21,7 +21,7 @@ public final class TonusStore {
     // MARK: - Kernel-Backed Properties (1:1 over `TonusKernelSnapshot`)
     public var selectedTab: TonusTab {
         get { TonusTab(rawValue: snap.selectedTab) ?? .tuner }
-        set { let old = selectedTab; snap.selectedTab = newValue.rawValue; guard old != newValue else { return }; if isSelfTesting { stopSelfTest() }; stopChordAudition(); if newValue != .rhythms && trainerPlaying { stopTrainerPlayback() } }
+        set { let old = selectedTab; snap.selectedTab = newValue.rawValue; guard old != newValue else { return }; if isSelfTesting { stopSelfTest() }; stopChordAudition(); if newValue != .rhythms { if trainerPlaying { stopTrainerPlayback() }; inspectedChordSlot = nil } }
     }
     public var lang: TonusLang { get { TonusLang.resolve(snap.lang) } set { snap.lang = newValue.rawValue } }
     public var theme: TonusThemeID { get { TonusThemeID(rawValue: snap.theme) ?? .emerald } set { snap.theme = newValue.rawValue } }
@@ -122,7 +122,7 @@ public final class TonusStore {
     public var trainerRampBarsPerStep: Int { get { snap.trainerRampBarsPerStep } set { snap.trainerRampBarsPerStep = newValue } }
     public var trainerMicCheckEnabled: Bool { get { snap.trainerMicCheckEnabled } set { snap.trainerMicCheckEnabled = newValue } }
     public var trainerCustomSlots: [(UInt8, UInt8)] { get { snap.trainerCustomSlots.map { ($0[0], $0[1]) } } set { snap.trainerCustomSlots = newValue.map { [$0.0, $0.1] } } }
-    public var trainerPlaying: Bool { get { snap.trainerPlaying } set { snap.trainerPlaying = newValue } }
+    public var trainerPlaying: Bool { get { snap.trainerPlaying } set { snap.trainerPlaying = newValue } }; public var trainerPaused: Bool { get { snap.trainerPaused } set { snap.trainerPaused = newValue } }; public var inspectedChordSlot: Int? { get { snap.inspectedChordSlot } set { snap.inspectedChordSlot = newValue } }
     public var trainerFrame: TonusTrainerFrameSnapshot { get { snap.trainerFrame.toSnapshot() } set { snap.trainerFrame = TonusKernelTrainerFrameJSON(from: newValue) } }
 
     // MARK: - Shell-Local UI & Hardware Properties
@@ -135,16 +135,9 @@ public final class TonusStore {
     public var trainerGenreFilter = -1
     public var activeChordVoicings: [TonusLibraryChordInfo] = []
     public var solvedVoicings: [TonusChordResult] = []
-    public var libPatterns: [TonusPatternDef] = []
-    public var progressions: [ProgressionDefModel] = []
-    public var practicePresets: [PracticePresetModel] = []
-    public var trainerProgress = TrainerProgressState()
-    public var selectedPracticeCapoVoicing: TonusLibraryChordInfo?
-    public var selectedPracticeCapoOpenMidis: [Int32]?
-    public var trainerMicNotice: String?
-    public private(set) var trainerSessionStartedAt: Date?
-    public private(set) var lastLockedString: TuningStringDef?
-    public private(set) var lastLockedMidi: Int32?
+    public var libPatterns: [TonusPatternDef] = []; public var progressions: [ProgressionDefModel] = []; public var practicePresets: [PracticePresetModel] = []
+    public var trainerProgress = TrainerProgressState(); public var selectedPracticeCapoVoicing: TonusLibraryChordInfo?; public var selectedPracticeCapoOpenMidis: [Int32]?
+    public var trainerMicNotice: String?; public private(set) var trainerSessionStartedAt: Date?; public private(set) var lastLockedString: TuningStringDef?; public private(set) var lastLockedMidi: Int32?
     public private(set) var isDirectionPillSuppressed = false
     public var frame: TonusFrameSnapshot = .empty {
         didSet {
@@ -450,7 +443,7 @@ public final class TonusStore {
     public var spaceShortcutTitle: String {
         switch selectedTab {
         case .metronome: t("nav", metroRunning ? "stopMetronome" : "startMetronome", fallback: metroRunning ? "Stop Metronome" : "Start Metronome")
-        case .rhythms: t("nav", trainerPlaying ? "stopPractice" : "startPractice", fallback: trainerPlaying ? "Stop Practice" : "Start Practice")
+        case .rhythms: trainerMode == .demo ? (trainerPlaying ? (trainerPaused ? t("practice", "resume", fallback: "Resume") : t("practice", "pause", fallback: "Pause")) : t("nav", "startPractice", fallback: "Start Practice")) : t("nav", trainerPlaying ? "stopPractice" : "startPractice", fallback: trainerPlaying ? "Stop Practice" : "Start Practice")
         case .chords: t("nav", isAuditioningChord ? "stopChord" : "playChord", fallback: isAuditioningChord ? "Stop Chord" : "Play Chord")
         case .tuner, .settings: t("nav", "playStop", fallback: "Play / Stop")
         }
@@ -489,15 +482,15 @@ public final class TonusStore {
         if let id = selectedCapoVoicingId, !solvedVoicings.contains(where: { $0.id == id }) { selectedCapoVoicingId = nil }
     }
     public func selectChordInstrument(_ inst: TonusChordInstrumentKind) {
-        stopChordAudition(); chordInstrument = inst; chordVoicingIndex = 0; selectedCapoVoicingId = nil; selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil; stringMaterial = inst.defaultMaterial
+        let changed = inst != chordInstrument; stopChordAudition(); chordInstrument = inst; chordVoicingIndex = 0; selectedCapoVoicingId = nil; selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil; if changed { inspectedChordSlot = nil }; stringMaterial = inst.defaultMaterial
         let tid: String? = switch inst { case .ukuleleHighG: "ukulele-standard"; case .ukuleleLowG: "ukulele-low-g"; case .guitarStandard: (currentPreset?.shouldSyncChordInstrument == true && currentPreset?.instrument == "guitar") ? nil : "guitar-standard" }
         if let tid, tid != selectedPresetId, presets.contains(where: { $0.id == tid }) { selectedPresetId = tid; selectedStringIndex = 0; autoMode = true; tunerCapoFret = 0; capoDetectMode = false; capoEstimate = .empty; capoSetDetectModeAction(false); capoResetAction(); tunedStrings.removeAll() }
         audioEngine.updateRuntime(runtimeParams()); recomputeChords(); if chordLibCategory == .slash && activeChordVoicings.isEmpty { selectChordRoot(chordRootPC) }; if trainerPlaying { pushTrainerConfig() }; saveState()
     }
     public func selectPattern(_ pattern: TonusPatternDef) {
-        let wp = trainerPlaying, now = nowProvider(); if wp { pushSnap(); kernel.dispatch("flush_trainer_segment", ["now_s": now.timeIntervalSince1970]) }
+        let wp = trainerPlaying && !trainerPaused, now = nowProvider(); if wp { pushSnap(); kernel.dispatch("flush_trainer_segment", ["now_s": now.timeIntervalSince1970]) }
         selectedPatternIndex = Int(pattern.index); trainerBpm = Double(pattern.defaultBpm)
-        defer { if wp && trainerPlaying { beginTrainerSegment(now: now, includeCountIn: false) } }
+        defer { if wp && trainerPlaying && !trainerPaused { beginTrainerSegment(now: now, includeCountIn: false) } }
         if pattern.instrumentHint == 2 { if pattern.id == "pick-uke-lowg-travis" && chordInstrument != .ukuleleLowG { selectChordInstrument(.ukuleleLowG); return } else if !chordInstrument.isUkulele { selectChordInstrument(.ukuleleHighG); return } }
         if trainerPlaying { pushTrainerConfig() }
     }
@@ -555,13 +548,17 @@ public final class TonusStore {
         if let idx = libPatterns.firstIndex(where: { $0.id == step.patternId }) { selectedPatternIndex = idx }; trainerMode = .chordDrill; selectedTab = .rhythms
     }
     private func beginTrainerSegment(now: Date, includeCountIn: Bool) { trainerSessionStartedAt = now; pushSnap(); kernel.dispatch("begin_trainer_segment", ["now_s": now.timeIntervalSince1970, "include_count_in": includeCountIn]) }
-    func observeLiveTrainerFrame(_ tf: TonusTrainerFrameSnapshot, now: Date) { guard trainerPlaying, tf.playing else { return }; trainerFrame = tf; pushSnap(); kernel.dispatchTrainerFrame(tf, nowS: now.timeIntervalSince1970) } // Keep live slot so same-tick polls cannot push back the previous chord.
+    func observeLiveTrainerFrame(_ tf: TonusTrainerFrameSnapshot, now: Date) { guard trainerPlaying, !trainerPaused, tf.playing, !tf.paused else { return }; trainerFrame = tf; pushSnap(); kernel.dispatchTrainerFrame(tf, nowS: now.timeIntervalSince1970) } // Keep live slot so same-tick polls cannot push back the previous chord.
+    public func setInspectedChordSlot(_ slot: Int?) { runKernel("set_inspected_chord_slot", slot.map { ["slot": $0] } ?? [:]) }
+    @discardableResult public func pauseTrainerPlayback() -> Bool { guard trainerPlaying && !trainerPaused else { return true }; guard trainerTransportAction(3) || !isAudioEngineRunning() else { audioErrorNeedsMicSettings = false; audioErrorMessage = audioEngine.lastError ?? t("practice", "playbackError", fallback: "Playback failed. Please try again."); return false }; runKernel("pause_trainer", ["now_s": nowProvider().timeIntervalSince1970]); updatePollingState(); return true }
+    @discardableResult public func resumeTrainerPlayback() -> Bool { guard trainerPlaying && trainerPaused else { return true }; if isAuditioningChord { stopChordAudition() }; guard ensureOutputAudioRunning() else { return false }; guard trainerTransportAction(4) else { audioErrorNeedsMicSettings = false; audioErrorMessage = audioEngine.lastError ?? t("practice", "playbackError", fallback: "Playback failed. Please try again."); return false }; runKernel("resume_trainer", ["now_s": nowProvider().timeIntervalSince1970]); updatePollingState(); return true }
+    public func previewTrainerChordSlot(_ index: Int, slot: TrainerSlotDisplay, capoFret: UInt8 = 0) { if trainerPlaying && !trainerPaused && !pauseTrainerPlayback() { return }; setInspectedChordSlot(index); auditionVoicing(slot.voicing, direction: 0, spreadMs: 18, capoOffset: Int32(capoFret), openMidisOverride: useProgressionLoop ? nil : selectedPracticeCapoOpenMidis) }
     public func toggleTrainerPlayback() {
-        if trainerPlaying { stopTrainerPlayback(); return }; trainerMicNotice = nil
+        if trainerPlaying { if trainerMode == .demo { if trainerPaused { _ = resumeTrainerPlayback() } else { _ = pauseTrainerPlayback() } } else { stopTrainerPlayback() }; return }; trainerMicNotice = nil
         let go: @MainActor () -> Void = {
             if self.isAuditioningChord { self.stopChordAudition() }; if self.metroRunning && !self.stopMetronome() { return }
-            self.transportOwner = .trainer; self.updateMixAction(self.mixParams()); self.pushTrainerConfig(); self.trainerFrame = .empty
-            if !self.trainerTransportAction(0) { self.transportOwner = .none; self.audioErrorNeedsMicSettings = false; self.audioErrorMessage = self.audioEngine.lastError ?? "Failed to start playback"; return }
+            self.transportOwner = .trainer; self.trainerPaused = false; self.inspectedChordSlot = nil; self.updateMixAction(self.mixParams()); self.pushTrainerConfig(); self.trainerFrame = .empty
+            if !self.trainerTransportAction(0) { self.transportOwner = .none; self.audioErrorNeedsMicSettings = false; self.audioErrorMessage = self.audioEngine.lastError ?? self.t("practice", "playbackError", fallback: "Playback failed. Please try again."); return }
             self.beginTrainerSegment(now: self.nowProvider(), includeCountIn: true); self.trainerPlaying = true; self.updatePollingState()
         }
         if trainerMode == .chordDrill && trainerMicCheckEnabled {
@@ -570,8 +567,8 @@ public final class TonusStore {
         guard ensureOutputAudioRunning() else { return }; go()
     }
     @discardableResult public func stopTrainerPlayback(recordCredit: Bool = true) -> Bool {
-        guard trainerTransportAction(1) || !isAudioEngineRunning() else { audioErrorNeedsMicSettings = false; audioErrorMessage = audioEngine.lastError ?? "Failed to stop playback"; return false }
-        let now = nowProvider(); trainerSessionStartedAt = nil; trainerPlaying = false; if transportOwner == .trainer { transportOwner = .none }
+        guard trainerTransportAction(1) || !isAudioEngineRunning() else { audioErrorNeedsMicSettings = false; audioErrorMessage = audioEngine.lastError ?? t("practice", "playbackError", fallback: "Playback failed. Please try again."); return false }
+        let now = nowProvider(); trainerSessionStartedAt = nil; trainerPlaying = false; trainerPaused = false; inspectedChordSlot = nil; if transportOwner == .trainer { transportOwner = .none }
         if recordCredit { runKernel("flush_and_record_trainer_session", ["now_s": now.timeIntervalSince1970, "today_day": TonusKernelClient.dayKey(now)]) } else { runKernel("clear_pending_credit") }
         updatePollingState(); return true
     }
@@ -611,7 +608,7 @@ public final class TonusStore {
     public func validatedInputDeviceId() -> String? { (!selectedInputId.isEmpty && availableInputs.contains(where: { $0.id == selectedInputId })) ? selectedInputId : nil }
     private func clearTunerPitchState() { frame = .empty; lastLockedString = nil; lastLockedMidi = nil; trail.removeAll() }
     private func rearmActiveTransports(wasMetro: Bool, wasTrainer: Bool) {
-        if wasTrainer { let now = nowProvider(); pushSnap(); kernel.dispatch("flush_trainer_segment", ["now_s": now.timeIntervalSince1970]); pushTrainerConfig(); trainerFrame = .empty; _ = trainerTransportAction(0); trainerPlaying = true; transportOwner = .trainer; beginTrainerSegment(now: now, includeCountIn: true) }
+        if wasTrainer { let now = nowProvider(); pushSnap(); kernel.dispatch("flush_trainer_segment", ["now_s": now.timeIntervalSince1970]); pushTrainerConfig(); trainerFrame = .empty; _ = trainerTransportAction(0); trainerPlaying = true; trainerPaused = false; transportOwner = .trainer; beginTrainerSegment(now: now, includeCountIn: true) }
         else if wasMetro { updateMetronomeAction(metroParams()); audioEngine.updateMetronomeAdvanced(metroAdvancedParams()); _ = metronomeTransportAction(.start); metroRunning = true; transportOwner = .metronome }
     }
     private func recoverOutputOnly(wasMetro: Bool, wasTrainer: Bool, surfaceError: Bool) {
@@ -623,7 +620,7 @@ public final class TonusStore {
         if let ns = kernel.snapshot() { pullSnap(ns) }; drainEffects()
     }
     public func selectInputDevice(_ id: String) {
-        selectedInputId = id; saveState(); guard micActive else { return }; let wm = metroRunning, wt = trainerPlaying; stopAudioEngine(); micActive = false; updatePollingState()
+        selectedInputId = id; saveState(); guard micActive else { return }; let wm = metroRunning, wt = trainerPlaying && !trainerPaused; stopAudioEngine(); micActive = false; updatePollingState()
         do { updateMixAction(mixParams()); try startAudioEngine(runtimeParams(), metroParams(), validatedInputDeviceId()); rearmCapoDetectorAfterEngineStart(); micActive = true; rearmActiveTransports(wasMetro: wm, wasTrainer: wt); dismissAudioError() }
         catch { if wt { stopTrainerPlayback(recordCredit: false) }; if wm { metroRunning = false; if transportOwner == .metronome { transportOwner = .none } }; audioErrorNeedsMicSettings = false; audioErrorMessage = error.localizedDescription }
         updatePollingState()
@@ -631,7 +628,7 @@ public final class TonusStore {
     public func toggleMic() {
         if isSelfTesting { stopSelfTest() }
         if micActive {
-            micStartTask?.cancel(); micStartTask = nil; let wm = metroRunning, wt = trainerPlaying; stopAudioEngine(); micActive = false; clearCapoDetectState(); clearTunerPitchState(); stopChordAudition()
+            micStartTask?.cancel(); micStartTask = nil; let wm = metroRunning, wt = trainerPlaying && !trainerPaused; stopAudioEngine(); micActive = false; clearCapoDetectState(); clearTunerPitchState(); stopChordAudition()
             if wm || wt { recoverOutputOnly(wasMetro: wm, wasTrainer: wt, surfaceError: true) } else { transportOwner = .none }
             updatePollingState()
         } else { stopChordAudition(); guard micStartTask == nil else { return }; micStartTask = Task { @MainActor [weak self] in guard let self else { return }; defer { self.micStartTask = nil }; _ = await self.startMic() } }
@@ -643,7 +640,7 @@ public final class TonusStore {
         case .notDetermined: let ok = await micAuthorizer.requestAccess(); guard !Task.isCancelled else { return false }; guard ok else { audioErrorNeedsMicSettings = true; audioErrorMessage = t("errors", "micDenied", fallback: Self.micDeniedErrorMessage); micActive = false; return false }
         case .denied, .restricted: audioErrorNeedsMicSettings = true; audioErrorMessage = t("errors", "micDenied", fallback: Self.micDeniedErrorMessage); micActive = false; return false
         }
-        let wm = metroRunning, wt = trainerPlaying
+        let wm = metroRunning, wt = trainerPlaying && !trainerPaused
         do { updateMixAction(mixParams()); try startAudioEngine(runtimeParams(), metroParams(), validatedInputDeviceId()); rearmCapoDetectorAfterEngineStart(); tunedStrings.removeAll(); clearTunerPitchState(); micActive = true; rearmActiveTransports(wasMetro: wm, wasTrainer: wt); dismissAudioError(); updatePollingState(); return true }
         catch { audioErrorNeedsMicSettings = false; audioErrorMessage = error.localizedDescription; micActive = false; if (wm || wt) && !isAudioEngineRunning() { recoverOutputOnly(wasMetro: wm, wasTrainer: wt, surfaceError: false) }; updatePollingState(); return false }
     }
@@ -662,7 +659,7 @@ public final class TonusStore {
             try? await Task.sleep(nanoseconds: 700_000_000); if let self, !Task.isCancelled { self.isSelfTesting = false; if !self.snap.fixtureLocked && !self.micActive { self.clearTunerPitchState() } }
         }
     }
-    private var shouldPoll: Bool { micActive || metroRunning || trainerPlaying || isAuditioningChord }
+    private var shouldPoll: Bool { micActive || metroRunning || (trainerPlaying && !trainerPaused) || isAuditioningChord }
     private func updatePollingState() { if shouldPoll { if pollTask == nil || pollTask?.isCancelled == true { startPolling() } } else { pollTask?.cancel(); pollTask = nil } }
     private func startPolling() {
         pollTask?.cancel()

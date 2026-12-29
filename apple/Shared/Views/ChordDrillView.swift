@@ -681,6 +681,9 @@ struct PracticeChordPreviews: View {
     let store: TonusStore
     let slots: [TrainerSlotDisplay]
     let upcoming: [Int]
+    var inspectedSlotIndex: Int? = nil
+    var pausedSlotIndex: Int? = nil
+    var onSelectSlot: ((Int) -> Void)? = nil
 
     // Match the sequencer's cyclic order, including during count-in and live slot edits.
     static func upcomingIndices(count: Int, active: Int) -> [Int] {
@@ -713,13 +716,17 @@ struct PracticeChordPreviews: View {
         }
     }
 
+    @ViewBuilder
     private func previewCard(_ slot: TrainerSlotDisplay, index: Int, isNext: Bool) -> some View {
         let label = "\(index + 1) · \(slot.symbol)"
         let next = store.t("practice", "nextChord", fallback: "Next")
-        return VStack(spacing: TonusMetrics.spaceXS) {
-            Text(verbatim: isNext ? "\(next): \(label)" : label)
+        let fullLabel = isNext ? "\(next): \(label)" : label
+        let isInspected = inspectedSlotIndex == index
+        let isPausedHeld = pausedSlotIndex == index
+        let cardContent = VStack(spacing: TonusMetrics.spaceXS) {
+            Text(verbatim: fullLabel)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(isNext ? store.palette.accentBright : Color.secondary)
+                .foregroundStyle((isNext || isInspected) ? store.palette.accentBright : Color.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: TonusMetrics.chordMiniDiagramWidth)
@@ -734,8 +741,34 @@ struct PracticeChordPreviews: View {
         .padding(TonusMetrics.spaceSM)
         .background(
             RoundedRectangle(cornerRadius: TonusMetrics.radiusMD, style: .continuous)
-                .fill(isNext ? store.palette.accentSoft : Color.primary.opacity(TonusMetrics.opacitySubtle * 0.35))
+                .fill((isNext || isInspected) ? store.palette.accentSoft : Color.primary.opacity(TonusMetrics.opacitySubtle * 0.35))
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: TonusMetrics.radiusMD, style: .continuous)
+                .strokeBorder(
+                    (isPausedHeld || isInspected) ? store.palette.accentBright : Color.clear,
+                    lineWidth: isPausedHeld ? TonusMetrics.strokeMed : TonusMetrics.strokeThin
+                )
+        )
+
+        if let onSelectSlot {
+            Button {
+                onSelectSlot(index)
+            } label: {
+                cardContent
+                    #if os(iOS)
+                    .frame(minWidth: TonusMetrics.touchMin, minHeight: TonusMetrics.touchMin)
+                    #endif
+                    .contentShape(RoundedRectangle(cornerRadius: TonusMetrics.radiusMD, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(fullLabel)
+            .accessibilityHint(store.t("chords", "tapToHear", fallback: "Tap to hear"))
+        } else {
+            cardContent
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(fullLabel)
+        }
     }
 }
 

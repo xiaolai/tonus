@@ -384,7 +384,12 @@
     "swingBadge": "สวิง %d%%",
     "capoSoundingFormat": "%@ · คาโป้ %d (%@)",
     "muteClickHelp": "ปิดหรือเปิดเสียงเมโทรนอม",
-    "muteGuitarHelp": "ปิดหรือเปิดเสียงกีตาร์"
+    "muteGuitarHelp": "ปิดหรือเปิดเสียงกีตาร์",
+    "pause": "พัก",
+    "resume": "เล่นต่อ",
+    "playPauseHelp": "เล่น พัก หรือเล่นต่อลูปฝึก (Space)",
+    "previewingFormat": "กำลังดูตัวอย่าง %@ · พักอยู่ที่ %@",
+    "playbackError": "เล่นไม่สำเร็จ กรุณาลองอีกครั้ง"
   },
   "rhythms": {
     "title": "แพตเทิร์นมือขวา",

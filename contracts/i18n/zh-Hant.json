@@ -384,7 +384,12 @@
     "swingBadge": "搖擺 %d%%",
     "capoSoundingFormat": "%@ · 移調夾 %d (%@)",
     "muteClickHelp": "靜音或恢復節拍聲",
-    "muteGuitarHelp": "靜音或恢復吉他聲音"
+    "muteGuitarHelp": "靜音或恢復吉他聲音",
+    "pause": "暫停",
+    "resume": "繼續",
+    "playPauseHelp": "播放、暫停或繼續練習循環（空白鍵）",
+    "previewingFormat": "正在預覽 %@ · 已暫停於 %@",
+    "playbackError": "播放失敗，請重試。"
   },
   "rhythms": {
     "title": "右手節奏型",

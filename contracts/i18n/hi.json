@@ -384,7 +384,12 @@
     "swingBadge": "स्विंग %d%%",
     "capoSoundingFormat": "%@ · कैपो %d (%@)",
     "muteClickHelp": "मेट्रोनोम क्लिक म्यूट या चालू करें",
-    "muteGuitarHelp": "गिटार ऑडियो म्यूट या चालू करें"
+    "muteGuitarHelp": "गिटार ऑडियो म्यूट या चालू करें",
+    "pause": "विराम दें",
+    "resume": "फिर शुरू करें",
+    "playPauseHelp": "अभ्यास लूप चलाएँ, रोकें या फिर शुरू करें (Space)",
+    "previewingFormat": "पूर्वावलोकन %@ · %@ पर रुका",
+    "playbackError": "चलाने में विफल। कृपया पुनः प्रयास करें।"
   },
   "rhythms": {
     "title": "दाएँ हाथ के पैटर्न",

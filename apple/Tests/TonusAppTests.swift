@@ -1187,9 +1187,25 @@ final class TonusAppTests: XCTestCase {
         XCTAssertTrue(store.handleSpaceShortcut())
         XCTAssertFalse(store.metroRunning)
 
-        // Practice toggles trainer playback
+        // Practice (Demo) toggles Play -> Pause -> Resume on Space, and Stop clears both
         store.selectedTab = .rhythms
+        store.trainerMode = .demo
         XCTAssertTrue(store.canHandleSpaceShortcut)
+        XCTAssertTrue(store.handleSpaceShortcut())
+        XCTAssertTrue(store.trainerPlaying)
+        XCTAssertFalse(store.trainerPaused)
+        XCTAssertTrue(store.handleSpaceShortcut())
+        XCTAssertTrue(store.trainerPlaying)
+        XCTAssertTrue(store.trainerPaused)
+        XCTAssertTrue(store.handleSpaceShortcut())
+        XCTAssertTrue(store.trainerPlaying)
+        XCTAssertFalse(store.trainerPaused)
+        XCTAssertTrue(store.stopTrainerPlayback())
+        XCTAssertFalse(store.trainerPlaying)
+        XCTAssertFalse(store.trainerPaused)
+
+        // Practice (Chord Drill) keeps Play <-> Stop on Space
+        store.trainerMode = .chordDrill
         XCTAssertTrue(store.handleSpaceShortcut())
         XCTAssertTrue(store.trainerPlaying)
         XCTAssertTrue(store.handleSpaceShortcut())
@@ -3602,5 +3618,156 @@ final class TonusAppTests: XCTestCase {
         store.lang = .en
         XCTAssertEqual(store.localizedInputDeviceName("Built-in Microphone"), "Built-in Microphone")
         XCTAssertEqual(store.localizedInputDeviceName("Display Built-in Microphone"), "Display Built-in Microphone")
+    }
+
+    func testDemoStoppedPreviewAndPauseResumePositionBpmCreditAndReset() throws {
+        let t0 = Date(timeIntervalSince1970: 1_798_500_000)
+        let clock = Mutex(t0)
+        let cmds = Mutex<[UInt32]>([])
+        let chordsAuditioned = Mutex<[[Int32]]>([])
+        let engineRunning = Mutex(true)
+        let store = TonusStore(
+            micAuthorizer: MockMicAuthorizer(status: .denied),
+            inputDevicesProvider: { [] },
+            startEngineHandler: { _, _, _ in engineRunning.withLock { $0 = true } },
+            startOutputEngineHandler: { _, _ in engineRunning.withLock { $0 = true } },
+            isEngineRunningProvider: { engineRunning.withLock { $0 } },
+            triggerChordHandler: { midis, _, _, _, _, _ in chordsAuditioned.withLock { $0.append(midis) } },
+            trainerTransportHandler: { cmd in cmds.withLock { $0.append(cmd) } },
+            stopEngineHandler: { engineRunning.withLock { $0 = false } },
+            nowProvider: { clock.withLock { $0 } },
+            stateFileURL: makeTempStateURL()
+        )
+        store.selectedTab = .rhythms
+        store.trainerMode = .demo
+        store.useProgressionLoop = true
+        store.selectedProgressionId = "pop-1564"
+        let slots = store.trainerSlotDisplays()
+        XCTAssertGreaterThanOrEqual(slots.count, 4)
+
+        // 1. Stopped preview: previews clicked chord without starting playback.
+        store.previewTrainerChordSlot(3, slot: slots[3])
+        XCTAssertFalse(store.trainerPlaying)
+        XCTAssertFalse(store.trainerPaused)
+        XCTAssertEqual(store.inspectedChordSlot, 3)
+        XCTAssertEqual(chordsAuditioned.withLock { $0.count }, 1)
+        XCTAssertEqual(
+            TonusChordText.demoDisplaySlotIndex(slotCount: slots.count, playing: false, paused: false, activeChordSlot: 0, inspectedChordSlot: store.inspectedChordSlot),
+            3
+        )
+        XCTAssertEqual(
+            TonusChordText.demoPreviewBadgeText(previewSymbol: "F", pausedSymbol: "G", format: store.t("practice", "previewingFormat", fallback: "Previewing %@ · Paused at %@")),
+            "Previewing F · Paused at G"
+        )
+
+        // 2. Progression change, mode switch, loop toggle, tab switch reset inspectedChordSlot in the kernel.
+        store.selectedProgressionId = "blues-12bar"
+        store.kernel.dispatch("sync_snapshot_fields", ["selected_progression_id": "blues-12bar", "inspected_chord_slot": 3])
+        XCTAssertNil(store.kernel.snapshot()?.inspectedChordSlot)
+        store.selectedProgressionId = "pop-1564"
+
+        store.previewTrainerChordSlot(2, slot: slots[2])
+        XCTAssertEqual(store.inspectedChordSlot, 2)
+        store.kernel.dispatch("sync_snapshot_fields", ["trainer_mode": "chord_drill", "inspected_chord_slot": 2])
+        XCTAssertNil(store.kernel.snapshot()?.inspectedChordSlot)
+        store.trainerMode = .demo
+
+        store.previewTrainerChordSlot(1, slot: slots[1])
+        XCTAssertEqual(store.inspectedChordSlot, 1)
+        store.kernel.dispatch("sync_snapshot_fields", ["use_progression_loop": false, "inspected_chord_slot": 1])
+        XCTAssertNil(store.kernel.snapshot()?.inspectedChordSlot)
+        store.useProgressionLoop = true
+
+        store.previewTrainerChordSlot(3, slot: slots[3])
+        store.selectedTab = .tuner
+        XCTAssertNil(store.inspectedChordSlot)
+        store.selectedTab = .rhythms
+
+        // 3. Play 3 s -> Pause (click slot 3 while playing pauses cleanly + stops polling) -> wait 60 s -> Resume 2 s -> Stop = 5 s credit!
+        cmds.withLock { $0.removeAll() }
+        store.trainerBpm = 96
+        store.toggleTrainerPlayback()
+        XCTAssertTrue(store.trainerPlaying)
+        XCTAssertFalse(store.trainerPaused)
+        XCTAssertTrue(store.isPollingActive)
+        XCTAssertEqual(cmds.withLock { $0 }, [0])
+
+        let liveG = TonusTrainerFrameSnapshot(
+            playing: true, inCountIn: false, countInBeatsLeft: 0,
+            activeChordSlot: 1, nextChordSlot: 2, beatsUntilChange: 2,
+            activeFingerMask: 0, activeAction: 3, activeStep: 4,
+            pluckedStringMask: 0, micMatchScoreQ8: 0, practiceBar: 2,
+            currentBpmMilli: 96_000, lastOnsetErrMs: 0, paused: false,
+            stringPulseQ8: (100, 120, 0, 0, 0, 0, 0, 0)
+        )
+        store.observeLiveTrainerFrame(liveG, now: t0)
+        clock.withLock { $0 = t0.addingTimeInterval(3) }
+
+        store.previewTrainerChordSlot(3, slot: slots[3])
+        XCTAssertTrue(store.trainerPlaying)
+        XCTAssertTrue(store.trainerPaused)
+        XCTAssertEqual(store.inspectedChordSlot, 3)
+        XCTAssertEqual(store.trainerFrame.activeChordSlot, 1)
+        XCTAssertEqual(store.trainerFrame.stringPulseQ8.0, 0)
+        XCTAssertEqual(cmds.withLock { $0 }, [0, 3])
+        XCTAssertEqual(store.pendingTrainerEligibleSeconds, 3)
+
+        // Advance 60 s while paused — credit must remain 3 s, spaceShortcutTitle must be Resume.
+        clock.withLock { $0 = t0.addingTimeInterval(63) }
+        store.stopChordAudition()
+        XCTAssertFalse(store.isPollingActive)
+        XCTAssertEqual(store.spaceShortcutTitle, store.t("practice", "resume", fallback: "Resume"))
+
+        // Resume via Space shortcut — clears inspected slot, resumes with include_count_in = false.
+        XCTAssertTrue(store.handleSpaceShortcut())
+        XCTAssertTrue(store.trainerPlaying)
+        XCTAssertFalse(store.trainerPaused)
+        XCTAssertNil(store.inspectedChordSlot)
+        XCTAssertEqual(store.trainerFrame.activeChordSlot, 1)
+        XCTAssertEqual(cmds.withLock { $0 }, [0, 3, 4])
+
+        clock.withLock { $0 = t0.addingTimeInterval(65) }
+        store.stopTrainerPlayback()
+        XCTAssertFalse(store.trainerPlaying)
+        XCTAssertFalse(store.trainerPaused)
+        XCTAssertNil(store.inspectedChordSlot)
+        XCTAssertEqual(cmds.withLock { $0 }, [0, 3, 4, 1])
+        XCTAssertEqual(store.trainerProgress.totalPracticeS, 5)
+
+        // 4. Real DSP engine pause/resume preserves slot and rescales countdown on BPM change while paused.
+        let engine = try TonusEngineHandle()
+        let config = store.buildTrainerParams()
+        try engine.configureTrainer(config)
+        try engine.trainerTransport(0)
+        var buf = [Float](repeating: 0, count: 512)
+        for _ in 0..<(48_000 / 512) {
+            _ = try engine.processSynthOnly(synthOut: &buf)
+        }
+        try engine.trainerTransport(3)
+        _ = try engine.processSynthOnly(synthOut: &buf)
+        let pausedSnap = engine.readTrainerFrame()
+        XCTAssertTrue(pausedSnap.playing)
+        XCTAssertTrue(pausedSnap.paused)
+        XCTAssertEqual(pausedSnap.pulse(for: 0), 0)
+
+        store.trainerBpm = 180
+        try engine.configureTrainer(store.buildTrainerParams())
+        _ = try engine.processSynthOnly(synthOut: &buf)
+        let afterBpm = engine.readTrainerFrame()
+        XCTAssertTrue(afterBpm.paused)
+        XCTAssertEqual(afterBpm.currentBpmMilli, 180_000)
+        XCTAssertEqual(afterBpm.activeChordSlot, pausedSnap.activeChordSlot)
+        XCTAssertEqual(afterBpm.activeStep, pausedSnap.activeStep)
+
+        try engine.trainerTransport(4)
+        _ = try engine.processSynthOnly(synthOut: &buf)
+        let resumedSnap = engine.readTrainerFrame()
+        XCTAssertTrue(resumedSnap.playing)
+        XCTAssertFalse(resumedSnap.paused)
+        try engine.trainerTransport(1)
+        _ = try engine.processSynthOnly(synthOut: &buf)
+        let stoppedSnap = engine.readTrainerFrame()
+        XCTAssertFalse(stoppedSnap.playing)
+        XCTAssertFalse(stoppedSnap.paused)
     }
 }

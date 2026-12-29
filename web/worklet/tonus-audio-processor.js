@@ -186,6 +186,7 @@ class TonusProcessor extends AudioWorkletProcessor {
               practiceBar: dv.getUint32(12, true),
               currentBpmMilli: dv.getUint32(16, true),
               lastOnsetErrMs: dv.getInt16(20, true),
+              paused: tb[22] !== 0,
               stringPulseQ8: [tb[24], tb[25], tb[26], tb[27], tb[28], tb[29], tb[30], tb[31]]
             };
           }

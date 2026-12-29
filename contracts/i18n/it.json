@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Capo %d (%@)",
     "muteClickHelp": "Silenzia o ripristina il click",
-    "muteGuitarHelp": "Silenzia o ripristina la chitarra"
+    "muteGuitarHelp": "Silenzia o ripristina la chitarra",
+    "pause": "Pausa",
+    "resume": "Riprendi",
+    "playPauseHelp": "Riproduci, metti in pausa o riprendi il loop (Spazio)",
+    "previewingFormat": "Anteprima %@ · In pausa su %@",
+    "playbackError": "Riproduzione non riuscita. Riprova."
   },
   "rhythms": {
     "title": "Pattern mano destra",

@@ -777,6 +777,18 @@ impl TonusPipeline {
                 self.sequencer.transport(2, &mut self.synth);
                 self.metro.transport(2);
             }
+            3 => {
+                if self.sequencer.is_playing() {
+                    self.sequencer.transport(3, &mut self.synth);
+                    self.metro.transport(1);
+                }
+            }
+            4 => {
+                if self.sequencer.is_paused() {
+                    self.sequencer.transport(4, &mut self.synth);
+                    self.metro.transport(0);
+                }
+            }
             _ => {}
         }
     }
@@ -1433,7 +1445,9 @@ impl TonusPipeline {
     }
 
     fn advance_metro_and_synth(&mut self, n_frames: usize, mut synth_out: Option<&mut [f32]>) -> u8 {
-        self.sequencer.advance_frames(n_frames);
+        if self.sequencer.is_playing() {
+            self.sequencer.advance_frames(n_frames);
+        }
         let n_ev = self.metro.advance(n_frames, &mut self.metro_events);
         let mut metro_flags = if self.metro.is_gap_bar(self.metro.active_bar_count()) {
             0x10u8
@@ -1467,7 +1481,9 @@ impl TonusPipeline {
     }
 
     fn advance_metro_and_synth_stereo(&mut self, n_frames: usize, mut synth_out_stereo: Option<&mut [f32]>) -> u8 {
-        self.sequencer.advance_frames(n_frames);
+        if self.sequencer.is_playing() {
+            self.sequencer.advance_frames(n_frames);
+        }
         let n_ev = self.metro.advance(n_frames, &mut self.metro_events);
         let mut metro_flags = if self.metro.is_gap_bar(self.metro.active_bar_count()) {
             0x10u8

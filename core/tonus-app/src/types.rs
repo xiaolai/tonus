@@ -349,6 +349,8 @@ pub struct TrainerFrameSnapshot {
     pub practice_bar: u32,
     pub current_bpm_milli: u32,
     pub last_onset_err_ms: i16,
+    #[serde(default)]
+    pub paused: bool,
     pub string_pulse_q8: [u8; 8],
 }
 
@@ -652,6 +654,10 @@ pub struct KernelSnapshot {
     pub trainer_mic_check_enabled: bool,
     pub trainer_custom_slots: Vec<[u8; 2]>,
     pub trainer_playing: bool,
+    #[serde(default)]
+    pub trainer_paused: bool,
+    #[serde(default)]
+    pub inspected_chord_slot: Option<usize>,
     pub trainer_frame: TrainerFrameSnapshot,
     pub trainer_progress: TrainerProgressState,
     pub pending_trainer_eligible_seconds: i64,

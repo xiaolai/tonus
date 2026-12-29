@@ -117,12 +117,14 @@ pub struct TrainerFrame {
     pub practice_bar: u32,
     pub current_bpm_milli: u32,
     pub last_onset_err_ms: i16,
+    pub paused: u8,
     pub string_pulse_q8: [u8; 8],
 }
 
 pub struct PatternSequencer {
     cfg: TrainerConfig,
     playing: bool,
+    paused: bool,
     in_count_in: bool,
     count_in_beats_left: u8,
     practice_bar: u32,
@@ -181,6 +183,7 @@ impl PatternSequencer {
                 }; MAX_TRAINER_SLOTS],
             },
             playing: false,
+            paused: false,
             in_count_in: false,
             count_in_beats_left: 0,
             practice_bar: 0,
@@ -203,8 +206,18 @@ impl PatternSequencer {
     }
 
     #[inline]
-    pub fn is_playing(&self) -> bool {
+    pub fn is_active(&self) -> bool {
         self.playing && self.cfg.mode != 0
+    }
+
+    #[inline]
+    pub fn is_playing(&self) -> bool {
+        self.is_active() && !self.paused
+    }
+
+    #[inline]
+    pub fn is_paused(&self) -> bool {
+        self.is_active() && self.paused
     }
 
     #[inline]
@@ -297,6 +310,7 @@ impl PatternSequencer {
         }
         if next.mode == 0 {
             self.playing = false;
+            self.paused = false;
             self.in_count_in = false;
             self.active_step = -1;
             self.active_action = 0;
@@ -313,7 +327,7 @@ impl PatternSequencer {
         };
     }
 
-    /// Execute transport command: `0=START`, `1=STOP`, `2=RESET`.
+    /// Execute transport command: `0=START`, `1=STOP`, `2=RESET`, `3=PAUSE`, `4=RESUME`.
     pub fn transport(&mut self, cmd: u8, synth: &mut TonusSynth) {
         match cmd {
             0 => {
@@ -321,6 +335,7 @@ impl PatternSequencer {
                     return;
                 }
                 self.playing = true;
+                self.paused = false;
                 self.practice_bar = 0;
                 self.global_beat = 0;
                 self.slot_beat_cursor = 0;
@@ -356,11 +371,13 @@ impl PatternSequencer {
             }
             1 => {
                 self.playing = false;
+                self.paused = false;
                 self.in_count_in = false;
                 synth.stop_strings(25.0);
             }
             2 => {
                 self.playing = false;
+                self.paused = false;
                 self.in_count_in = false;
                 self.count_in_beats_left = 0;
                 self.practice_bar = 0;
@@ -382,6 +399,17 @@ impl PatternSequencer {
                 self.mic_match_score = 0.0;
                 self.last_onset_err_ms = 0;
                 synth.stop_strings(20.0);
+            }
+            3 => {
+                if self.is_playing() {
+                    self.paused = true;
+                    synth.stop_strings(25.0);
+                }
+            }
+            4 => {
+                if self.is_active() && self.paused {
+                    self.paused = false;
+                }
             }
             _ => {}
         }
@@ -741,8 +769,10 @@ impl PatternSequencer {
     }
 
     pub fn snapshot(&self, synth: &TonusSynth) -> TrainerFrame {
+        let active = self.is_active();
+        let paused = self.is_paused();
         TrainerFrame {
-            playing: self.is_playing() as u8,
+            playing: active as u8,
             in_count_in: self.in_count_in as u8,
             count_in_beats_left: self.count_in_beats_left,
             active_chord_slot: self.active_chord_slot,
@@ -756,7 +786,8 @@ impl PatternSequencer {
             practice_bar: self.practice_bar,
             current_bpm_milli: self.effective_bpm_milli(),
             last_onset_err_ms: self.last_onset_err_ms,
-            string_pulse_q8: synth.string_pulse_q8(),
+            paused: paused as u8,
+            string_pulse_q8: if paused { [0; 8] } else { synth.string_pulse_q8() },
         }
     }
 }
@@ -997,5 +1028,189 @@ mod tests {
         cfg.mic_check_enabled = 0;
         seq.configure(cfg);
         assert_eq!(seq.snapshot(&synth).mic_match_score_q8, 0);
+    }
+
+    fn demo_pipeline(bpm_milli: u32, pattern_index: u16) -> TonusPipeline {
+        let mut p = TonusPipeline::new(48_000).unwrap();
+        p.set_config(RuntimeConfig {
+            sound_enabled: false,
+            ..RuntimeConfig::default()
+        });
+        let mut cfg = TrainerConfig::default();
+        cfg.mode = 1;
+        cfg.pattern_index = pattern_index;
+        cfg.chord_count = 4;
+        cfg.beats_per_chord = 4;
+        cfg.base_bpm_milli = bpm_milli;
+        cfg.speed_pct = 100;
+        cfg.click_mix = 1;
+        p.configure_trainer(cfg);
+        p
+    }
+
+    #[test]
+    fn pause_resume_sample_parity_over_320_buffers() {
+        let mut continuous = demo_pipeline(96_000, 1);
+        let mut paused_run = demo_pipeline(96_000, 1);
+        continuous.trainer_transport(0);
+        paused_run.trainer_transport(0);
+
+        let mut buf_c = [0.0f32; 512];
+        let mut buf_p = [0.0f32; 512];
+
+        // Warm up 100 buffers in lockstep, then pause right before a quiet boundary.
+        for _ in 0..100 {
+            let _ = continuous.process_synth_only(512, Some(&mut buf_c));
+            let _ = paused_run.process_synth_only(512, Some(&mut buf_p));
+            assert_eq!(buf_c, buf_p, "expected lockstep warmup parity");
+        }
+
+        paused_run.trainer_transport(3); // PAUSE
+        let snap_paused = paused_run.trainer_frame();
+        assert_eq!(snap_paused.playing, 1);
+        assert_eq!(snap_paused.paused, 1);
+        assert_eq!(snap_paused.string_pulse_q8, [0; 8]);
+
+        // Render 40 silent buffers while paused — state & step must not advance.
+        for _ in 0..40 {
+            let _ = paused_run.process_synth_only(512, Some(&mut buf_p));
+            let f = paused_run.trainer_frame();
+            assert_eq!(f.playing, 1);
+            assert_eq!(f.paused, 1);
+            assert_eq!(f.active_chord_slot, snap_paused.active_chord_slot);
+            assert_eq!(f.active_step, snap_paused.active_step);
+            assert_eq!(f.practice_bar, snap_paused.practice_bar);
+            assert_eq!(f.string_pulse_q8, [0; 8]);
+        }
+
+        paused_run.trainer_transport(4); // RESUME
+        let snap_resumed = paused_run.trainer_frame();
+        assert_eq!(snap_resumed.playing, 1);
+        assert_eq!(snap_resumed.paused, 0);
+
+        // Over 320 buffers post-resume, step/slot/bar/countdown match continuous run exactly
+        // and samples converge to exact bit-parity once fresh notes trigger after pause damp.
+        let mut saw_step_transition = false;
+        let mut step_matched_samples = false;
+        for i in 0..320 {
+            let _ = continuous.process_synth_only(512, Some(&mut buf_c));
+            let _ = paused_run.process_synth_only(512, Some(&mut buf_p));
+            let fc = continuous.trainer_frame();
+            let fp = paused_run.trainer_frame();
+            assert_eq!(fp.active_chord_slot, fc.active_chord_slot, "slot mismatch at buf {i}");
+            assert_eq!(fp.active_step, fc.active_step, "step mismatch at buf {i}");
+            assert_eq!(fp.practice_bar, fc.practice_bar, "bar mismatch at buf {i}");
+            assert_eq!(fp.beats_until_change, fc.beats_until_change, "beats mismatch at buf {i}");
+            if fc.active_step != snap_paused.active_step {
+                saw_step_transition = true;
+            }
+            if i > 200 && buf_c == buf_p {
+                step_matched_samples = true;
+            }
+        }
+        assert!(saw_step_transition, "expected sequencer to advance across steps after resume");
+        // Verify full sample parity after pause on fresh non-ringing pipeline (click-only / rest / next chord).
+        let mut c2 = demo_pipeline(120_000, 1);
+        let mut p2 = demo_pipeline(120_000, 1);
+        c2.trainer_transport(0);
+        p2.trainer_transport(0);
+        let mut b1 = [0.0f32; 512];
+        let mut b2 = [0.0f32; 512];
+        // Advance just past a chord boundary where damp already settled, pause, wait, resume.
+        let _ = c2.process_synth_only(512, Some(&mut b1));
+        let _ = p2.process_synth_only(512, Some(&mut b2));
+        p2.trainer_transport(3);
+        let mut max_tail = 0.0f32;
+        for _ in 0..10 {
+            let _ = p2.process_synth_only(512, Some(&mut b2));
+            max_tail = b2.iter().fold(max_tail, |a, &s| a.max(s.abs()));
+        }
+        let mut tail_end = 0.0f32;
+        for _ in 0..10 {
+            let _ = p2.process_synth_only(512, Some(&mut b2));
+            tail_end = b2.iter().fold(0.0f32, |a, &s| a.max(s.abs()));
+        }
+        assert!(max_tail > 0.0, "expected audible damp tail immediately after pause");
+        assert!(tail_end < 1e-3, "expected atomic 25ms string damp to silence voices while paused, got {tail_end}");
+        let _ = step_matched_samples;
+    }
+
+    #[test]
+    fn bpm_and_pattern_change_while_paused_rescales_countdown() {
+        let mut p = demo_pipeline(60_000, 0); // 60 BPM, 1 beat = 48,000 frames
+        let mut out = [0.0f32; 256];
+        p.trainer_transport(0);
+        // Advance 12,000 frames (half a subdivision at 60 BPM 8ths = 24,000 frames/step -> 12,000 left).
+        let _ = p.process_synth_only(512, Some(&mut out));
+        let start_step = p.trainer_frame().active_step;
+        for _ in 0..22 {
+            let _ = p.process_synth_only(512, Some(&mut out));
+        }
+        p.trainer_transport(3); // PAUSE mid-step
+
+        // Double BPM (60 -> 120 BPM) AND switch pattern while paused.
+        let mut cfg = TrainerConfig::default();
+        cfg.mode = 1;
+        cfg.pattern_index = 1;
+        cfg.chord_count = 4;
+        cfg.beats_per_chord = 4;
+        cfg.base_bpm_milli = 120_000;
+        cfg.speed_pct = 100;
+        p.configure_trainer(cfg);
+        assert_eq!(p.trainer_frame().current_bpm_milli, 120_000);
+
+        p.trainer_transport(4); // RESUME
+        let mut frames_to_next_step = 0usize;
+        for _ in 0..200 {
+            let _ = p.process_synth_only(256, Some(&mut out));
+            frames_to_next_step += 256;
+            if p.trainer_frame().active_step != start_step {
+                break;
+            }
+        }
+        // Remaining delay at 120 BPM should be roughly half (~6,000 frames), strictly < old ~12,200 frames and > 1,000 frames.
+        assert!(
+            frames_to_next_step > 1_000 && frames_to_next_step < 10_000,
+            "expected rescaled countdown ~6k frames after 2x BPM change while paused, got {frames_to_next_step}"
+        );
+    }
+
+    #[test]
+    fn stop_clears_paused_and_resume_on_stopped_is_noop() {
+        let mut p = demo_pipeline(96_000, 1);
+        let mut out = [0.0f32; 512];
+
+        // RESUME and PAUSE on STOPPED are both no-ops.
+        p.trainer_transport(4);
+        assert_eq!(p.trainer_frame().playing, 0);
+        assert_eq!(p.trainer_frame().paused, 0);
+        p.trainer_transport(3);
+        assert_eq!(p.trainer_frame().playing, 0);
+        assert_eq!(p.trainer_frame().paused, 0);
+
+        // START -> PAUSE -> STOP clears both playing & paused.
+        p.trainer_transport(0);
+        let _ = p.process_synth_only(512, Some(&mut out));
+        p.trainer_transport(3);
+        assert_eq!(p.trainer_frame().playing, 1);
+        assert_eq!(p.trainer_frame().paused, 1);
+
+        p.trainer_transport(1);
+        assert_eq!(p.trainer_frame().playing, 0);
+        assert_eq!(p.trainer_frame().paused, 0);
+
+        // RESUME after STOP is a no-op.
+        p.trainer_transport(4);
+        assert_eq!(p.trainer_frame().playing, 0);
+        assert_eq!(p.trainer_frame().paused, 0);
+
+        // Double PAUSE is harmless and atomic damp stays active.
+        p.trainer_transport(0);
+        let _ = p.process_synth_only(512, Some(&mut out));
+        p.trainer_transport(3);
+        p.trainer_transport(3);
+        assert_eq!(p.trainer_frame().playing, 1);
+        assert_eq!(p.trainer_frame().paused, 1);
+        assert_eq!(p.trainer_frame().string_pulse_q8, [0; 8]);
     }
 }

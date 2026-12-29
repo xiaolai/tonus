@@ -213,6 +213,7 @@ impl AppState {
         if inst_changed {
             self.trainer.chord_voicing_index = 0;
             self.trainer.selected_capo_voicing_id = None;
+            self.trainer.clear_inspected_chord_slot();
         }
         self.emit_sync_engine();
         self.emit(KernelEffect::RecomputeChords);
@@ -653,6 +654,8 @@ impl AppState {
             trainer_mic_check_enabled: self.trainer.trainer_mic_check_enabled,
             trainer_custom_slots: self.trainer.trainer_custom_slots.clone(),
             trainer_playing: self.trainer.trainer_playing,
+            trainer_paused: self.trainer.trainer_paused,
+            inspected_chord_slot: self.trainer.inspected_chord_slot,
             trainer_frame: self.trainer.trainer_frame,
             trainer_progress: self.trainer.trainer_progress.clone(),
             pending_trainer_eligible_seconds: self.trainer.pending_eligible_seconds(),
@@ -1199,6 +1202,36 @@ impl AppState {
                 self.trainer.clear_pending_credit();
                 self.ok(Some(json!({ "pending_seconds": 0 })))
             }
+            "pause_trainer" => {
+                let now_s = get_f64("now_s").unwrap_or(0.0);
+                if self.trainer.pause(now_s) {
+                    self.emit(KernelEffect::TrainerTransport { cmd: 3 });
+                }
+                self.ok(Some(json!({
+                    "trainer_playing": self.trainer.trainer_playing,
+                    "trainer_paused": self.trainer.trainer_paused,
+                })))
+            }
+            "resume_trainer" => {
+                let now_s = get_f64("now_s").unwrap_or(0.0);
+                let pat_id = self.active_pattern_id();
+                if self.trainer.resume(now_s, pat_id) {
+                    self.emit(KernelEffect::TrainerTransport { cmd: 4 });
+                }
+                self.ok(Some(json!({
+                    "trainer_playing": self.trainer.trainer_playing,
+                    "trainer_paused": self.trainer.trainer_paused,
+                    "inspected_chord_slot": self.trainer.inspected_chord_slot,
+                })))
+            }
+            "set_inspected_chord_slot" => {
+                let slot = match p.get("slot") {
+                    None | Some(Value::Null) => None,
+                    Some(v) => v.as_u64().map(|n| n as usize),
+                };
+                self.trainer.set_inspected_chord_slot(slot);
+                self.ok(Some(json!({ "inspected_chord_slot": self.trainer.inspected_chord_slot })))
+            }
             "flush_and_record_trainer_session" => {
                 let now_s = get_f64("now_s").unwrap_or(0.0);
                 let today_day = get_str("today_day").unwrap_or("1970-01-01");
@@ -1399,7 +1432,24 @@ impl AppState {
                 if let Some(v) = get_bool("is_self_testing") { self.is_self_testing = v; }
                 if let Some(v) = get_bool("is_auditioning_chord") { self.is_auditioning_chord = v; }
                 if let Some(v) = get_bool("metro_running") { self.metro.metro_running = v; }
-                if let Some(v) = get_bool("trainer_playing") { self.trainer.trainer_playing = v; }
+                let prev_inst = self.trainer.chord_instrument;
+                let prev_mode = self.trainer.trainer_mode;
+                let prev_prog = self.trainer.selected_progression_id.clone();
+                let prev_loop = self.trainer.use_progression_loop;
+                if let Some(v) = p.get("inspected_chord_slot") {
+                    let slot = if v.is_null() { None } else { v.as_u64().map(|n| n as usize) };
+                    self.trainer.set_inspected_chord_slot(slot);
+                }
+                if let Some(v) = get_bool("trainer_playing") {
+                    self.trainer.trainer_playing = v;
+                    if !v {
+                        self.trainer.trainer_paused = false;
+                        self.trainer.clear_inspected_chord_slot();
+                    }
+                }
+                if let Some(v) = get_bool("trainer_paused") {
+                    self.trainer.trainer_paused = self.trainer.trainer_playing && v;
+                }
                 if let Some(v) = get_bool("is_editing_bpm") { self.metro.is_editing_bpm = v; }
                 if let Some(v) = get_f64("bpm") { self.metro.bpm = v.clamp(20.0, 300.0); }
                 if let Some(v) = get_u64("time_sig_num") { self.metro.time_sig_num = v as u8; }
@@ -1487,6 +1537,13 @@ impl AppState {
                 if let Some(v) = get_u64("selected_pattern_index") { self.trainer.selected_pattern_index = v as usize; }
                 if let Some(v) = get_str("selected_progression_id") { self.trainer.selected_progression_id = v.to_string(); }
                 if let Some(v) = get_bool("use_progression_loop") { self.trainer.use_progression_loop = v; }
+                if self.trainer.chord_instrument != prev_inst
+                    || self.trainer.trainer_mode != prev_mode
+                    || self.trainer.selected_progression_id != prev_prog
+                    || self.trainer.use_progression_loop != prev_loop
+                {
+                    self.trainer.clear_inspected_chord_slot();
+                }
                 if let Some(v) = get_f64("trainer_bpm") { self.trainer.trainer_bpm = v; }
                 if let Some(v) = get_i64("trainer_speed_pct") { self.trainer.trainer_speed_pct = v as i32; }
                 if let Some(v) = get_i64("trainer_count_in_bars") { self.trainer.trainer_count_in_bars = v as i32; }
@@ -1518,5 +1575,63 @@ impl AppState {
             }
             _ => self.err(format!("unknown command: {cmd}")),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inspected_chord_slot_resets_and_ephemeral_fields_are_not_persisted() {
+        let mut st = AppState::new();
+        st.trainer.trainer_playing = true;
+        st.trainer.trainer_paused = true;
+
+        // Set inspected slot via command
+        let mut p = Map::new();
+        p.insert("slot".into(), json!(3));
+        assert!(st.dispatch("set_inspected_chord_slot", &p).ok);
+        assert_eq!(st.snapshot().inspected_chord_slot, Some(3));
+
+        // Ephemeral fields must never appear in persisted state_v1.json
+        let persisted = st.to_persisted_json();
+        assert!(!persisted.contains("trainer_paused"));
+        assert!(!persisted.contains("inspected_chord_slot"));
+
+        // Progression change clears inspected slot
+        let mut sync = Map::new();
+        sync.insert("selected_progression_id".into(), json!("blues-12bar"));
+        assert!(st.dispatch("sync_snapshot_fields", &sync).ok);
+        assert_eq!(st.trainer.inspected_chord_slot, None);
+
+        // Mode switch clears inspected slot
+        assert!(st.dispatch("set_inspected_chord_slot", &p).ok);
+        let mut sync_mode = Map::new();
+        sync_mode.insert("trainer_mode".into(), json!("chord_drill"));
+        assert!(st.dispatch("sync_snapshot_fields", &sync_mode).ok);
+        assert_eq!(st.trainer.inspected_chord_slot, None);
+
+        // use_progression_loop toggle clears inspected slot
+        assert!(st.dispatch("set_inspected_chord_slot", &p).ok);
+        let mut sync_loop = Map::new();
+        sync_loop.insert("use_progression_loop".into(), json!(false));
+        assert!(st.dispatch("sync_snapshot_fields", &sync_loop).ok);
+        assert_eq!(st.trainer.inspected_chord_slot, None);
+
+        // select_preset with instrument change clears inspected slot
+        assert!(st.dispatch("set_inspected_chord_slot", &p).ok);
+        let mut sel = Map::new();
+        sel.insert("preset_id".into(), json!("ukulele-standard"));
+        assert!(st.dispatch("select_preset", &sel).ok);
+        assert_eq!(st.trainer.inspected_chord_slot, None);
+
+        // STOP clears both trainer_paused and inspected_chord_slot
+        assert!(st.dispatch("set_inspected_chord_slot", &p).ok);
+        let mut stop_sync = Map::new();
+        stop_sync.insert("trainer_playing".into(), json!(false));
+        assert!(st.dispatch("sync_snapshot_fields", &stop_sync).ok);
+        assert!(!st.trainer.trainer_paused);
+        assert_eq!(st.trainer.inspected_chord_slot, None);
     }
 }

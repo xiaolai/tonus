@@ -37,6 +37,8 @@ pub struct TrainerChordsState {
     pub trainer_mic_check_enabled: bool,
     pub trainer_custom_slots: Vec<[u8; 2]>,
     pub trainer_playing: bool,
+    pub trainer_paused: bool,
+    pub inspected_chord_slot: Option<usize>,
     pub trainer_frame: TrainerFrameSnapshot,
     pub trainer_progress: TrainerProgressState,
     pub active_segment: Option<TrainerActiveSegment>,
@@ -76,6 +78,8 @@ impl Default for TrainerChordsState {
             trainer_mic_check_enabled: false,
             trainer_custom_slots: vec![[0, 0], [7, 0], [9, 1], [5, 0]],
             trainer_playing: false,
+            trainer_paused: false,
+            inspected_chord_slot: None,
             trainer_frame: TrainerFrameSnapshot::default(),
             trainer_progress: TrainerProgressState::default(),
             active_segment: None,
@@ -213,7 +217,42 @@ impl TrainerChordsState {
         });
     }
 
+    pub fn set_inspected_chord_slot(&mut self, slot: Option<usize>) {
+        self.inspected_chord_slot = slot;
+    }
+
+    pub fn clear_inspected_chord_slot(&mut self) {
+        self.inspected_chord_slot = None;
+    }
+
+    pub fn pause(&mut self, now_s: f64) -> bool {
+        if !self.trainer_playing || self.trainer_paused {
+            return false;
+        }
+        self.flush_segment(now_s);
+        self.trainer_paused = true;
+        self.trainer_frame.paused = true;
+        self.trainer_frame.string_pulse_q8 = [0; 8];
+        true
+    }
+
+    pub fn resume(&mut self, now_s: f64, pattern_id: Option<&str>) -> bool {
+        if !self.trainer_playing || !self.trainer_paused {
+            return false;
+        }
+        self.trainer_paused = false;
+        self.trainer_frame.paused = false;
+        self.inspected_chord_slot = None;
+        if let Some(pid) = pattern_id {
+            self.begin_segment(pid, now_s, 0.0);
+        }
+        true
+    }
+
     pub fn observe_live_frame(&mut self, tf: TrainerFrameSnapshot, now_s: f64) {
+        if self.trainer_paused || tf.paused {
+            return;
+        }
         self.trainer_frame = tf;
         if !self.trainer_playing || !tf.playing {
             return;
@@ -382,5 +421,50 @@ mod tests {
         s.trainer_frame = frame(false, 0, 100_000);
         assert!(!s.record_session_if_earned("2026-12-27"));
         assert_eq!(s.trainer_progress.total_practice_s, 10);
+    }
+
+    #[test]
+    fn pause_excludes_paused_duration_and_resumes_without_count_in() {
+        let mut s = TrainerChordsState::default();
+        s.trainer_playing = true;
+        s.trainer_bpm = 100.0;
+
+        // Play 3 s post-count-in, pause for 60 s (must add 0 s), resume (include_count_in=false) for 2 s -> 5 s total.
+        s.begin_segment("pat-demo", 10.0, 4.0);
+        s.observe_live_frame(frame(false, 0, 100_000), 14.0);
+        assert!(s.pause(17.0));
+        assert!(s.trainer_paused);
+        assert!(s.trainer_frame.paused);
+        assert_eq!(s.trainer_frame.string_pulse_q8, [0; 8]);
+        assert_eq!(s.pending_eligible_seconds(), 3);
+        assert!(!s.pause(30.0)); // idempotent while paused
+
+        // Live paused frames must not advance credit.
+        let mut paused_f = frame(false, 1, 100_000);
+        paused_f.paused = true;
+        s.observe_live_frame(paused_f, 50.0);
+        assert_eq!(s.pending_eligible_seconds(), 3);
+
+        // Previewing chord while paused preserves inspected slot until resume.
+        s.set_inspected_chord_slot(Some(3));
+        assert_eq!(s.inspected_chord_slot, Some(3));
+
+        // Resume starts fresh segment with count_in = 0.0 and clears inspected slot.
+        assert!(s.resume(77.0, Some("pat-demo")));
+        assert!(!s.trainer_paused);
+        assert!(!s.trainer_frame.paused);
+        assert_eq!(s.inspected_chord_slot, None);
+        assert_eq!(s.active_segment.as_ref().unwrap().earliest_practice_at_s, 77.0);
+        s.flush_segment(79.0);
+        assert_eq!(s.pending_eligible_seconds(), 5);
+        assert!(s.record_session_if_earned("2026-12-29"));
+        assert_eq!(s.trainer_progress.total_practice_s, 5);
+
+        // Pause during count-in flushes 0 s credit.
+        s.begin_segment("pat-demo", 100.0, 4.0);
+        s.observe_live_frame(frame(true, 0, 100_000), 102.0);
+        assert!(s.pause(106.0));
+        assert_eq!(s.pending_eligible_seconds(), 0);
+        assert!(!s.record_session_if_earned("2026-12-29"));
     }
 }

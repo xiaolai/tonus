@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Capo %d (%@)",
     "muteClickHelp": "Couper ou rétablir le clic",
-    "muteGuitarHelp": "Couper ou rétablir la guitare"
+    "muteGuitarHelp": "Couper ou rétablir la guitare",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "playPauseHelp": "Lancer, mettre en pause ou reprendre la boucle (Espace)",
+    "previewingFormat": "Aperçu %@ · En pause sur %@",
+    "playbackError": "Échec de la lecture. Veuillez réessayer."
   },
   "rhythms": {
     "title": "Motifs main droite",

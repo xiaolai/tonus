@@ -384,7 +384,12 @@
     "swingBadge": "سوينغ ‎%d%%",
     "capoSoundingFormat": "‎%@ · كابو ‎%d ‎(%@)",
     "muteClickHelp": "كتم أو إعادة نقرة المترونوم",
-    "muteGuitarHelp": "كتم أو إعادة صوت الغيتار"
+    "muteGuitarHelp": "كتم أو إعادة صوت الغيتار",
+    "pause": "إيقاف مؤقت",
+    "resume": "استئناف",
+    "playPauseHelp": "تشغيل أو إيقاف مؤقت أو استئناف حلقة التمرين (مسافة)",
+    "previewingFormat": "معاينة ‎%@ · متوقف مؤقتًا عند ‎%@",
+    "playbackError": "تعذر التشغيل. يُرجى المحاولة مرة أخرى."
   },
   "rhythms": {
     "title": "أنماط اليد اليمنى",

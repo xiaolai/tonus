@@ -384,7 +384,12 @@
     "swingBadge": "Swing %d%%",
     "capoSoundingFormat": "%@ · Kapo %d (%@)",
     "muteClickHelp": "Metronom-Klick stummschalten oder aktivieren",
-    "muteGuitarHelp": "Gitarrenaudio stummschalten oder aktivieren"
+    "muteGuitarHelp": "Gitarrenaudio stummschalten oder aktivieren",
+    "pause": "Pause",
+    "resume": "Fortsetzen",
+    "playPauseHelp": "Übungs-Loop starten, pausieren oder fortsetzen (Leertaste)",
+    "previewingFormat": "Vorschau %@ · Pausiert bei %@",
+    "playbackError": "Wiedergabe fehlgeschlagen. Bitte erneut versuchen."
   },
   "rhythms": {
     "title": "Schlaghand-Muster",

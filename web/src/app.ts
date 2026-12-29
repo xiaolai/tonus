@@ -196,6 +196,8 @@ const state = {
   trainerMicCheck: false,
   trainerMicNotice: "",
   trainerPlaying: false,
+  trainerPaused: false,
+  inspectedChordSlot: null as number | null,
   trainerFrame: emptyTrainerFrame() as TrainerLiveFrame,
   trainerProgress: loadTrainerProgress() as TrainerProgressData,
   trainerCustomSlots: [[0, 0], [7, 0], [9, 1], [5, 0]] as Array<[number, number]>,
@@ -338,12 +340,43 @@ function pushTrainerConfigToWorklet(): void {
   workletNode.port.postMessage({ type: "trainerConfigure", buffer }, [buffer]);
 }
 
+async function stopTrainerPlayback(): Promise<void> {
+  if (!state.trainerPlaying && !state.trainerPaused) return;
+  state.trainerPlaying = false;
+  state.trainerPaused = false;
+  state.inspectedChordSlot = null;
+  state.rhythmPlaying = false;
+  workletNode?.port.postMessage({ type: "trainerTransport", cmd: 1 });
+  render();
+}
+
+async function pauseTrainerPlayback(): Promise<void> {
+  if (!state.trainerPlaying || state.trainerPaused) return;
+  state.trainerPaused = true;
+  state.rhythmPlaying = false;
+  state.trainerFrame = { ...state.trainerFrame, paused: true, stringPulseQ8: [0, 0, 0, 0, 0, 0, 0, 0] };
+  workletNode?.port.postMessage({ type: "trainerTransport", cmd: 3 });
+  render();
+}
+
+async function resumeTrainerPlayback(): Promise<void> {
+  if (!state.trainerPlaying || !state.trainerPaused) return;
+  state.trainerPaused = false;
+  state.inspectedChordSlot = null;
+  state.rhythmPlaying = true;
+  state.trainerFrame = { ...state.trainerFrame, paused: false };
+  workletNode?.port.postMessage({ type: "trainerTransport", cmd: 4 });
+  render();
+}
+
 async function startOrStopTrainer(): Promise<void> {
   if (state.trainerPlaying) {
-    state.trainerPlaying = false;
-    state.rhythmPlaying = false;
-    workletNode?.port.postMessage({ type: "trainerTransport", cmd: 1 });
-    render();
+    if (state.trainerMode === "demo") {
+      if (state.trainerPaused) await resumeTrainerPlayback();
+      else await pauseTrainerPlayback();
+      return;
+    }
+    await stopTrainerPlayback();
     return;
   }
   state.trainerMicNotice = "";
@@ -363,6 +396,8 @@ async function startOrStopTrainer(): Promise<void> {
   }
   if (!node) return;
   state.trainerPlaying = true;
+  state.trainerPaused = false;
+  state.inspectedChordSlot = null;
   state.rhythmPlaying = true;
   pushTrainerConfigToWorklet();
   node.port.postMessage({ type: "trainerTransport", cmd: 0 });
@@ -852,13 +887,16 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
             }
 
             if (d.trainer && !state.fixtureLocked) {
-              state.trainerFrame = d.trainer;
-              if (d.trainer.playing) {
+              const pausedNow = state.trainerPaused || Boolean(d.trainer.paused);
+              state.trainerFrame = pausedNow
+                ? { ...d.trainer, paused: true, stringPulseQ8: [0, 0, 0, 0, 0, 0, 0, 0] }
+                : d.trainer;
+              if (d.trainer.playing && !pausedNow) {
                 state.trainerPlaying = true;
                 state.rhythmActiveStep = d.trainer.activeStep;
               }
               const nowMs = performance.now();
-              if (state.tab === "rhythms" && d.trainer.playing && nowMs - lastTrainerRenderMs >= 65) {
+              if (state.tab === "rhythms" && d.trainer.playing && !pausedNow && nowMs - lastTrainerRenderMs >= 65) {
                 lastTrainerRenderMs = nowMs;
                 render();
               }
@@ -2660,13 +2698,30 @@ function render(): void {
       ${([["demo", t("practice", "modeDemo", "Demo")], ["chordDrill", t("practice", "modeChordDrill", "Chord Drill")], ["patternDrill", t("practice", "modePatternDrill", "Pattern Drill")], ["presets", t("practice", "modePresets", "Presets")]] as Array<[TrainerMode, string]>).map(([m, lbl]) => `<button type="button" class="tonus-chip" data-tmode="${m}" aria-pressed="${state.trainerMode === m}">${lbl}</button>`).join("")}
     </div>`;
     const slots = activeTrainerSlots();
-    const aIdx = slots.length ? state.trainerFrame.activeChordSlot % slots.length : 0;
-    const nIdx = slots.length ? state.trainerFrame.nextChordSlot % slots.length : 0;
-    const activeSlot = slots[aIdx];
+    const aIdx = slots.length ? (state.trainerPlaying ? state.trainerFrame.activeChordSlot % slots.length : 0) : 0;
+    const dispIdx = slots.length
+      ? (state.inspectedChordSlot !== null && state.inspectedChordSlot >= 0 && state.inspectedChordSlot < slots.length
+          ? state.inspectedChordSlot
+          : aIdx)
+      : 0;
+    const showPausedBadge = state.trainerMode === "demo"
+      && state.trainerPlaying
+      && state.trainerPaused
+      && state.inspectedChordSlot !== null
+      && state.inspectedChordSlot >= 0
+      && state.inspectedChordSlot < slots.length
+      && state.inspectedChordSlot !== aIdx;
+    const nIdx = slots.length ? (state.trainerPlaying ? state.trainerFrame.nextChordSlot % slots.length : (dispIdx + 1) % slots.length) : 0;
+    const activeSlot = slots[state.trainerMode === "demo" ? dispIdx : aIdx];
     const nextSlot = slots[nIdx];
     const pat = theory.patterns[state.patternIndex] || theory.patterns[0];
     const isUke = state.chordInst !== 0;
-    const pulses = state.trainerFrame.stringPulseQ8;
+    const pulses = state.trainerPaused ? [0, 0, 0, 0, 0, 0, 0, 0] : state.trainerFrame.stringPulseQ8;
+    const primaryTrainerLabel = state.trainerPlaying
+      ? (state.trainerMode === "demo"
+          ? (state.trainerPaused ? t("practice", "resume", "Resume") : t("practice", "pause", "Pause"))
+          : t("practice", "stop", "Stop"))
+      : t("practice", "play", "Play");
     let bodyHtml = "";
 
     if (state.trainerMode === "demo") {
@@ -2701,13 +2756,14 @@ function render(): void {
         </section>
         <section class="tonus-panel tonus-trainer-stage">
           <div class="tonus-stage-chords-row">
-            ${activeSlot ? `<div><div class="tonus-status-row"><strong class="tonus-chord-symbol-lg">${escHtml(activeSlot.symbol)}</strong><span class="tonus-muted">${escHtml(activeSlot.roman)}</span></div>${renderFretboardSvg(activeSlot.voicing, { size: "compact", displayMode: state.chordDisplay, leftHanded: state.leftHanded, pulses, interactive: true })}</div>` : ""}
-            ${nextSlot && slots.length > 1 ? `<div class="tonus-next-chord-box"><span class="tonus-muted">${t("practice", "nextChord", "Next")} · ${escHtml(nextSlot.symbol)}</span>${renderFretboardSvg(nextSlot.voicing, { size: "mini", displayMode: "fingers", leftHanded: state.leftHanded })}</div>` : ""}
+            ${activeSlot ? `<div><div class="tonus-status-row"><strong class="tonus-chord-symbol-lg">${escHtml(activeSlot.symbol)}</strong><span class="tonus-muted">${escHtml(activeSlot.roman)}</span></div>${showPausedBadge && slots[aIdx] ? `<div class="tonus-chip" role="status">${escHtml(t("practice", "previewingFormat", "Previewing %@ · Paused at %@").replace("%@", activeSlot.symbol).replace("%@", slots[aIdx].symbol))}</div>` : ""}${renderFretboardSvg(activeSlot.voicing, { size: "compact", displayMode: state.chordDisplay, leftHanded: state.leftHanded, pulses, interactive: true })}</div>` : ""}
+            ${nextSlot && slots.length > 1 ? `<button type="button" class="tonus-next-chord-box" data-demo-slot="${nIdx}" style="background:transparent;border:${showPausedBadge && nIdx === aIdx ? "2px solid var(--tonus-accent-bright)" : "1px solid var(--tonus-border)"};border-radius:12px;padding:8px;cursor:pointer;text-align:center;" aria-label="${escHtml(`${t("practice", "nextChord", "Next")}: ${nIdx + 1} · ${nextSlot.symbol}`)}"><span class="tonus-muted">${t("practice", "nextChord", "Next")} · ${escHtml(nextSlot.symbol)}</span>${renderFretboardSvg(nextSlot.voicing, { size: "mini", displayMode: "fingers", leftHanded: state.leftHanded })}</button>` : ""}
           </div>
           <div class="tonus-hero-stack">
-            <div class="tonus-chip-row">${slots.map((s, i) => `<span class="tonus-chip" aria-pressed="${i === aIdx}">${escHtml(s.symbol)}</span>`).join("")}</div>
+            <div class="tonus-chip-row">${slots.map((s, i) => `<button type="button" class="tonus-chip" data-demo-slot="${i}" aria-pressed="${i === dispIdx}"${showPausedBadge && i === aIdx ? ` data-paused-slot="true" style="outline:2px solid var(--tonus-accent-bright);outline-offset:1px;"` : ""}>${escHtml(s.symbol)}</button>`).join("")}</div>
             <div class="tonus-chip-row">
-              <button type="button" class="tonus-btn tonus-btn-accent" id="trainer-play-btn">${state.trainerPlaying ? t("practice", "stop", "Stop") : t("practice", "play", "Play")}</button>
+              <button type="button" class="tonus-btn tonus-btn-accent" id="trainer-play-btn">${primaryTrainerLabel}</button>
+              ${state.trainerPlaying ? `<button type="button" class="tonus-btn" id="trainer-stop-btn">${t("practice", "stop", "Stop")}</button>` : ""}
               <button type="button" class="tonus-btn" id="tbpm-dec">−</button>
               <span class="tonus-mono">${Math.round(state.trainerBpm)} BPM</span>
               <button type="button" class="tonus-btn" id="tbpm-inc">+</button>
@@ -2790,21 +2846,24 @@ function render(): void {
 
     main.innerHTML = `${modeTabs}${bodyHtml}`;
     main.querySelectorAll<HTMLButtonElement>("[data-tmode]").forEach((b) => b.addEventListener("click", () => {
-      if (state.trainerPlaying) { state.trainerPlaying = false; workletNode?.port.postMessage({ type: "trainerTransport", cmd: 1 }); }
+      if (state.trainerPlaying) { state.trainerPlaying = false; state.trainerPaused = false; workletNode?.port.postMessage({ type: "trainerTransport", cmd: 1 }); }
+      state.inspectedChordSlot = null;
       state.trainerMode = (b.dataset.tmode as TrainerMode) || "demo"; render();
     }));
     main.querySelectorAll<HTMLButtonElement>("[data-cinst]").forEach((b) => b.addEventListener("click", () => {
-      state.chordInst = Number(b.dataset.cinst) as ChordInstId;
+      const nextInst = Number(b.dataset.cinst) as ChordInstId;
+      if (nextInst !== state.chordInst) state.inspectedChordSlot = null;
+      state.chordInst = nextInst;
       state.material = state.chordInst === 0 ? "steel" : "nylon";
       if (state.trainerPlaying) pushTrainerConfigToWorklet();
       render();
     }));
-    document.getElementById("prog-toggle")?.addEventListener("click", () => { state.useProgression = !state.useProgression; if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); });
+    document.getElementById("prog-toggle")?.addEventListener("click", () => { state.useProgression = !state.useProgression; state.inspectedChordSlot = null; if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); });
     document.getElementById("prog-picker-toggle")?.addEventListener("click", () => { state.progPickerOpen = !state.progPickerOpen; render(); });
     main.querySelectorAll<HTMLButtonElement>("[data-prog]").forEach((b) => b.addEventListener("click", () => {
       const pr = theory?.progressions.find((x) => x.id === b.dataset.prog);
       if (pr) {
-        state.progressionId = pr.id; state.trainerBpm = pr.default_bpm;
+        state.progressionId = pr.id; state.inspectedChordSlot = null; state.trainerBpm = pr.default_bpm;
         const pi = theory?.patterns.findIndex((p) => p.id === pr.suggested_pattern_id) ?? -1;
         if (pi >= 0) state.patternIndex = pi;
         if (state.trainerPlaying) pushTrainerConfigToWorklet();
@@ -2830,7 +2889,19 @@ function render(): void {
     main.querySelectorAll<SVGRectElement>("[data-pluck-str]").forEach((rect) => rect.addEventListener("click", () => {
       if (activeSlot) pluckLibString(activeSlot.voicing, Number(rect.dataset.pluckStr));
     }));
+    main.querySelectorAll<HTMLButtonElement>("[data-demo-slot]").forEach((b) => b.addEventListener("click", () => {
+      const idx = Number(b.dataset.demoSlot);
+      if (!Number.isFinite(idx) || idx < 0 || idx >= slots.length) return;
+      if (state.trainerPlaying && !state.trainerPaused) {
+        void pauseTrainerPlayback();
+      }
+      state.inspectedChordSlot = idx;
+      const target = slots[idx];
+      if (target) auditionLibVoicing(target.voicing, 0, 18, state.useProgression ? 0 : state.capoFret);
+      render();
+    }));
     document.getElementById("trainer-play-btn")?.addEventListener("click", () => { void startOrStopTrainer(); });
+    document.getElementById("trainer-stop-btn")?.addEventListener("click", () => { void stopTrainerPlayback(); });
     document.getElementById("tbpm-dec")?.addEventListener("click", () => { state.trainerBpm = Math.max(40, state.trainerBpm - 2); if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); });
     document.getElementById("tbpm-inc")?.addEventListener("click", () => { state.trainerBpm = Math.min(220, state.trainerBpm + 2); if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); });
     main.querySelectorAll<HTMLButtonElement>("[data-cmix]").forEach((b) => b.addEventListener("click", () => { state.trainerClickMix = Number(b.dataset.cmix); if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); }));

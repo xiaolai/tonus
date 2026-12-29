@@ -384,7 +384,12 @@
     "swingBadge": "סווינג ‎%d%%",
     "capoSoundingFormat": "‎%@ · קאפו ‎%d ‎(%@)",
     "muteClickHelp": "השתק או החזר את קליק המטרונום",
-    "muteGuitarHelp": "השתק או החזר את צליל הגיטרה"
+    "muteGuitarHelp": "השתק או החזר את צליל הגיטרה",
+    "pause": "השהה",
+    "resume": "המשך",
+    "playPauseHelp": "נגן, השהה או המשך לולאת תרגול (רווח)",
+    "previewingFormat": "תצוגה מקדימה ‎%@ · מושהה על ‎%@",
+    "playbackError": "ההשמעה נכשלה. נא לנסות שוב."
   },
   "rhythms": {
     "title": "תבניות יד ימין",
