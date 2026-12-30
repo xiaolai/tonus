@@ -22,11 +22,17 @@ const candidates = [
   path.resolve(path.dirname(realBin), '..', 'libexec', 'src'),
   '/opt/homebrew/opt/spina/libexec/src',
 ];
-const libSrc = candidates.find((d) => fs.existsSync(path.join(d, 'hash.mjs')));
+const libSrc = candidates.find((d) => fs.existsSync(path.join(d, 'hash.mjs')) || fs.existsSync(path.join(d, 'kernel', 'hash.mjs')));
 if (!libSrc) throw new Error(`Unable to locate spina src modules from ${realBin}`);
 
-const { loadSpinaConfig } = await import(pathToFileURL(path.join(libSrc, 'config.mjs')).href);
-const { hashContractsDir, hashAbiSurface } = await import(pathToFileURL(path.join(libSrc, 'hash.mjs')).href);
+const kernelDir = fs.existsSync(path.join(libSrc, 'kernel', 'hash.mjs')) ? path.join(libSrc, 'kernel') : libSrc;
+const { loadSpinaConfig } = await import(pathToFileURL(path.join(kernelDir, 'config.mjs')).href);
+const hashMod = await import(pathToFileURL(path.join(kernelDir, 'hash.mjs')).href);
+const hashAbiMod = fs.existsSync(path.join(kernelDir, 'hash-abi.mjs'))
+  ? await import(pathToFileURL(path.join(kernelDir, 'hash-abi.mjs')).href)
+  : hashMod;
+const { hashContractsDir } = hashMod;
+const { hashAbiSurface } = hashAbiMod;
 
 const cfg = loadSpinaConfig(repoRoot);
 if (!cfg.ok) throw new Error(cfg.errors.join('; '));
@@ -174,10 +180,11 @@ const candidates = [
   path.resolve(path.dirname(realBin), '..', 'libexec', 'src'),
   '/opt/homebrew/opt/spina/libexec/src',
 ];
-const libSrc = candidates.find((d) => fs.existsSync(path.join(d, 'constants.mjs')));
+const libSrc = candidates.find((d) => fs.existsSync(path.join(d, 'constants.mjs')) || fs.existsSync(path.join(d, 'kernel', 'constants.mjs')));
 if (!libSrc) throw new Error(`Unable to locate spina src modules from ${realBin}`);
 
-const { CABI_BYTES_ABI_VERSION, CABI_BYTES_SYMBOLS } = await import(pathToFileURL(path.join(libSrc, 'constants.mjs')).href);
+const kernelDir = fs.existsSync(path.join(libSrc, 'kernel', 'constants.mjs')) ? path.join(libSrc, 'kernel') : libSrc;
+const { CABI_BYTES_ABI_VERSION, CABI_BYTES_SYMBOLS } = await import(pathToFileURL(path.join(kernelDir, 'constants.mjs')).href);
 
 const manifestPath = path.join(repoRoot, 'generated', 'abi-verified.json');
 let prev = null;
