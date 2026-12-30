@@ -304,6 +304,7 @@ fn rms_to_db(rms: f32) -> f32 {
 /// Complete real-time DSP + metronome + synth pipeline with 0 heap allocations in `process_block`.
 pub struct TonusPipeline {
     guitar: Option<chorda::Tracker>,
+    chorda_scan: Option<guitar::Scan>,
     sample_rate: u32,
     cfg: RuntimeConfig,
     profile: AcousticProfile,
@@ -441,6 +442,7 @@ impl TonusPipeline {
         decimator.set_hpf_hz(if eff_min_freq_hz < 32.0 { 16.0 } else { 22.0 });
         Ok(Self {
             guitar: None,
+            chorda_scan: None,
             sample_rate,
             cfg,
             profile,
@@ -642,6 +644,9 @@ impl TonusPipeline {
         }
         if capo_tuning_changed {
             self.capo_detector.reset();
+            if self.chorda_scan.is_some() {
+                self.set_chorda(true);
+            }
         }
         if profile_changed || hpf_changed || band_changed {
             self.profile = new_profile;
@@ -1611,7 +1616,7 @@ impl TonusPipeline {
 
         // Select analysis band: bass (~12 kHz decimated, 2.93 Hz/bin, 2048-sample initial -> 3072-sample full)
         // vs full (44.1/48 kHz or ÷2 decimated 96->48 kHz).
-        let use_bass = self.eff_use_bass_band;
+        let use_bass = self.eff_use_bass_band && self.chorda_scan.is_none();
         let bass_win_len = if self.bass_filled >= BASS_WIN_N { BASS_WIN_N } else { BASS_INIT_WIN_N };
         let (eff_sr, fft_n, ready) = if use_bass {
             (self.decimator.effective_rate(), BASS_FFT_N, self.bass_filled >= BASS_INIT_WIN_N)
@@ -1646,7 +1651,7 @@ impl TonusPipeline {
             e_sum += vd * vd;
         }
         let win_rms = (e_sum / (win.len() as f64)).sqrt();
-        if self.guitar.is_some() && self.cfg.instrument == 0 && capo_n == 6 && !use_bass {
+        if self.chorda_scan.is_some() || (self.guitar.is_some() && self.cfg.instrument == 0 && capo_n == 6 && !use_bass) {
             return self.guitar_hop(df, win_rms, ref_env, hop_dt_us);
         }
         let win_rms_db = 20.0 * (win_rms + 1e-12).log10();

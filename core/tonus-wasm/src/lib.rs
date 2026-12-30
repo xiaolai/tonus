@@ -118,6 +118,28 @@ pub unsafe extern "C" fn tonus_wasm_set_config(
     });
 }
 
+/// Start a fresh automatic capo scan after setting unshifted string targets.
+#[no_mangle]
+pub unsafe extern "C" fn tonus_wasm_set_chorda(ptr: *mut TonusPipeline, enabled: u8) {
+    if let Some(eng) = unsafe { ptr.as_mut() } {
+        eng.set_chorda(enabled != 0);
+    }
+}
+
+/// -2 disabled, -1 awaiting enough distinct strings, 0..12 confirmed offset.
+#[no_mangle]
+pub unsafe extern "C" fn tonus_wasm_chorda_capo(ptr: *const TonusPipeline) -> i32 {
+    unsafe { ptr.as_ref() }.map_or(-2, TonusPipeline::chorda_capo)
+}
+
+/// Zero-based physical string. NaN means no settled reading, not "in tune".
+#[no_mangle]
+pub unsafe extern "C" fn tonus_wasm_chorda_string_cents(ptr: *const TonusPipeline, index: usize) -> f64 {
+    unsafe { ptr.as_ref() }
+        .and_then(|eng| eng.chorda_string_cents(index))
+        .unwrap_or(f64::NAN)
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn tonus_wasm_metro_configure(
     ptr: *mut TonusPipeline,

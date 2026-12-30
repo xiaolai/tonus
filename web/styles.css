@@ -516,6 +516,36 @@ input:focus-visible {
   border-width: var(--tonus-border-med);
 }
 
+#tuner-string-summary {
+  display: grid;
+  direction: ltr;
+  grid-template-columns: repeat(var(--strings), minmax(0, 1fr));
+  gap: var(--tonus-border-thin);
+  background: var(--tonus-border);
+  border: 1px solid var(--tonus-border);
+  border-radius: var(--tonus-radius-sm);
+  overflow: hidden;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#tuner-string-summary > div {
+  padding: var(--tonus-space-sm) 0;
+  background: var(--tonus-surface);
+  color: var(--tonus-text-muted);
+  font-size: var(--tonus-text-card-sub);
+}
+
+#tuner-string-summary strong {
+  display: block;
+  color: var(--tonus-text);
+  font-size: var(--tonus-text-lg);
+}
+
+@media (max-width: 740px) {
+  #tuner-string-summary { grid-template-columns: repeat(var(--compact), minmax(0, 1fr)); }
+}
+
 .tonus-tuner-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
