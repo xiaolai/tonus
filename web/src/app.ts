@@ -130,6 +130,7 @@ const state = {
   autoMode: true,
   tunerCapo: -2, // -2 legacy, -1 listening, 0..12 confirmed. Separate from the chord viewer.
   capoRevision: 0,
+  frameRevision: 0,
   stringCents: [] as (number | null)[],
   hasChorda: true,
   tunedStrings: new Set<string>(),
@@ -815,7 +816,7 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
         await localCtx.resume();
       }
       const wasmBytes = await fetch("./public/tonus_core.wasm").then((r) => r.arrayBuffer());
-      await localCtx.audioWorklet.addModule("./worklet/tonus-audio-processor.js");
+      await localCtx.audioWorklet.addModule("./worklet/tonus-audio-processor.js?frame=2");
       localNode = new AudioWorkletNode(localCtx, "tonus-processor", {
         numberOfInputs: 1,
         numberOfOutputs: 1,
@@ -854,30 +855,14 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
             state.metroBeatIndex = beatIdx;
 
             // Ignore queued frames from an earlier scan, tuning or microphone session.
-            const current = (d.capoRevision ?? 0) === state.capoRevision;
-            if (current && state.micActive && state.tunerCapo !== -2) {
-              const changed = d.tunerCapo !== state.tunerCapo;
-              if (changed) {
-                state.tunerCapo = d.tunerCapo;
-                clearTunerReadings();
-                state.pegPulseId = null;
-                state.stringCents = [];
-                state.tunedStrings.clear();
-              }
-              // Chorda re-scores the whole pass, including plucks before confirmation.
-              const cents: (number | null)[] = d.stringCents;
-              if (state.tunerCapo >= 0 && cents.some((c, i) => c !== state.stringCents[i])) {
-                state.stringCents = cents;
-                currentPreset()?.strings.forEach((s, i) => {
-                  const c = cents[i];
-                  const tuned = c !== null && Math.abs(c) <= state.toleranceCents;
-                  if (tuned !== state.tunedStrings.has(s.id)) lastHeadstockSig = "";
-                  if (tuned) state.tunedStrings.add(s.id);
-                  else state.tunedStrings.delete(s.id);
-                });
-                if (!changed && state.tab === "tuner") renderStringCents();
-              }
-              if (changed && state.tab === "tuner") render();
+            const current = d.frameRevision === state.frameRevision;
+            const capoChanged = current && state.micActive && state.tunerCapo !== -2 && d.tunerCapo !== state.tunerCapo;
+            if (capoChanged) {
+              state.tunerCapo = d.tunerCapo;
+              clearTunerReadings();
+              state.pegPulseId = null;
+              state.stringCents = [];
+              state.tunedStrings.clear();
             }
             if (current && (state.micActive || state.selfTesting || state.fixtureLocked)) {
               state.rms = Number(d.rms || 0);
@@ -893,6 +878,17 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
               state.matchedStringIdx = d.matchedStringIndex;
               state.decayFrozen = Boolean(d.decayFrozen);
               if (d.inTune && !state.prevInTune) state.lockBurstKey += 1;
+              if (state.tunerCapo >= 0) {
+                state.stringCents = d.stringCents;
+                // Chorda's settled readings are historical. For the active string
+                // the gauge, grid and tuned count share the same live decision.
+                currentPreset()?.strings.forEach((s, i) => {
+                  const { tuned } = stringReading(i);
+                  if (tuned !== state.tunedStrings.has(s.id)) lastHeadstockSig = "";
+                  if (tuned) state.tunedStrings.add(s.id);
+                  else state.tunedStrings.delete(s.id);
+                });
+              }
               if (state.tunerCapo === -2 && d.signalState === 5 && d.frequencyHz > 0 && !d.micBlankActive) {
                 const sd = currentPreset()?.strings[d.matchedStringIndex];
                 if (sd && d.inTune) state.tunedStrings.add(sd.id);
@@ -907,6 +903,7 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
               }
             }
 
+            if (capoChanged && state.tab === "tuner") render();
             if (d.trainer && state.trainerPlaying && !state.fixtureLocked) {
               const pausedNow = state.trainerPaused || Boolean(d.trainer.paused);
               state.trainerFrame = pausedNow
@@ -1132,6 +1129,7 @@ async function ensureMicCapture(forTrainer = false): Promise<boolean> {
     audioNotice("");
     state.micActive = true;
     if (state.tunerCapo !== -2) configureTuner();
+    else pushWorkletConfig();
     state.trainerMicNotice = "";
     syncMetroVisualTimer();
     render();
@@ -1196,13 +1194,13 @@ function configureTuner(smart = state.tunerCapo !== -2): void {
   state.tunedStrings.clear();
   if (smart || state.tunerCapo !== -2) {
     stopSelfTestState();
-    clearTunerReadings();
     state.stringCents = [];
     state.pegPulseId = null;
     state.autoMode = true;
     state.tunerCapo = smart && supportsSmartTuning(currentPreset()) ? -1 : -2;
     state.capoRevision++;
   }
+  clearTunerReadings();
   pushWorkletConfig();
 }
 
@@ -1211,6 +1209,8 @@ function pushWorkletConfig(): void {
   const preset = currentPreset();
   workletNode.port.postMessage({
     type: "config",
+    // Discard queued frames without restarting Chorda on each peg selection.
+    frameRevision: ++state.frameRevision,
     capoRevision: state.capoRevision,
     smartTuning: state.tunerCapo !== -2 && state.micActive,
     a4MilliHz: Math.round(state.a4Hz * 1000),
@@ -1660,13 +1660,36 @@ function computeTunerDisplay() {
   };
 }
 
+function selectTunerString(idx: number): void {
+  if (state.selfTesting || selfTestTimer !== null || selfTestCleanupTimer !== null) stopSelfTestState();
+  state.selectedStringIdx = idx;
+  state.autoMode = false;
+  clearTunerReadings();
+  const s = soundingPreset()?.strings[idx];
+  if (s) {
+    state.pegPulseId = s.id;
+    state.pegPulseKey += 1;
+    void playReferenceTone(s.midi);
+  }
+  pushWorkletConfig();
+  render();
+}
+
+function stringReading(i: number) {
+  const live = state.autoMode && state.signalState === 5 && state.frequencyHz > 0 && state.matchedStringIdx === i;
+  const cents = live ? state.cents : state.stringCents[i];
+  const tuned = live ? state.direction === 3 : cents !== null && Math.abs(cents) <= state.toleranceCents;
+  return { live, cents, tuned };
+}
+
 function renderStringCents(): void {
   document.querySelectorAll<HTMLElement>("[data-string-cents]").forEach((el, i) => {
-    const c = state.stringCents[i];
-    const rounded = c === null ? null : Math.round(c);
+    const { live, cents, tuned } = stringReading(i);
+    el.setAttribute("aria-current", String(live));
+    const rounded = cents === null ? null : Math.round(cents);
     const text = rounded === null ? "—" : `${rounded > 0 ? "+" : ""}${rounded}¢`;
     if (el.textContent !== text) el.textContent = text;
-    el.style.color = c !== null && Math.abs(c) <= state.toleranceCents ? "var(--tonus-accent-bright)" : "";
+    el.style.color = tuned ? "var(--tonus-accent-bright)" : "";
   });
 }
 
@@ -1678,6 +1701,7 @@ function renderTunerFrameDom(): void {
     return;
   }
   const d = computeTunerDisplay();
+  if (state.tunerCapo >= 0 && state.autoMode) renderStringCents();
   const statusEl = document.getElementById("tonus-gauge-status");
   if (statusEl) {
     statusEl.textContent = d.status;
@@ -1765,22 +1789,7 @@ function renderTunerFrameDom(): void {
     const hsWrap = document.getElementById("tonus-headstock-wrap");
     if (hsWrap && d.preset) {
       hsWrap.innerHTML = buildHeadstockStageHtml(d.preset);
-      hsWrap.querySelectorAll<HTMLButtonElement>("[data-peg]").forEach((b) => b.addEventListener("click", () => {
-        if (state.selfTesting || selfTestTimer !== null || selfTestCleanupTimer !== null) {
-          stopSelfTestState();
-        }
-        const idx = Number(b.dataset.peg);
-        state.selectedStringIdx = idx;
-        state.autoMode = false;
-        const s = d.preset?.strings[idx];
-        if (s) {
-          state.pegPulseId = s.id;
-          state.pegPulseKey += 1;
-          void playReferenceTone(s.midi);
-        }
-        pushWorkletConfig();
-        render();
-      }));
+      hsWrap.querySelectorAll<HTMLButtonElement>("[data-peg]").forEach((b) => b.addEventListener("click", () => selectTunerString(Number(b.dataset.peg))));
     }
   }
 }
@@ -2417,6 +2426,7 @@ function render(): void {
             ? (zh ? "退出智能调弦" : "Exit smart tuning")
             : (zh ? "智能调弦 · 自动跟随变调夹" : "Smart tuning · Follow capo")}</button>
           ${smart ? `<span id="tuner-capo-status" role="status">${scanStatus}</span>` : ""}
+          ${state.tunerCapo >= 0 && state.autoMode ? `<span class="tonus-muted">${zh ? "高亮为实时，其余为上次稳定读数" : "Highlighted: live · Others: last stable reading"}</span>` : ""}
           ${smart && !state.autoMode ? `<span class="tonus-muted">${zh ? "已锁弦，切回自动即可跟随变调夹" : "String locked · Switch to Auto to follow the capo"}</span>` : ""}`
             : `<span class="tonus-muted">${zh ? "请刷新页面以使用智能调弦" : "Reload to enable smart tuning"}</span>`}
         </div>` : ""}
@@ -2532,24 +2542,10 @@ function render(): void {
       render();
     }));
     if (scanning) main.querySelectorAll<HTMLButtonElement>("[data-peg]").forEach((b) => { b.disabled = true; });
-    main.querySelectorAll<HTMLButtonElement>("[data-peg]").forEach((b) => b.addEventListener("click", () => {
-      if (state.selfTesting || selfTestTimer !== null || selfTestCleanupTimer !== null) {
-        stopSelfTestState();
-      }
-      const idx = Number(b.dataset.peg);
-      state.selectedStringIdx = idx;
-      state.autoMode = false;
-      const s = preset?.strings[idx];
-      if (s) {
-        state.pegPulseId = s.id;
-        state.pegPulseKey += 1;
-        void playReferenceTone(s.midi);
-      }
-      pushWorkletConfig();
-      render();
-    }));
+    main.querySelectorAll<HTMLButtonElement>("[data-peg]").forEach((b) => b.addEventListener("click", () => selectTunerString(Number(b.dataset.peg))));
     document.getElementById("auto-mode-btn")?.addEventListener("click", () => {
       state.autoMode = !state.autoMode;
+      clearTunerReadings();
       pushWorkletConfig();
       render();
     });

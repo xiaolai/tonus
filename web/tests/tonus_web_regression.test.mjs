@@ -349,7 +349,7 @@ export {
     const beforeFrame = main.innerHTML;
     mod.getWorkletNode().port.onmessage({
       data: {
-        type: "frame",
+        type: "frame", frameRevision: mod.state.frameRevision,
         signalState: 5,
         direction: 3,
         frequencyHz: 110,
@@ -364,7 +364,7 @@ export {
     });
     assert.notEqual(beforeFrame, main.innerHTML);
     assert.ok(main.innerHTML.includes("110"));
-    const live = { type: "frame", signalState: 5, direction: 3, frequencyHz: 146.83, matchedStringIndex: 2, inTune: true, cents: 0 };
+    const live = { type: "frame", frameRevision: mod.state.frameRevision, signalState: 5, direction: 3, frequencyHz: 146.83, matchedStringIndex: 2, inTune: true, cents: 0 };
     mod.getWorkletNode().port.onmessage({data: live});
     assert.equal(mod.state.tunedStrings.size, 2, "consecutive tuned strings need no silent gap");
     mod.getWorkletNode().port.onmessage({data: {...live, inTune: false, direction: 1, cents: -14}});
@@ -451,11 +451,14 @@ export {
         getContext: () => new Proxy({}, { get: (t, k) => t[k] || (() => {}) }),
       },
     };
+    const cells = Array.from({ length: 6 }, (_, i) => mkEl(`offset-${i}`));
+    const dPeg = { ...mkEl("D"), dataset: { peg: "2" } };
+    els["app-main"].querySelectorAll = (selector) => selector === "[data-peg]" ? [dPeg] : [];
     globalThis.getComputedStyle = () => ({ getPropertyValue: () => "#34d399" });
     globalThis.window = { addEventListener() {} };
     globalThis.document = {
       documentElement: { dataset: {} },
-      querySelectorAll: () => [],
+      querySelectorAll: (selector) => selector === "[data-string-cents]" ? cells : [],
       getElementById: (id) => els[id] || null,
     };
 
@@ -546,7 +549,7 @@ export {
     postedMessages.length = 0;
     mod.getWorkletNode().port.onmessage({
       data: {
-        type: "frame",
+        type: "frame", frameRevision: mod.state.frameRevision,
         signalState: 5,
         direction: 3,
         frequencyHz: 110,
@@ -567,6 +570,17 @@ export {
     const lastPluck = [...postedMessages].reverse().find((m) => m.type === "pluck");
     assert.equal(lastPluck?.midi, 45, "Tone click must request A2 (45), not stale E2 (40)");
 
+    const frame = (data) => mod.getWorkletNode().port.onmessage({ data });
+    const g = { type: "frame", frameRevision: mod.state.frameRevision, signalState: 5, direction: 2,
+      frequencyHz: 197.4, targetFrequencyHz: 196, detectedMidi: 55, matchedStringIndex: 3, cents: 12 };
+    frame(g);
+    assert.equal(els["tonus-gauge-cents"].textContent, "+12 ¢");
+    listeners.get("D:click")();
+    assert.equal(mod.state.signalState, 0, "manual selection invalidates the current gauge immediately");
+    frame(g);
+    assert.equal(mod.state.matchedStringIdx, -1, "queued G must not relabel itself as D");
+    assert.equal(mod.state.selectedStringIdx, 2);
+
     // Manual override to G3 (55) and B3 (59) while frame still reports E2 (0).
     mod.state.autoMode = false;
     mod.state.selectedStringIdx = 3;
@@ -584,12 +598,24 @@ export {
     mod.state.temperament = "just";
     mod.state.a4Hz = 432;
     listeners.get("smart:click")();
-    const pass = { type: "frame", capoRevision: mod.state.capoRevision, tunerCapo: 2, stringCents: [-7, 4, 9, null, null, null] };
+    const pass = { type: "frame", frameRevision: mod.state.frameRevision, capoRevision: mod.state.capoRevision, tunerCapo: 2, stringCents: [-7, 4, 9, null, null, null] };
     mod.getWorkletNode().port.onmessage({ data: { ...pass, signalState: 0 } });
     assert.match(els["app-main"].innerHTML, /id="tuner-string-summary"/);
+    const e = { ...pass, signalState: 5, direction: 2, frequencyHz: 93.3, targetFrequencyHz: 92.5,
+      matchedStringIndex: 0, cents: 15, detectedMidi: 42 };
+    frame(e);
+    assert.equal(cells[0].textContent, "+15¢", "live beats the retained -7¢");
+    assert.equal(cells[1].textContent, "+4¢", "inactive strings keep their own reading");
+    frame({ ...e, cents: 1, direction: 3, inTune: true });
+    assert.equal(cells[0].textContent, "+1¢");
+    assert.equal(mod.state.tunedStrings.size, 2);
+    frame(e);
+    assert.equal(mod.state.tunedStrings.size, 1);
+    frame({ ...pass, signalState: 0 });
+    assert.equal(cells[0].textContent, "-7¢", "silence restores the settled reading only as history");
     listeners.get("auto:click")();
     assert.doesNotMatch(els["app-main"].innerHTML, /id="tuner-string-summary"/);
-    mod.getWorkletNode().port.onmessage({ data: { ...pass, signalState: 7 } });
+    frame({ ...pass, frameRevision: mod.state.frameRevision, signalState: 7 });
     assert.equal(els["tonus-gauge-status"].textContent, "Re-pluck C#4 string");
     // Just B3 (+3.91¢), capo 2: 272.758 Hz, not the Just C#4 pitch class (+27.37¢).
     assert.equal(els["tonus-gauge-freq"].textContent, "272.8 Hz");

@@ -114,6 +114,7 @@ class TonusProcessor extends AudioWorkletProcessor {
           msg.trainerStepBpmMilli | 0
         );
       } else if (msg.type === "config") {
+        this.frameRevision = msg.frameRevision;
         const midis = Array.isArray(msg.stringMidis) ? msg.stringMidis.slice(0, 12) : [];
         const ptr = midis.length ? this.wasm.tonus_wasm_alloc(midis.length * 4) : 0;
         if (ptr) {
@@ -203,6 +204,7 @@ class TonusProcessor extends AudioWorkletProcessor {
         const frame = {
           type: "frame",
           frameIndex: snap[0],
+          frameRevision: this.frameRevision,
           frequencyHz: snap[1],
           targetFrequencyHz: snap[2],
           cents: snap[3],
