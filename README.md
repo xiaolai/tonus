@@ -43,11 +43,10 @@ brew install --cask xiaolai/tap/tonus
 ## Building from Source
 
 The six-string Web tuner uses [Chorda](https://github.com/xiaolai/chorda), pinned by Git revision.
-Building the shared Rust workspace requires read access to that private repository.
-Before running offline build scripts, populate Cargo's cache with an authenticated Git client:
+Before running offline build scripts, populate Cargo's cache once:
 
 ```sh
-CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --manifest-path core/Cargo.toml --locked
+cargo fetch --manifest-path core/Cargo.toml --locked
 
 # Rust core tests
 cargo test --manifest-path core/Cargo.toml --workspace --locked
