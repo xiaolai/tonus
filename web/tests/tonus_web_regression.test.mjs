@@ -261,6 +261,7 @@ export {
 
     // Minimal DOM + Audio mocks
     const listeners = new Map();
+    const notice = {};
     const toneBtn = {
       addEventListener(ev, fn) { listeners.set("gauge-tone-btn:" + ev, fn); },
     };
@@ -278,6 +279,7 @@ export {
       querySelectorAll: () => [],
       getElementById: (id) => {
         if (id === "app-main") return main;
+        if (id === "mic-error") return notice;
         if (id === "tonus-trail-canvas") return canvas;
         if (id === "gauge-tone-btn") return toneBtn;
         return null;
@@ -323,6 +325,7 @@ export {
     assert.equal(mod.state.wasmReady, false);
     assert.equal(mod.state.micActive, false);
     assert.equal(tracks.length, 0);
+    assert.match(notice.textContent, /Audio could not start/);
 
     // 2. Cold Tone button click initializes worklet and dispatches pluck
     workletMode = "ready";
@@ -332,6 +335,7 @@ export {
     toneHandler();
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(mod.state.wasmReady, true);
+    assert.equal(notice.textContent, "");
     assert.equal(mod.state.micActive, false);
     assert.ok(postedMessages.some((m) => m.type === "pluck" && m.midi === 40));
 
@@ -360,6 +364,11 @@ export {
     });
     assert.notEqual(beforeFrame, main.innerHTML);
     assert.ok(main.innerHTML.includes("110"));
+    const live = { type: "frame", signalState: 5, direction: 3, frequencyHz: 146.83, matchedStringIndex: 2, inTune: true, cents: 0 };
+    mod.getWorkletNode().port.onmessage({data: live});
+    assert.equal(mod.state.tunedStrings.size, 2, "consecutive tuned strings need no silent gap");
+    mod.getWorkletNode().port.onmessage({data: {...live, inTune: false, direction: 1, cents: -14}});
+    assert.equal(mod.state.tunedStrings.size, 1, "flat string must not stay marked tuned");
 
     mod.state.metroRunning = true;
     const ctx = mod.getAudioCtx();
@@ -367,6 +376,7 @@ export {
     assert.equal(mod.state.micActive, false);
     assert.equal(tracks.filter((t) => !t.stopped).length, 0);
     assert.equal(ctx.closed, false);
+    assert.equal(mod.state.tunedStrings.size, 0);
     assert.equal(mod.state.metroRunning, true);
     assert.equal(main.innerHTML.includes("110"), false);
 
@@ -429,6 +439,9 @@ export {
     });
     const els = {
       "app-main": mkEl("app-main"),
+      "mic-error": mkEl("mic-error"),
+      "tuner-capo-toggle": mkEl("smart"),
+      "auto-mode-btn": mkEl("auto"),
       "gauge-tone-btn": mkEl("gauge-tone-btn"),
       "tonus-gauge-freq": mkEl("tonus-gauge-freq"),
       "tonus-gauge-status": mkEl("tonus-gauge-status"),
@@ -492,7 +505,7 @@ export {
       constructor() {
         this.port = { postMessage(msg) { postedMessages.push(msg); } };
       }
-      connect() { queueMicrotask(() => this.port.onmessage({ data: { type: "ready" } })); }
+      connect() { queueMicrotask(() => this.port.onmessage({ data: { type: "ready", hasStringCents: true } })); }
       disconnect() {}
     };
 
@@ -565,14 +578,30 @@ export {
     await new Promise((r) => setTimeout(r, 15));
     assert.equal([...postedMessages].reverse().find((m) => m.type === "pluck")?.midi, 59);
 
+    const { initWasmTheoryClient } = await import(path.join(tmpDir, "trainer.js"));
+    globalThis.fetch = async () => new Response(fs.readFileSync(path.join(WEB_ROOT, "public", "tonus_core.wasm")));
+    mod.setTheory(await initWasmTheoryClient());
+    mod.state.temperament = "just";
+    mod.state.a4Hz = 432;
+    listeners.get("smart:click")();
+    const pass = { type: "frame", capoRevision: mod.state.capoRevision, tunerCapo: 2, stringCents: [-7, 4, 9, null, null, null] };
+    mod.getWorkletNode().port.onmessage({ data: { ...pass, signalState: 0 } });
+    assert.match(els["app-main"].innerHTML, /id="tuner-string-summary"/);
+    listeners.get("auto:click")();
+    assert.doesNotMatch(els["app-main"].innerHTML, /id="tuner-string-summary"/);
+    mod.getWorkletNode().port.onmessage({ data: { ...pass, signalState: 7 } });
+    assert.equal(els["tonus-gauge-status"].textContent, "Re-pluck C#4 string");
+    // Just B3 (+3.91¢), capo 2: 272.758 Hz, not the Just C#4 pitch class (+27.37¢).
+    assert.equal(els["tonus-gauge-freq"].textContent, "272.8 Hz");
+    toneHandler();
+    await new Promise(r => setImmediate(r));
+    assert.equal(postedMessages.at(-1).midi, 272758, "the reference ABI accepts millihertz");
+    listeners.get("auto:click")();
+    assert.equal(postedMessages.at(-1).manualStringIndex, -1);
+    assert.equal(mod.state.capoRevision, pass.capoRevision);
+    assert.equal(mod.state.tunerCapo, 2);
+
     // 5. Tone Match: fresh launch with denial falls back & marks unavailable; enable during playback works & handles denial.
-    const { bundle, queryChords } = await loadWasmPipeline();
-    mod.setTheory({
-      queryChords,
-      patterns: bundle.patterns,
-      progressions: bundle.progressions,
-      presets: bundle.practice_presets,
-    });
     await mod.toggleMic(); // stop mic
     assert.equal(mod.state.micActive, false);
     mod.state.tab = "rhythms";
@@ -599,7 +628,28 @@ export {
     assert.equal(mod.state.trainerMicCheck, true);
     assert.equal(mod.state.micActive, true);
     assert.equal(mod.state.trainerMicNotice, "");
+    await mod.setTrainerMicCheck(false);
+    assert.equal(tracks.at(-1).stopped, true);
+    assert.equal(mod.state.trainerPlaying, true);
+    await mod.setTrainerMicCheck(true);
     await mod.startOrStopTrainer(); // stop
+    assert.equal(tracks.at(-1).stopped, true);
+    assert.equal(mod.state.micActive, false);
+
+    await mod.setTrainerMicCheck(false);
+    await mod.startOrStopTrainer();
+    let resolve;
+    const promise = new Promise(r => { resolve = r; });
+    const late = { stopped: false, stop() { this.stopped = true; } };
+    navigator.mediaDevices.getUserMedia = () => promise;
+    const pending = mod.setTrainerMicCheck(true);
+    await new Promise(r => setImmediate(r));
+    await mod.startOrStopTrainer();
+    resolve({ getTracks: () => [late] });
+    await pending;
+    assert.equal(late.stopped, true);
+    assert.equal(mod.state.micActive, false);
+    assert.equal(mod.state.trainerPlaying, false);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

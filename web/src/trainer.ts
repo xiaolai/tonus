@@ -241,6 +241,7 @@ export function escHtml(v: string): string {
 }
 
 export interface WasmTheoryClient {
+  midiToHz?(midi: number, a4MilliHz: number, temperament: number): number;
   queryChords(inst: ChordInstId, root: number, quality: number, bass: number): LibChordVoicing[];
   patterns: LibPatternDef[];
   progressions: LibProgression[];
@@ -285,6 +286,7 @@ export async function initWasmTheoryClient(): Promise<WasmTheoryClient | null> {
     };
 
     return {
+      midiToHz: exp.tonus_wasm_midi_to_hz,
       queryChords,
       patterns: patBundle.patterns || [],
       progressions: patBundle.progressions || [],

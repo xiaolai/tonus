@@ -19,8 +19,9 @@ class TonusProcessor extends AudioWorkletProcessor {
       WebAssembly.instantiate(wasmBytes, {}).then(({ instance }) => {
         this.wasm = instance.exports;
         this.mem = instance.exports.memory;
-        const sr = sampleRate === 96000 ? 96000 : sampleRate <= 44100 ? 44100 : 48000;
+        const sr = sampleRate;
         this.handle = this.wasm.tonus_wasm_new(sr, 440000, 0, 0, 0, 1);
+        if (!this.handle) throw new Error(`Unsupported audio sample rate: ${sr} Hz`);
         this.inPtr = this.wasm.tonus_wasm_alloc(this.frameCap * 4);
         this.outPtr = this.wasm.tonus_wasm_alloc(this.frameCap * 4);
         this.hasSnapV2 = typeof this.wasm.tonus_wasm_process_block_v2 === "function";

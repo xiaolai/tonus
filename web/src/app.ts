@@ -109,6 +109,7 @@ interface RhythmPattern { id: string; category: string; name: LocalizedText; sub
 
 const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const TEMPERAMENTS = ["equal", "just", "pythagorean", "meantone", "sweetened"];
 
 const state = {
   tab: "tuner" as TabId,
@@ -213,7 +214,7 @@ let customPresets: TuningPreset[] = [];
 const pickerState: TuningPickerState = createDefaultPickerState();
 let chords: ChordDef[] = [];
 let rhythms: RhythmPattern[] = [];
-let theory: WasmTheoryClient | null = null;
+let theory: WasmTheoryClient | null | undefined;
 let i18n: Partial<Record<LangCode, Record<string, any>>> = {};
 let audioCtx: AudioContext | null = null;
 let workletNode: AudioWorkletNode | null = null;
@@ -223,6 +224,8 @@ let micTrackCleanup: Array<() => void> = [];
 let micStartPromise: Promise<boolean> | null = null;
 let micStopPromise: Promise<void> | null = null;
 let micSessionEpoch = 0;
+let trainerOwnsMic = false;
+let trainerEpoch = 0;
 
 let metroTimer: number | null = null;
 let lastTrainerRenderMs = 0;
@@ -328,7 +331,7 @@ function pushTrainerConfigToWorklet(): void {
     speedPct: state.trainerMode === "patternDrill" ? state.trainerSpeedPct : 100,
     clickMix: state.trainerClickMix,
     material: state.material === "nylon" ? 1 : 0,
-    micCheckEnabled: state.trainerMicCheck,
+    micCheckEnabled: state.trainerMode === "chordDrill" && state.trainerMicCheck && state.micActive,
     baseBpmMilli: Math.round(state.trainerBpm * 1000),
     rampEnabled: state.trainerMode === "chordDrill" && state.trainerRamp,
     rampBarsPerStep: 4,
@@ -341,13 +344,16 @@ function pushTrainerConfigToWorklet(): void {
 }
 
 async function stopTrainerPlayback(): Promise<void> {
-  if (!state.trainerPlaying && !state.trainerPaused) return;
+  trainerEpoch++;
+  if (!state.trainerPlaying && !state.trainerPaused && !trainerOwnsMic) return;
   state.trainerPlaying = false;
+  state.trainerFrame = emptyTrainerFrame();
   state.trainerPaused = false;
   state.inspectedChordSlot = null;
   state.rhythmPlaying = false;
   workletNode?.port.postMessage({ type: "trainerTransport", cmd: 1 });
-  render();
+  if (trainerOwnsMic) await stopMicCapture();
+  else render();
 }
 
 async function pauseTrainerPlayback(): Promise<void> {
@@ -379,10 +385,12 @@ async function startOrStopTrainer(): Promise<void> {
     await stopTrainerPlayback();
     return;
   }
+  const epoch = ++trainerEpoch;
   state.trainerMicNotice = "";
   if (state.trainerMode === "chordDrill" && state.trainerMicCheck && !state.micActive) {
-    const micOk = await ensureMicCapture();
-    if (!micOk) {
+    const micOk = await ensureMicCapture(true);
+    if (epoch !== trainerEpoch) return;
+    if (!micOk && state.trainerMicCheck) {
       state.trainerMicCheck = false;
       state.trainerMicNotice = t("practice", "micUnavailable", "Microphone unavailable — audio demo still works");
     }
@@ -394,7 +402,7 @@ async function startOrStopTrainer(): Promise<void> {
     console.error("Trainer worklet start failed", err);
     return;
   }
-  if (!node) return;
+  if (!node || epoch !== trainerEpoch) return;
   state.trainerPlaying = true;
   state.trainerPaused = false;
   state.inspectedChordSlot = null;
@@ -406,31 +414,19 @@ async function startOrStopTrainer(): Promise<void> {
 
 async function setTrainerMicCheck(enabled: boolean): Promise<void> {
   state.trainerMicNotice = "";
-  if (!enabled) {
-    state.trainerMicCheck = false;
-    if (state.trainerPlaying) pushTrainerConfigToWorklet();
+  state.trainerMicCheck = enabled;
+  if (!enabled && trainerOwnsMic) await stopMicCapture();
+  if (enabled && state.trainerPlaying && !state.micActive) {
+    const epoch = trainerEpoch;
     render();
-    return;
-  }
-  if (state.micActive) {
-    state.trainerMicCheck = true;
-    if (state.trainerPlaying) pushTrainerConfigToWorklet();
-    render();
-    return;
-  }
-  if (state.trainerPlaying) {
-    const ok = await ensureMicCapture();
-    if (ok) {
-      state.trainerMicCheck = true;
-    } else {
+    const ok = await ensureMicCapture(true);
+    if (epoch !== trainerEpoch || !state.trainerMicCheck) return;
+    if (!ok) {
       state.trainerMicCheck = false;
       state.trainerMicNotice = t("practice", "micUnavailable", "Microphone unavailable — audio demo still works");
     }
-    pushTrainerConfigToWorklet();
-    render();
-    return;
   }
-  state.trainerMicCheck = true;
+  if (state.trainerPlaying) pushTrainerConfigToWorklet();
   render();
 }
 
@@ -786,6 +782,20 @@ async function loadData(): Promise<void> {
 let workletReadyPromise: Promise<AudioWorkletNode | null> | null = null;
 let loadedBanks = false;
 
+function audioNotice(message: string): void {
+  let notice = document.getElementById("mic-error");
+  if (!notice && message) {
+    notice = document.createElement("p");
+    notice.id = "mic-error";
+    notice.setAttribute("role", "alert");
+    document.getElementById("app-main")!.before(notice);
+  }
+  if (notice) {
+    notice.textContent = message;
+    notice.hidden = !message;
+  }
+}
+
 async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
   if (workletNode && state.wasmReady) {
     if (audioCtx && audioCtx.state === "suspended") {
@@ -800,11 +810,11 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
     let localCtx: AudioContext | null = null;
     let localNode: AudioWorkletNode | null = null;
     try {
-      const wasmBytes = await fetch("./public/tonus_core.wasm").then((r) => r.arrayBuffer());
       localCtx = new AudioContext({ latencyHint: "interactive" });
       if (localCtx.state === "suspended") {
-        await localCtx.resume().catch(() => {});
+        await localCtx.resume();
       }
+      const wasmBytes = await fetch("./public/tonus_core.wasm").then((r) => r.arrayBuffer());
       await localCtx.audioWorklet.addModule("./worklet/tonus-audio-processor.js");
       localNode = new AudioWorkletNode(localCtx, "tonus-processor", {
         numberOfInputs: 1,
@@ -815,12 +825,14 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
       const readyNode = localNode;
       const readyCtx = localCtx;
       const readyWait = new Promise<void>((resolve, reject) => {
+        readyNode.onprocessorerror = () => reject(new Error("AudioWorklet processor failed to start"));
         readyNode.port.onmessage = (ev) => {
           const d = ev.data;
           if (d.type === "ready") {
             audioCtx = readyCtx;
             workletNode = readyNode;
             state.wasmReady = true;
+            audioNotice("");
             state.hasChorda = Boolean(d.hasStringCents);
             if (!state.hasChorda) {
               state.tunerCapo = -2;
@@ -880,11 +892,11 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
               state.detectedMidi = d.detectedMidi;
               state.matchedStringIdx = d.matchedStringIndex;
               state.decayFrozen = Boolean(d.decayFrozen);
-              if (d.inTune && !state.prevInTune) {
-                state.lockBurstKey += 1;
-                const p = currentPreset();
-                const sd = p?.strings[d.matchedStringIndex];
-                if (sd && state.tunerCapo === -2) state.tunedStrings.add(sd.id);
+              if (d.inTune && !state.prevInTune) state.lockBurstKey += 1;
+              if (state.tunerCapo === -2 && d.signalState === 5 && d.frequencyHz > 0 && !d.micBlankActive) {
+                const sd = currentPreset()?.strings[d.matchedStringIndex];
+                if (sd && d.inTune) state.tunedStrings.add(sd.id);
+                else if (sd && (d.direction === 1 || d.direction === 2)) state.tunedStrings.delete(sd.id);
               }
               state.prevInTune = Boolean(d.inTune);
               if (d.signalState === 5 && d.frequencyHz > 0) {
@@ -895,17 +907,16 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
               }
             }
 
-            if (d.trainer && !state.fixtureLocked) {
+            if (d.trainer && state.trainerPlaying && !state.fixtureLocked) {
               const pausedNow = state.trainerPaused || Boolean(d.trainer.paused);
               state.trainerFrame = pausedNow
                 ? { ...d.trainer, paused: true, stringPulseQ8: [0, 0, 0, 0, 0, 0, 0, 0] }
                 : d.trainer;
               if (d.trainer.playing && !pausedNow) {
-                state.trainerPlaying = true;
                 state.rhythmActiveStep = d.trainer.activeStep;
               }
               const nowMs = performance.now();
-              if (state.tab === "rhythms" && d.trainer.playing && !pausedNow && nowMs - lastTrainerRenderMs >= 65) {
+              if (state.tab === "rhythms" && d.trainer.playing && !pausedNow && nowMs - lastTrainerRenderMs >= 65 && !document.getElementById("speed-slider")?.matches(":active")) {
                 lastTrainerRenderMs = nowMs;
                 render();
               }
@@ -932,6 +943,7 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
       if (audioCtx === localCtx) audioCtx = null;
       if (workletNode === localNode) workletNode = null;
       state.wasmReady = false;
+      audioNotice(state.lang.startsWith("zh") ? "无法启动音频，请检查网络和音频设备后重试。" : "Audio could not start. Check your connection and audio device, then retry.");
       loadedBanks = false;
       throw err;
     }
@@ -1006,6 +1018,7 @@ async function stopMicCapture(fromTrackEnded = false): Promise<void> {
   }
   micStopPromise = (async () => {
     micSessionEpoch += 1;
+    trainerOwnsMic = false;
     detachMicTrackListeners();
     try { (micSourceNode as { disconnect?: () => void } | null)?.disconnect?.(); } catch { /* ignore */ }
     micSourceNode = null;
@@ -1020,6 +1033,7 @@ async function stopMicCapture(fromTrackEnded = false): Promise<void> {
       }
     }
     clearTunerReadings();
+    state.tunedStrings.clear();
     if (state.tunerCapo !== -2) configureTuner();
     syncMetroVisualTimer();
     render();
@@ -1031,7 +1045,7 @@ async function stopMicCapture(fromTrackEnded = false): Promise<void> {
   }
 }
 
-async function ensureMicCapture(): Promise<boolean> {
+async function ensureMicCapture(forTrainer = false): Promise<boolean> {
   if (micStopPromise) {
     await micStopPromise;
   }
@@ -1041,6 +1055,8 @@ async function ensureMicCapture(): Promise<boolean> {
   if (micStartPromise) {
     return micStartPromise;
   }
+  trainerOwnsMic = forTrainer;
+  if (forTrainer && state.tunerCapo !== -2) configureTuner(false);
   micStartPromise = (async (): Promise<boolean> => {
     const epoch = ++micSessionEpoch;
     let node: AudioWorkletNode | null = null;
@@ -1063,7 +1079,8 @@ async function ensureMicCapture(): Promise<boolean> {
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch (err) {
-      console.error("Microphone permission/capture failed", err);
+      if (epoch !== micSessionEpoch) return false;
+      if (!forTrainer) audioNotice(state.lang.startsWith("zh") ? "请检查输入设备，并在浏览器的网站设置中允许使用麦克风，然后重试。" : "Check your input device and allow microphone access in your browser, then retry.");
       state.micActive = false;
       render();
       return false;
@@ -1083,6 +1100,7 @@ async function ensureMicCapture(): Promise<boolean> {
       stopStreamTracks(stream);
       state.micActive = false;
       console.error("Microphone source setup failed", err);
+      audioNotice(state.lang.startsWith("zh") ? "无法连接麦克风，请检查输入设备。" : "Microphone unavailable. Check your input device.");
       render();
       return false;
     }
@@ -1111,6 +1129,7 @@ async function ensureMicCapture(): Promise<boolean> {
       }
     });
 
+    audioNotice("");
     state.micActive = true;
     if (state.tunerCapo !== -2) configureTuner();
     state.trainerMicNotice = "";
@@ -1121,6 +1140,7 @@ async function ensureMicCapture(): Promise<boolean> {
   try {
     return await micStartPromise;
   } finally {
+    if (!state.micActive) trainerOwnsMic = false;
     micStartPromise = null;
   }
 }
@@ -1139,7 +1159,24 @@ async function toggleMic(): Promise<void> {
   await ensureMicCapture();
 }
 
-async function playReferenceTone(midi: number): Promise<void> {
+function tunerReferenceHz(midi: number): number | null {
+  if (state.temperament === "equal") return state.a4Hz * 2 ** ((midi - 69) / 12);
+  if (!theory?.midiToHz) return null;
+  // The capo raises a tempered open string, not the temperament's next pitch class.
+  const capo = Math.max(0, state.tunerCapo);
+  return theory.midiToHz(midi - capo, state.a4Hz * 1000, TEMPERAMENTS.indexOf(state.temperament)) * 2 ** (capo / 12);
+}
+
+async function playReferenceTone(midi: number, preview = false): Promise<void> {
+  // tonus_wasm_trigger_pluck accepts either MIDI (0–127) or millihertz.
+  if (!preview && state.tunerCapo > 0 && state.temperament !== "equal") {
+    const hz = tunerReferenceHz(midi);
+    if (hz === null) {
+      audioNotice(state.lang.startsWith("zh") ? "请刷新页面以播放参考音。" : "Reload the page to play the reference tone.");
+      return;
+    }
+    midi = Math.round(hz * 1000);
+  }
   try {
     const node = await ensureSynthWorklet();
     if (!node || !state.wasmReady) return;
@@ -1156,10 +1193,10 @@ function supportsSmartTuning(preset: TuningPreset | undefined): boolean {
 }
 
 function configureTuner(smart = state.tunerCapo !== -2): void {
+  state.tunedStrings.clear();
   if (smart || state.tunerCapo !== -2) {
     stopSelfTestState();
     clearTunerReadings();
-    state.tunedStrings.clear();
     state.stringCents = [];
     state.pegPulseId = null;
     state.autoMode = true;
@@ -1183,7 +1220,7 @@ function pushWorkletConfig(): void {
     manualStringIndex: state.autoMode ? -1 : state.selectedStringIdx,
     instrument: resolveDspInstrumentCode(preset),
     material: state.material === "nylon" ? 1 : 0,
-    temperament: ["equal", "just", "pythagorean", "meantone", "sweetened"].indexOf(state.temperament),
+    temperament: TEMPERAMENTS.indexOf(state.temperament),
     accidentalPref: state.accidental === "sharps" ? 1 : state.accidental === "flats" ? 2 : 0,
     soundEnabled: state.soundEnabled,
     routeIsSpeaker: true,
@@ -1366,7 +1403,8 @@ function runSelfTest(): void {
   if (!preset || preset.strings.length === 0) return;
   const idx = Math.min(Math.max(0, state.selectedStringIdx), preset.strings.length - 1);
   const str = preset.strings[idx];
-  const targetHz = state.a4Hz * Math.pow(2, (str.midi - 69) / 12);
+  const targetHz = tunerReferenceHz(str.midi);
+  if (targetHz === null) return;
   state.selfTesting = true;
   state.fixtureLocked = false;
   state.trail = [];
@@ -1585,7 +1623,7 @@ function computeTunerDisplay() {
   const targetStr = resolveTargetString(preset);
   const targetFreqHz = hasPitch && state.targetHz > 0 && (state.autoMode || state.matchedStringIdx === state.selectedStringIdx)
     ? state.targetHz
-    : targetStr ? state.a4Hz * Math.pow(2, (targetStr.midi - 69) / 12) : null;
+    : targetStr ? tunerReferenceHz(targetStr.midi) : null;
   const matchedStr = hasPitch && state.autoMode && preset && state.matchedStringIdx >= 0 && state.matchedStringIdx < preset.strings.length
     ? preset.strings[state.matchedStringIdx]
     : null;
@@ -1596,7 +1634,9 @@ function computeTunerDisplay() {
   const centsDisplay = hasPitch ? `${roundedCents > 0 ? "+" : ""}${roundedCents}` : "—";
   const freqDisplay = hasPitch ? `${state.frequencyHz.toFixed(1)} Hz` : isActive && targetFreqHz ? `${targetFreqHz.toFixed(1)} Hz` : "— Hz";
   const levelPct = isActive ? Math.max(0, Math.min(100, Math.round(((state.db + 70) / 62) * 100))) : 0;
-  const status = hasPitch
+  const status = state.signalState === 7 && !state.autoMode && targetStr
+    ? t("tuner", "wrongStringPrompt", "Re-pluck %@ string").replace("%@", displayNoteForString(targetStr, preset?.instrument === "guitar", true))
+    : hasPitch
     ? calmInTune ? t("tuner", "inTune", "In Tune") : effectiveDir === 1 ? t("tuner", "tooLow", "Flat · Tighten") : effectiveDir === 2 ? t("tuner", "tooHigh", "Sharp · Loosen") : t("tuner", "listenReady", "Listening...")
     : state.selfTesting ? t("tuner", "testing", "Self-testing...") : state.micActive ? t("tuner", "listenReady", "Listening · Pluck a string") : t("tuner", "waitingMic", "Tap mic or self-test");
   const pitchCol = hasPitch ? pitchColorCss(state.cents, state.toleranceCents, calmInTune) : "var(--tonus-text-muted)";
@@ -1710,13 +1750,13 @@ function renderTunerFrameDom(): void {
     });
   }
   const hsSig = `${state.presetId}:${state.selectedStringIdx}:${d.hasPitch ? state.matchedStringIdx : -1}:${d.inTune ? 1 : 0}:${state.tunedStrings.size}`;
-  if (hsSig !== lastHeadstockSig) {
+  if (state.tunerCapo !== -1 && hsSig !== lastHeadstockSig) {
     lastHeadstockSig = hsSig;
     const hsSub = document.getElementById("tonus-hs-sub");
     if (hsSub) {
       hsSub.textContent = `${t("tuner", "tunedProgress", "Tuned")} ${state.tunedStrings.size}/${d.preset?.strings.length || 0} · ${t("tuner", "tapPegHint", "Tap peg to hear")}`;
     }
-    if (state.tunerCapo >= 0 && d.preset) {
+    if (d.preset) {
       document.querySelectorAll<HTMLElement>(".tonus-note-chip[data-peg]").forEach((el) => {
         const i = Number(el.dataset.peg);
         el.classList.toggle("tonus-note-chip-tuned", i !== state.selectedStringIdx && state.tunedStrings.has(d.preset!.strings[i].id));
@@ -2176,7 +2216,7 @@ function wireTuningPickerEvents(main: HTMLElement, _activePreset: TuningPreset |
     main.querySelectorAll<HTMLButtonElement>("[data-custom-play]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const midi = Number(btn.dataset.customPlay);
-        if (Number.isFinite(midi)) void playReferenceTone(midi);
+        if (Number.isFinite(midi)) void playReferenceTone(midi, true);
       });
     });
     document.getElementById("custom-save-tune")?.addEventListener("click", () => {
@@ -2268,6 +2308,10 @@ function render(): void {
 
   const main = document.getElementById("app-main");
   if (!main) return;
+  if (theory === null && (state.tab === "chords" || state.tab === "rhythms")) {
+    main.textContent = state.lang.startsWith("zh") ? "乐谱资源加载失败，请检查网络并刷新页面重试。" : "Music library unavailable. Check your connection and reload this page.";
+    return;
+  }
 
   if (state.tab === "tuner") {
     const d = computeTunerDisplay();
@@ -2377,7 +2421,7 @@ function render(): void {
             : `<span class="tonus-muted">${zh ? "请刷新页面以使用智能调弦" : "Reload to enable smart tuning"}</span>`}
         </div>` : ""}
       </div>
-      ${state.tunerCapo >= 0 && preset ? `<div id="tuner-string-summary" role="group" aria-label="${zh ? "各弦偏差（音分）" : "String offsets in cents"}"
+      ${state.tunerCapo >= 0 && state.autoMode && preset ? `<div id="tuner-string-summary" role="group" aria-label="${zh ? "各弦偏差（音分）" : "String offsets in cents"}"
         style="--strings:${preset.strings.length};--compact:${preset.strings.length === 6 ? 3 : preset.strings.length > 6 ? 4 : preset.strings.length}">
         ${preset.strings.map((s, i) => `<div>${s.string_number ?? preset.strings.length - i} · ${esc(displayNoteForString(s, isGuitar, true))}<strong data-string-cents="${i}"></strong></div>`).join("")}
       </div>` : ""}
@@ -2452,7 +2496,7 @@ function render(): void {
           <div class="tonus-status-row">
             <div class="tonus-hs-header-text">
               <div class="tonus-hs-title">${esc(preset ? localizedPresetName(preset, t, loc) : t("headstock", state.headstock, state.headstock))}</div>
-              <div id="tonus-hs-sub" ${scanning ? "hidden" : ""} class="tonus-hs-sub">${esc(t("tuner", "tunedProgress", "Tuned"))} ${state.tunedStrings.size}/${preset?.strings.length || 0} · ${esc(t("tuner", "tapPegHint", "Tap peg to hear"))}</div>
+              <div id="tonus-hs-sub" ${scanning || (smart && !state.autoMode) ? "hidden" : ""} class="tonus-hs-sub">${esc(t("tuner", "tunedProgress", "Tuned"))} ${state.tunedStrings.size}/${preset?.strings.length || 0} · ${esc(t("tuner", "tapPegHint", "Tap peg to hear"))}</div>
             </div>
             <button type="button" class="tonus-chip" id="auto-mode-btn" ${scanning ? "disabled" : ""} aria-pressed="${state.autoMode}">${state.autoMode ? t("tuner", "autoMode", "Auto") : t("tuner", "manualMode", "Lock")}</button>
           </div>
@@ -2532,7 +2576,7 @@ function render(): void {
         </div>
         <div class="tonus-metro-hero">
           <button type="button" class="tonus-btn" id="bpm-dec">−</button>
-          <div class="tonus-metro-bpm tonus-mono">${state.bpm}</div>
+          <div class="tonus-metro-bpm tonus-mono" id="metro-bpm">${state.bpm}</div>
           <button type="button" class="tonus-btn" id="bpm-inc">+</button>
         </div>
         <input class="tonus-range" type="range" min="20" max="300" value="${state.bpm}" id="bpm-slider" aria-label="BPM" />
@@ -2571,7 +2615,12 @@ function render(): void {
       </section>`;
     document.getElementById("bpm-dec")?.addEventListener("click", () => { state.bpm = Math.max(20, state.bpm - 1); pushMetroConfig(); syncMetroVisualTimer(); render(); });
     document.getElementById("bpm-inc")?.addEventListener("click", () => { state.bpm = Math.min(300, state.bpm + 1); pushMetroConfig(); syncMetroVisualTimer(); render(); });
-    document.getElementById("bpm-slider")?.addEventListener("input", (e) => { state.bpm = Number((e.target as HTMLInputElement).value); pushMetroConfig(); syncMetroVisualTimer(); render(); });
+    document.getElementById("bpm-slider")?.addEventListener("input", (e) => {
+      state.bpm = Number((e.target as HTMLInputElement).value);
+      document.getElementById("metro-bpm")!.textContent = String(state.bpm);
+      pushMetroConfig();
+      syncMetroVisualTimer();
+    });
     document.getElementById("metro-toggle")?.addEventListener("click", () => {
       const nextRunning = !state.metroRunning;
       state.metroRunning = nextRunning;
@@ -2882,7 +2931,7 @@ function render(): void {
             <div class="tonus-chip-row">
               <button type="button" class="tonus-btn tonus-btn-accent" id="trainer-play-btn">${state.trainerPlaying ? t("practice", "stop", "Stop") : t("practice", "play", "Play")}</button>
               <button type="button" class="tonus-chip" id="ramp-toggle" aria-pressed="${state.trainerRamp}">${t("practice", "tempoRamp", "Tempo Ramp")} (${state.trainerRampTarget})</button>
-              <button type="button" class="tonus-chip" id="mic-check-toggle" aria-pressed="${state.trainerMicCheck && state.micActive}">${t("practice", "micCheck", "Tone Match (Mic)")} ${state.trainerMicCheck && state.micActive ? `${pct}%` : (state.trainerMicNotice ? `(${t("practice", "micUnavailableShort", "Unavailable")})` : "")}</button>
+              <button type="button" class="tonus-chip" id="mic-check-toggle" aria-pressed="${state.trainerMicCheck}">${t("practice", "micCheck", "Tone Match (Mic)")} ${state.trainerMicCheck && state.micActive ? `${pct}%` : (state.trainerMicNotice ? `(${t("practice", "micUnavailableShort", "Unavailable")})` : "")}</button>
             </div>
             ${state.trainerMicNotice ? `<p id="trainer-mic-notice" class="tonus-muted" role="status">${escHtml(state.trainerMicNotice)}</p>` : ""}
             <div class="tonus-chip-row">
@@ -2896,13 +2945,13 @@ function render(): void {
       bodyHtml = `
         <section class="tonus-panel">
           <div class="tonus-status-row">
-            <div><strong>${escHtml(patternDisplayTitle(pat))}</strong><div class="tonus-muted tonus-tabular">${pat?.time_sig_num}/${pat?.time_sig_den} · ${effBpm} BPM (${state.trainerSpeedPct}%)</div></div>
+            <div><strong>${escHtml(patternDisplayTitle(pat))}</strong><div class="tonus-muted tonus-tabular">${pat?.time_sig_num}/${pat?.time_sig_den} · <span id="effective-bpm">${effBpm} BPM (${state.trainerSpeedPct}%)</span></div></div>
             <button type="button" class="tonus-btn tonus-btn-accent" id="trainer-play-btn">${state.trainerPlaying ? t("practice", "stop", "Stop") : t("practice", "play", "Play")}</button>
           </div>
           ${pat ? renderRightHandTimelineHtml(pat, state.trainerPlaying ? state.trainerFrame.activeStep : -1, isUke, true) : ""}
         </section>
         <section class="tonus-panel">
-          <div class="tonus-status-row"><strong>${t("practice", "speed", "Speed")}</strong><span class="tonus-mono tonus-accent">${state.trainerSpeedPct}%</span></div>
+          <div class="tonus-status-row"><strong>${t("practice", "speed", "Speed")}</strong><span id="speed-pct" class="tonus-mono tonus-accent">${state.trainerSpeedPct}%</span></div>
           <input class="tonus-range" type="range" min="50" max="100" step="5" value="${state.trainerSpeedPct}" id="speed-slider" aria-label="Speed percentage" />
           <div class="tonus-chip-row">
             ${[50, 60, 70, 80, 90, 100].map((s) => `<button type="button" class="tonus-chip" data-spct="${s}" aria-pressed="${state.trainerSpeedPct === s}">${s}%</button>`).join("")}
@@ -2928,7 +2977,7 @@ function render(): void {
 
     main.innerHTML = `${modeTabs}${bodyHtml}`;
     main.querySelectorAll<HTMLButtonElement>("[data-tmode]").forEach((b) => b.addEventListener("click", () => {
-      if (state.trainerPlaying) { state.trainerPlaying = false; state.trainerPaused = false; workletNode?.port.postMessage({ type: "trainerTransport", cmd: 1 }); }
+      void stopTrainerPlayback();
       state.inspectedChordSlot = null;
       state.trainerMode = (b.dataset.tmode as TrainerMode) || "demo"; render();
     }));
@@ -2991,7 +3040,13 @@ function render(): void {
     document.getElementById("mic-check-toggle")?.addEventListener("click", () => { void setTrainerMicCheck(!state.trainerMicCheck); });
     main.querySelectorAll<HTMLButtonElement>("[data-cin]").forEach((b) => b.addEventListener("click", () => { state.trainerCountInBars = Number(b.dataset.cin); render(); }));
     main.querySelectorAll<HTMLButtonElement>("[data-bpc]").forEach((b) => b.addEventListener("click", () => { state.trainerBeatsPerChord = Number(b.dataset.bpc); render(); }));
-    document.getElementById("speed-slider")?.addEventListener("input", (e) => { state.trainerSpeedPct = Number((e.target as HTMLInputElement).value); if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); });
+    document.getElementById("speed-slider")?.addEventListener("input", (e) => {
+      state.trainerSpeedPct = Number((e.target as HTMLInputElement).value);
+      document.getElementById("speed-pct")!.textContent = `${state.trainerSpeedPct}%`;
+      document.getElementById("effective-bpm")!.textContent = `${Math.round(state.trainerBpm * state.trainerSpeedPct / 100)} BPM (${state.trainerSpeedPct}%)`;
+      main.querySelectorAll<HTMLButtonElement>("[data-spct]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.spct) === state.trainerSpeedPct)));
+      if (state.trainerPlaying) pushTrainerConfigToWorklet();
+    });
     main.querySelectorAll<HTMLButtonElement>("[data-spct]").forEach((b) => b.addEventListener("click", () => { state.trainerSpeedPct = Number(b.dataset.spct); if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); }));
     document.getElementById("sbar-toggle")?.addEventListener("click", () => { state.trainerSingleBar = !state.trainerSingleBar; if (state.trainerPlaying) pushTrainerConfigToWorklet(); render(); });
     main.querySelectorAll<HTMLButtonElement>("[data-pstart]").forEach((b) => b.addEventListener("click", () => {
@@ -3036,7 +3091,7 @@ function render(): void {
             ${(["acoustic", "electric", "classical", "minimal"] as HeadstockStyle[]).map((hs) => `<button type="button" class="tonus-chip" data-hs="${hs}" aria-pressed="${state.headstock === hs}">${t("headstock", hs, hs)}</button>`).join("")}
           </div>
           <div class="tonus-setting-row">
-            <span class="tonus-tabular">${t("settings", "a4Title", "A4 Reference")} (${state.a4Hz} Hz)</span>
+            <span class="tonus-tabular">${t("settings", "a4Title", "A4 Reference")} (<span id="a4-hz">${state.a4Hz}</span> Hz)</span>
             <div class="tonus-chip-row">
               ${[432, 440, 442].map((hz) => `<button type="button" class="tonus-chip" data-a4="${hz}" aria-pressed="${state.a4Hz === hz}">${hz} Hz</button>`).join("")}
             </div>
@@ -3045,7 +3100,7 @@ function render(): void {
           <div class="tonus-setting-row">
             <span>${t("settings", "temperamentTitle", "Temperament")}</span>
             <select class="tonus-select" id="temperament-select" aria-label="Temperament">
-              ${["equal", "just", "pythagorean", "meantone", "sweetened"].map((tp) => `<option value="${tp}" ${state.temperament === tp ? "selected" : ""}>${tp[0].toUpperCase() + tp.slice(1)}</option>`).join("")}
+              ${TEMPERAMENTS.map((tp) => `<option value="${tp}" ${state.temperament === tp ? "selected" : ""}>${tp[0].toUpperCase() + tp.slice(1)}</option>`).join("")}
             </select>
           </div>
           <div class="tonus-setting-row">
@@ -3069,7 +3124,12 @@ function render(): void {
     main.querySelectorAll<HTMLButtonElement>("[data-theme-set]").forEach((b) => b.addEventListener("click", () => { state.theme = b.dataset.themeSet as ThemeId; render(); }));
     main.querySelectorAll<HTMLButtonElement>("[data-hs]").forEach((b) => b.addEventListener("click", () => { state.headstock = b.dataset.hs as HeadstockStyle; render(); }));
     main.querySelectorAll<HTMLButtonElement>("[data-a4]").forEach((b) => b.addEventListener("click", () => { state.a4Hz = Number(b.dataset.a4); configureTuner(); render(); }));
-    document.getElementById("a4-slider")?.addEventListener("input", (e) => { state.a4Hz = Number((e.target as HTMLInputElement).value); configureTuner(); render(); });
+    document.getElementById("a4-slider")?.addEventListener("input", (e) => {
+      state.a4Hz = Number((e.target as HTMLInputElement).value);
+      document.getElementById("a4-hz")!.textContent = String(state.a4Hz);
+      main.querySelectorAll<HTMLButtonElement>("[data-a4]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.a4) === state.a4Hz)));
+      configureTuner();
+    });
     document.getElementById("temperament-select")?.addEventListener("change", (e) => { state.temperament = (e.target as HTMLSelectElement).value; configureTuner(); render(); });
     document.getElementById("lh-toggle")?.addEventListener("click", () => { state.leftHanded = !state.leftHanded; render(); });
     document.getElementById("chime-toggle")?.addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; pushWorkletConfig(); render(); });
@@ -3080,6 +3140,8 @@ function render(): void {
 document.querySelectorAll<HTMLButtonElement>(".tonus-nav-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.tab = (btn.dataset.tab as TabId) || "tuner";
+    if (state.tab !== "rhythms") void stopTrainerPlayback();
+    if (state.tab !== "tuner" && !trainerOwnsMic && (state.micActive || micStartPromise)) void stopMicCapture();
     render();
   });
 });
@@ -3089,7 +3151,9 @@ document.getElementById("mic-toggle-btn")?.addEventListener("click", () => {
   });
 });
 
-window.addEventListener("beforeunload", () => {
+window.addEventListener("pagehide", () => {
+  trainerEpoch++;
+  if (state.micActive || micStartPromise) void stopMicCapture();
   stopVisualTimers();
   stopSelfTestState();
 });

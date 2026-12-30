@@ -13,6 +13,7 @@ use tonus_theory::chord_library::{
     NUM_QUALITIES,
 };
 use tonus_theory::pattern_library::PATTERN_LIBRARY;
+use tonus_theory::pitch::{midi_to_freq_hz, Temperament};
 use tonus_theory::progressions::progressions_and_presets_json;
 use tonus_theory::spelling::spell_note;
 
@@ -191,6 +192,11 @@ pub unsafe extern "C" fn tonus_wasm_metro_transport(ptr: *mut TonusPipeline, cmd
     if !ptr.is_null() && cmd <= 3 {
         unsafe { (&mut *ptr).metro_transport(cmd as u8) };
     }
+}
+
+#[no_mangle]
+pub extern "C" fn tonus_wasm_midi_to_hz(midi: i32, a4_milli_hz: u32, temperament: u8) -> f64 {
+    midi_to_freq_hz(midi, a4_milli_hz, Temperament::from_u8(temperament))
 }
 
 #[no_mangle]
