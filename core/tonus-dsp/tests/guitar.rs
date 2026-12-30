@@ -120,3 +120,24 @@ fn manual_selection_never_reuses_a_previous_arrow() {
         }
     }
 }
+
+#[test]
+fn drop_d_switches_up_an_octave_without_silence() {
+    let mut pipe = TonusPipeline::new_with_guitar_tracker(48_000).unwrap();
+    let mut cfg = RuntimeConfig { sound_enabled: false, ..RuntimeConfig::default() };
+    cfg.string_midis[0] = 38;
+    pipe.set_config(cfg);
+    for block in 0..120 {
+        let mut mic = [0.0; 480];
+        let hz = if block < 60 { 73.416 } else { 146.832 };
+        for (i, sample) in mic.iter_mut().enumerate() {
+            let t = ((block % 60) * 480 + i) as f64 / 48_000.0;
+            *sample = (0.2 * string(TAU * hz * t)) as f32;
+        }
+        let f = pipe.process_block(&mic, None);
+        if block % 60 >= 30 {
+            assert_eq!(f.matched_string_index, if block < 60 { 0 } else { 2 }, "{block}: {f:?}");
+            assert!((f.frequency_hz as f64 - hz).abs() < 1.0);
+        }
+    }
+}

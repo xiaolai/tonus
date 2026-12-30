@@ -61,18 +61,27 @@ impl Tracker {
             {
                 continue;
             }
+            // Keep adapting every bin. A low-frequency noise bed must not
+            // fill the peak buffer before we reach the upper partials.
+            let slot = if n < peaks.len() {
+                n += 1;
+                n - 1
+            } else {
+                let (i, weakest) = peaks.iter().enumerate()
+                    .min_by(|a, b| a.1.amp.total_cmp(&b.1.amp)).unwrap();
+                if amp <= weakest.amp {
+                    continue;
+                }
+                i
+            };
             let left = (psd[k - 1] / p).max(1e-12).ln();
             let right = (psd[k + 1] / p).max(1e-12).ln();
             let hz = (k as f64 + 0.5 * (left - right) / (left + right)) * df;
-            peaks[n] = Peak {
+            peaks[slot] = Peak {
                 hz,
                 amp,
                 rise: (amp - 1.2 * old).max(0.0),
             };
-            n += 1;
-            if n == peaks.len() {
-                break;
-            }
         }
         if strongest <= total * 0.045 {
             return None;
@@ -100,6 +109,7 @@ impl Tracker {
                     ..Note::default()
                 };
                 let mut weight = 0.0;
+                let mut odd_score = 0.0;
                 for q in peaks {
                     let h = (q.hz / f).round();
                     if !(1.0..=6.0).contains(&h) || (q.hz / h - f).abs() > 0.012 * f {
@@ -111,17 +121,26 @@ impl Tracker {
                     note.hz += w * q.hz / h;
                     weight += w;
                     note.amplitude = note.amplitude.max(q.amp);
-                    note.score += (q.amp + 8.0 * q.rise) / h.sqrt();
+                    let score = (q.amp + 8.0 * q.rise) / h.sqrt();
+                    note.score += score;
+                    if h as u8 % 2 == 1 {
+                        odd_score += score;
+                    }
                     note.count += 1;
                 }
                 note.hz /= weight;
+                // When another open string is an octave above, only odd
+                // partials distinguish the sustained low note from a new pluck.
+                if (note.hz - previous_hz).abs() < 0.035 * previous_hz {
+                    let octave = targets[index] * 2.0;
+                    if targets.iter().any(|&t| (t - octave).abs() < 0.012 * octave) {
+                        note.score += 0.6 * odd_score;
+                    } else {
+                        note.score *= 1.6;
+                    }
+                }
                 // Tuning is a prior for choosing a string, never a term in its measured Hz.
                 note.score /= 1.0 + (distance / 165.0).powi(2);
-                // Reward continuity of the tone, not of an entire string's
-                // catchment: an old target can also be a new note's overtone.
-                if (note.hz - previous_hz).abs() < 0.035 * previous_hz {
-                    note.score *= 1.6;
-                }
                 if note.score > best.score {
                     best = note;
                 }
@@ -161,6 +180,17 @@ impl TonusPipeline {
             self.commit_silent(if rms < gate { SIGNAL_SILENT } else { SIGNAL_NOISE });
             return false;
         };
+        let pending = tracker.pending.take();
+        if cfg.route_is_speaker
+            && self.ref_tail_rem_us > 0
+            && reference > 1e-4
+            && (self.ref_chord_tail_rem_us > 0 || self.matches_active_ref_tone(note.hz))
+            && rms <= reference as f64
+        {
+            self.reset_lock();
+            self.commit_silent(SIGNAL_MUTED);
+            return false;
+        }
         self.last_raw_hz = note.hz as f32;
         self.last_best_score = note.score as f32;
         self.last_n_harmonics = note.count;
@@ -171,30 +201,18 @@ impl TonusPipeline {
         // hops. Confirm the measured period, not just that string's identity.
         let acquire = changed || (note.hz / self.last_freq_hz as f64 - 1.0).abs() > 0.012;
         if acquire {
-            let count = match tracker.pending {
+            let count = match pending {
                 Some((index, hz, count)) if index == note.index && (note.hz / hz - 1.0).abs() < 0.012 => {
                     count + 1
                 }
                 _ => 1,
             };
             // Keep confirming a sustained off-target note in manual mode.
-            tracker.pending = Some((note.index, note.hz, count.min(2)));
+            self.guitar.as_mut().unwrap().pending = Some((note.index, note.hz, count.min(2)));
             if count < 3 {
                 self.commit_identifying();
                 return false;
             }
-        } else {
-            tracker.pending = None;
-        }
-        if cfg.route_is_speaker
-            && self.ref_tail_rem_us > 0
-            && reference > 1e-4
-            && (self.ref_chord_tail_rem_us > 0 || self.matches_active_ref_tone(note.hz))
-            && rms <= reference as f64
-        {
-            self.reset_lock();
-            self.commit_silent(SIGNAL_MUTED);
-            return false;
         }
         let a4 = cfg.a4_milli_hz as f64 / 1000.0;
         let midi = (69.0 + 12.0 * (note.hz / a4).log2()).round() as i32;
@@ -290,5 +308,42 @@ impl TonusPipeline {
             return true;
         }
         false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reference_bleed_does_not_prime_acquisition() {
+        let mut pipe = TonusPipeline::new_with_guitar_tracker(48_000).unwrap();
+        for (i, x) in pipe.full_scratch.iter_mut().enumerate() {
+            *x = 0.1 * (std::f32::consts::TAU * 110.0 * i as f32 / 48_000.0).sin();
+        }
+        let df = 48_000.0 / FULL_FFT_N as f64;
+        pipe.ref_tail_rem_us = 250_000;
+        pipe.ref_chord_tail_rem_us = 300_000;
+        for _ in 0..3 {
+            pipe.guitar_hop(df, 0.07, 0.2, 20_000);
+            assert_eq!(pipe.last_signal_state, SIGNAL_MUTED);
+        }
+        pipe.ref_tail_rem_us = 0;
+        pipe.guitar_hop(df, 0.07, 0.0, 20_000);
+        assert_eq!(pipe.last_signal_state, SIGNAL_IDENTIFYING);
+    }
+
+    #[test]
+    fn strong_high_partial_survives_a_crowded_low_band() {
+        let mut tracker = Tracker::default();
+        let mut psd = [0.0; BINS + 1];
+        for k in (10..106).step_by(3) {
+            psd[k] = 0.001;
+        }
+        psd[112] = 1.0;
+        let targets = [82.4, 110.0, 146.8, 196.0, 246.9, 329.6];
+        let note = tracker.measure(&psd, 48_000.0 / 8192.0, &targets, 0.0).unwrap();
+        assert_eq!(note.index, 5);
+        assert!(tracker.background[112] > 0.0);
     }
 }
