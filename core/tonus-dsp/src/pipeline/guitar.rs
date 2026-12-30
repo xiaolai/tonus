@@ -46,6 +46,17 @@ impl TonusPipeline {
         }.map_or(-1, i32::from)
     }
 
+    pub fn chorda_string_cents(&self, index: usize) -> Option<f64> {
+        match self.chorda_scan.as_ref()? {
+            Scan::Four(t) => t.string_cents(index),
+            Scan::Five(t) => t.string_cents(index),
+            Scan::Six(t) => t.string_cents(index),
+            Scan::Seven(t) => t.string_cents(index),
+            Scan::Eight(t) => t.string_cents(index),
+            Scan::Twelve(t) => t.string_cents(index),
+        }
+    }
+
     pub(super) fn guitar_hop(&mut self, df: f64, rms: f64, reference: f32, dt: u64) -> bool {
         let cfg = self.cfg;
         let prior = self.chorda_capo();
@@ -246,6 +257,7 @@ mod tests {
                     let f = pipe.process_block(&hop, None);
                     if index < 2 {
                         assert_eq!(pipe.chorda_capo(), -1);
+                        assert_eq!(pipe.chorda_string_cents(0), None);
                         assert_eq!((f.direction, f.matched_string_index), (0, -1));
                         assert!(!f.chime_triggered);
                     }
@@ -259,6 +271,9 @@ mod tests {
                 for _ in 0..8 {
                     pipe.process_block(&hop, None);
                 }
+            }
+            for i in 0..notes.len() {
+                assert!(pipe.chorda_string_cents(i).unwrap().abs() < 5.0);
             }
             cfg.manual_string_index = 1;
             pipe.set_config(cfg);

@@ -28,8 +28,8 @@ class TonusProcessor extends AudioWorkletProcessor {
         // Always allocate 14 f64 (112 B) so even a cached pre-fix v1 WASM cannot overrun.
         this.snapPtr = this.wasm.tonus_wasm_alloc(14 * 8);
         this.trainerPtr = this.wasm.tonus_wasm_alloc(32);
-        this.hasChorda = typeof this.wasm.tonus_wasm_set_chorda === "function" && typeof this.wasm.tonus_wasm_chorda_capo === "function";
-        this.port.postMessage({ type: "ready", abi: this.wasm.tonus_wasm_abi_version(), sr, hasChorda: this.hasChorda });
+        this.hasChorda = typeof this.wasm.tonus_wasm_set_chorda === "function" && typeof this.wasm.tonus_wasm_chorda_capo === "function" && typeof this.wasm.tonus_wasm_chorda_string_cents === "function";
+        this.port.postMessage({ type: "ready", abi: this.wasm.tonus_wasm_abi_version(), sr, hasChorda: this.hasChorda, hasStringCents: this.hasChorda });
       }).catch((err) => {
         this.port.postMessage({ type: "error", message: String(err) });
       });
@@ -137,6 +137,7 @@ class TonusProcessor extends AudioWorkletProcessor {
         // set_chorda(1) clears all evidence. Do not call it on peg selection.
         if (this.hasChorda && msg.capoRevision !== undefined && msg.capoRevision !== this.capoRevision) {
           this.capoRevision = msg.capoRevision;
+          this.stringCents = new Array(midis.length);
           this.wasm.tonus_wasm_set_chorda(this.handle, msg.smartTuning ? 1 : 0);
         }
         if (ptr) {
@@ -219,6 +220,13 @@ class TonusProcessor extends AudioWorkletProcessor {
         if (this.capoRevision) {
           frame.capoRevision = this.capoRevision;
           frame.tunerCapo = this.wasm.tonus_wasm_chorda_capo(this.handle);
+          if (frame.tunerCapo >= 0) {
+            for (let i = 0; i < this.stringCents.length; i++) {
+              const cents = this.wasm.tonus_wasm_chorda_string_cents(this.handle, i);
+              this.stringCents[i] = Number.isFinite(cents) ? cents : null;
+            }
+            frame.stringCents = this.stringCents;
+          }
         }
         this.port.postMessage(frame);
       }
