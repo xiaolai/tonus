@@ -641,6 +641,7 @@ export {
     assert.equal(mod.state.trainerMicCheck, false);
     assert.ok(mod.state.trainerMicNotice.length > 0);
     assert.ok(els["app-main"].innerHTML.includes("trainer-mic-notice"));
+    assert.equal(mod.state.tunerCapo, -1, "denied trainer mic must not disable smart tuning");
 
     // Enabling Tone Match during playback when denied stays unavailable.
     await mod.setTrainerMicCheck(true);
@@ -654,6 +655,10 @@ export {
     assert.equal(mod.state.trainerMicCheck, true);
     assert.equal(mod.state.micActive, true);
     assert.equal(mod.state.trainerMicNotice, "");
+    const training = postedMessages.findLast(m => m.type === "config");
+    assert.equal(training.smartTuning, false, "Tone Match runs without a capo scan");
+    frame({ type: "frame", frameRevision: training.frameRevision, tunerCapo: -2 });
+    assert.equal(mod.state.tunerCapo, -1, "trainer frames cannot replace the tuner preference");
     await mod.setTrainerMicCheck(false);
     assert.equal(tracks.at(-1).stopped, true);
     assert.equal(mod.state.trainerPlaying, true);
@@ -661,6 +666,7 @@ export {
     await mod.startOrStopTrainer(); // stop
     assert.equal(tracks.at(-1).stopped, true);
     assert.equal(mod.state.micActive, false);
+    assert.equal(mod.state.tunerCapo, -1, "release returns to smart tuning without stale readings");
 
     await mod.setTrainerMicCheck(false);
     await mod.startOrStopTrainer();

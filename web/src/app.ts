@@ -855,7 +855,7 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
             state.metroBeatIndex = beatIdx;
 
             // Ignore queued frames from an earlier scan, tuning or microphone session.
-            const current = d.frameRevision === state.frameRevision;
+            const current = !trainerOwnsMic && d.frameRevision === state.frameRevision;
             const capoChanged = current && state.micActive && state.tunerCapo !== -2 && d.tunerCapo !== state.tunerCapo;
             if (capoChanged) {
               state.tunerCapo = d.tunerCapo;
@@ -1053,7 +1053,6 @@ async function ensureMicCapture(forTrainer = false): Promise<boolean> {
     return micStartPromise;
   }
   trainerOwnsMic = forTrainer;
-  if (forTrainer && state.tunerCapo !== -2) configureTuner(false);
   micStartPromise = (async (): Promise<boolean> => {
     const epoch = ++micSessionEpoch;
     let node: AudioWorkletNode | null = null;
@@ -1212,7 +1211,7 @@ function pushWorkletConfig(): void {
     // Discard queued frames without restarting Chorda on each peg selection.
     frameRevision: ++state.frameRevision,
     capoRevision: state.capoRevision,
-    smartTuning: state.tunerCapo !== -2 && state.micActive,
+    smartTuning: state.tunerCapo !== -2 && state.micActive && !trainerOwnsMic,
     a4MilliHz: Math.round(state.a4Hz * 1000),
     tolCentiCents: Math.round(state.toleranceCents * 100),
     chimeBlankMs: state.chimeBlankMs,
