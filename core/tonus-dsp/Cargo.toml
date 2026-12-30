@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-chorda = { git = "https://github.com/xiaolai/chorda.git", rev = "440aaede8ea3ab8ec59bd97fdce270d9370b25ca" }
+chorda = { git = "https://github.com/xiaolai/chorda.git", rev = "67bb2f0a0aa8a720da5d667f30ded46142c13509" }
 tonus-theory = { path = "../tonus-theory" }
 lewton = { version = "0.10", features = ["ogg"] }
 

@@ -127,6 +127,9 @@ const state = {
   presetId: "guitar-standard",
   selectedStringIdx: 0,
   autoMode: true,
+  tunerCapo: -2, // -2 legacy, -1 listening, 0..12 confirmed. Separate from the chord viewer.
+  capoRevision: 0,
+  hasChorda: true,
   tunedStrings: new Set<string>(),
   micActive: false,
   wasmReady: false,
@@ -817,6 +820,11 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
             audioCtx = readyCtx;
             workletNode = readyNode;
             state.wasmReady = true;
+            state.hasChorda = Boolean(d.hasChorda);
+            if (!state.hasChorda) {
+              state.tunerCapo = -2;
+              state.capoRevision = 0;
+            }
             pushWorkletConfig();
             syncMetroVisualTimer();
             if (!loadedBanks) {
@@ -832,14 +840,24 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
             prevMetroBeat = beatIdx;
             state.metroBeatIndex = beatIdx;
 
-            if (state.micActive || state.selfTesting || state.fixtureLocked) {
+            // Ignore queued frames from an earlier scan, tuning or microphone session.
+            const current = (d.capoRevision ?? 0) === state.capoRevision;
+            if (current && state.micActive && state.tunerCapo !== -2 && d.tunerCapo !== state.tunerCapo) {
+              state.tunerCapo = d.tunerCapo;
+              clearTunerReadings();
+              state.tunedStrings.clear();
+              if (state.tab === "tuner") render();
+            }
+            if (current && (state.micActive || state.selfTesting || state.fixtureLocked)) {
+              state.rms = Number(d.rms || 0);
+              state.db = state.rms > 1e-4 ? 20 * Math.log10(state.rms) : -80;
+            }
+            if (current && state.tunerCapo !== -1 && (state.micActive || state.selfTesting || state.fixtureLocked)) {
               state.signalState = d.signalState;
               state.direction = d.direction;
               state.frequencyHz = d.frequencyHz;
               state.targetHz = d.targetFrequencyHz;
               state.cents = d.cents;
-              state.rms = Number(d.rms || 0);
-              state.db = state.rms > 1e-4 ? 20 * Math.log10(state.rms) : -80;
               state.detectedMidi = d.detectedMidi;
               state.matchedStringIdx = d.matchedStringIndex;
               state.decayFrozen = Boolean(d.decayFrozen);
@@ -983,6 +1001,7 @@ async function stopMicCapture(fromTrackEnded = false): Promise<void> {
       }
     }
     clearTunerReadings();
+    if (state.tunerCapo !== -2) configureTuner();
     syncMetroVisualTimer();
     render();
   })();
@@ -1074,6 +1093,7 @@ async function ensureMicCapture(): Promise<boolean> {
     });
 
     state.micActive = true;
+    if (state.tunerCapo !== -2) configureTuner();
     state.trainerMicNotice = "";
     syncMetroVisualTimer();
     render();
@@ -1110,11 +1130,32 @@ async function playReferenceTone(midi: number): Promise<void> {
   }
 }
 
+function supportsSmartTuning(preset: TuningPreset | undefined): boolean {
+  return !!preset && ["guitar", "bass", "ukulele"].includes(preset.instrument)
+    && [4, 5, 6, 7, 8, 12].includes(preset.strings.length)
+    && new Set(preset.strings.map((s) => s.midi)).size >= 3;
+}
+
+function configureTuner(smart = state.tunerCapo !== -2): void {
+  if (smart || state.tunerCapo !== -2) {
+    stopSelfTestState();
+    clearTunerReadings();
+    state.tunedStrings.clear();
+    state.pegPulseId = null;
+    state.autoMode = true;
+    state.tunerCapo = smart && supportsSmartTuning(currentPreset()) ? -1 : -2;
+    state.capoRevision++;
+  }
+  pushWorkletConfig();
+}
+
 function pushWorkletConfig(): void {
   if (!workletNode) return;
   const preset = currentPreset();
   workletNode.port.postMessage({
     type: "config",
+    capoRevision: state.capoRevision,
+    smartTuning: state.tunerCapo !== -2 && state.micActive,
     a4MilliHz: Math.round(state.a4Hz * 1000),
     tolCentiCents: Math.round(state.toleranceCents * 100),
     chimeBlankMs: state.chimeBlankMs,
@@ -1493,8 +1534,16 @@ function renderGaugeOnly(updateDom = true): void {
   }
 }
 
-function resolveTargetString(): StringDef | null {
+// Only the tuner display and reference synth use sounding notes. DSP and preset
+// editing always consume the original tuning in physical string order.
+function soundingPreset(): TuningPreset | undefined {
   const preset = currentPreset();
+  if (!preset || state.tunerCapo <= 0) return preset;
+  return { ...preset, strings: preset.strings.map((s) => ({ ...s, midi: s.midi + state.tunerCapo })) };
+}
+
+function resolveTargetString(preset = soundingPreset()): StringDef | null {
+  if (state.tunerCapo === -1) return null;
   if (!preset || preset.strings.length === 0) return null;
   const hasPitch = (state.micActive || state.selfTesting || state.fixtureLocked) && state.signalState === 5 && state.frequencyHz > 0;
   if (state.autoMode && hasPitch && state.matchedStringIdx >= 0 && state.matchedStringIdx < preset.strings.length) {
@@ -1505,7 +1554,7 @@ function resolveTargetString(): StringDef | null {
 }
 
 function computeTunerDisplay() {
-  const preset = currentPreset();
+  const preset = soundingPreset();
   const hasPitch = state.signalState === 5 && state.frequencyHz > 0;
   const isActive = state.micActive || state.selfTesting || hasPitch;
   const hasLiveAudio = isActive && state.db > -62;
@@ -1513,7 +1562,7 @@ function computeTunerDisplay() {
   const calmInTune = hasPitch && effectiveDir === 3;
   const MAX_ANGLE = 54;
   const needleAngle = needleAngleDeg(state.cents, hasPitch, MAX_ANGLE);
-  const targetStr = resolveTargetString();
+  const targetStr = resolveTargetString(preset);
   const targetFreqHz = hasPitch && state.targetHz > 0 && (state.autoMode || state.matchedStringIdx === state.selectedStringIdx)
     ? state.targetHz
     : targetStr ? state.a4Hz * Math.pow(2, (targetStr.midi - 69) / 12) : null;
@@ -1904,7 +1953,7 @@ function selectTuningPreset(presetId: string): void {
   state.tunedStrings.clear();
   pickerState.open = false;
   pickerState.confirmDeleteId = null;
-  pushWorkletConfig();
+  configureTuner();
   render();
 }
 
@@ -2140,7 +2189,7 @@ function wireTuningPickerEvents(main: HTMLElement, _activePreset: TuningPreset |
         state.presetId = presets[0]?.id || "guitar-standard";
         state.selectedStringIdx = 0;
         state.tunedStrings.clear();
-        pushWorkletConfig();
+        configureTuner();
       }
       pickerState.editor = null;
       pickerState.confirmDeleteId = null;
@@ -2247,6 +2296,14 @@ function render(): void {
       ? `<div class="tonus-style-switcher" role="group" aria-label="Headstock style">${(["acoustic", "electric", "classical", "minimal"] as HeadstockStyle[]).map((hs) => `<button type="button" class="tonus-style-tab" data-hs-pick="${hs}" aria-pressed="${state.headstock === hs}">${esc(t("headstock", hs, hs))}</button>`).join("")}</div>`
       : "";
 
+    const smart = state.tunerCapo !== -2;
+    const scanning = state.tunerCapo === -1;
+    const zh = state.lang.startsWith("zh");
+    const scanStatus = scanning
+      ? state.micActive ? (zh ? "识别中 · 请逐根拨空弦" : "Listening · Pluck each open string separately")
+        : (zh ? "请开启麦克风" : "Turn on the microphone")
+      : state.tunerCapo === 0 ? (zh ? "已识别 · 无变调夹" : "Detected · No capo")
+        : (zh ? `已识别 · 第 ${state.tunerCapo} 品` : `Detected · Capo ${state.tunerCapo}`);
     const triggerLabel = preset ? localizedPresetName(preset, t, loc) : "Standard";
     const triggerBadge = preset ? compactPresetBadge(preset, t) : "";
     const pickerHtml = buildTuningPickerDialogHtml({
@@ -2275,6 +2332,14 @@ function render(): void {
           <button type="button" class="tonus-chip" data-mat="steel" aria-pressed="${state.material === "steel"}">${t("settings", "stringSteel", "Steel")}</button>
           <button type="button" class="tonus-chip" data-mat="nylon" aria-pressed="${state.material === "nylon"}">${t("settings", "stringNylon", "Nylon")}</button>
         </div>` : ""}
+        ${supportsSmartTuning(preset) ? `<div class="tonus-chip-row" id="tuner-capo-controls">
+          ${state.hasChorda ? `<button type="button" class="tonus-chip" id="tuner-capo-toggle" aria-pressed="${smart}">${smart
+            ? (zh ? "退出智能调弦" : "Exit smart tuning")
+            : (zh ? "智能调弦 · 识别变调夹" : "Smart tuning · Detect capo")}</button>
+          ${smart ? `<span id="tuner-capo-status" role="status">${scanStatus}</span>
+            <button type="button" class="tonus-chip" id="tuner-capo-rescan">${zh ? "重新识别" : "Scan again"}</button>` : ""}`
+            : `<span class="tonus-muted">${zh ? "请刷新页面以使用智能调弦" : "Reload to enable smart tuning"}</span>`}
+        </div>` : ""}
       </div>
       <div class="tonus-tuner-grid">
         <section class="tonus-panel tonus-gauge-card">
@@ -2285,7 +2350,7 @@ function render(): void {
               <button type="button" class="tonus-icon-btn" id="gauge-mic-btn" aria-pressed="${state.micActive}" aria-label="${t("tuner", state.micActive ? "micOn" : "micOff", "Mic")}" title="${t("tuner", state.micActive ? "micOn" : "micOff", "Mic")}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
               </button>
-              <button type="button" class="tonus-icon-btn" id="gauge-selftest-btn" aria-pressed="${state.selfTesting}" aria-label="${t("tuner", "selfTest", "Test")}" title="${t("tuner", "selfTest", "Test")}">
+              <button type="button" class="tonus-icon-btn" id="gauge-selftest-btn" ${smart ? "disabled" : ""} aria-pressed="${state.selfTesting}" aria-label="${t("tuner", "selfTest", "Test")}" title="${t("tuner", "selfTest", "Test")}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               </button>
               <button type="button" class="tonus-icon-btn" id="gauge-tone-btn" ${targetFreqHz ? "" : "disabled"} aria-label="${t("tuner", "playRef", "Tone")}" title="${t("tuner", "playRef", "Tone")}">
@@ -2328,7 +2393,7 @@ function render(): void {
 
           <div class="tonus-well tonus-gauge-layer">
             <canvas id="tonus-trail-canvas" class="tonus-trail-canvas"></canvas>
-            <div class="tonus-well-hints">
+            <div class="tonus-well-hints" ${scanning ? 'style="visibility:hidden"' : ""}>
               <span id="tonus-gauge-hint-flat" style="${hasPitch && effectiveDir === 1 ? `color:${pitchCol};` : ""}">← ${esc(t("tuner", "tighten", "Tighten"))}</span>
               <span id="tonus-gauge-hint-sharp" style="${hasPitch && effectiveDir === 2 ? `color:${pitchCol};` : ""}">${esc(t("tuner", "loosen", "Loosen"))} →</span>
             </div>
@@ -2347,9 +2412,9 @@ function render(): void {
           <div class="tonus-status-row">
             <div class="tonus-hs-header-text">
               <div class="tonus-hs-title">${esc(preset ? localizedPresetName(preset, t, loc) : t("headstock", state.headstock, state.headstock))}</div>
-              <div id="tonus-hs-sub" class="tonus-hs-sub">${esc(t("tuner", "tunedProgress", "Tuned"))} ${state.tunedStrings.size}/${preset?.strings.length || 0} · ${esc(t("tuner", "tapPegHint", "Tap peg to hear"))}</div>
+              <div id="tonus-hs-sub" ${scanning ? "hidden" : ""} class="tonus-hs-sub">${esc(t("tuner", "tunedProgress", "Tuned"))} ${state.tunedStrings.size}/${preset?.strings.length || 0} · ${esc(t("tuner", "tapPegHint", "Tap peg to hear"))}</div>
             </div>
-            <button type="button" class="tonus-chip" id="auto-mode-btn" aria-pressed="${state.autoMode}">${state.autoMode ? t("tuner", "autoMode", "Auto") : t("tuner", "manualMode", "Lock")}</button>
+            <button type="button" class="tonus-chip" id="auto-mode-btn" ${scanning ? "disabled" : ""} aria-pressed="${state.autoMode}">${state.autoMode ? t("tuner", "autoMode", "Auto") : t("tuner", "manualMode", "Lock")}</button>
           </div>
           ${styleBar}
           <div id="tonus-headstock-wrap">${preset ? buildHeadstockStageHtml(preset) : ""}</div>
@@ -2365,16 +2430,28 @@ function render(): void {
       pickerState.confirmDeleteId = null;
       render();
     });
-    wireTuningPickerEvents(main, preset);
+    wireTuningPickerEvents(main, currentPreset());
+    document.getElementById("tuner-capo-toggle")?.addEventListener("click", () => {
+      configureTuner(!smart);
+      render();
+      if (!smart && !state.micActive) void ensureMicCapture();
+    });
+    document.getElementById("tuner-capo-rescan")?.addEventListener("click", () => {
+      configureTuner();
+      render();
+      if (!state.micActive) void ensureMicCapture();
+    });
     main.querySelectorAll<HTMLButtonElement>("[data-mat]").forEach((b) => b.addEventListener("click", () => {
+      if (state.material === b.dataset.mat) return;
       state.material = b.dataset.mat as "steel" | "nylon";
-      pushWorkletConfig();
+      configureTuner();
       render();
     }));
     main.querySelectorAll<HTMLButtonElement>("[data-hs-pick]").forEach((b) => b.addEventListener("click", () => {
       state.headstock = b.dataset.hsPick as HeadstockStyle;
       render();
     }));
+    if (scanning) main.querySelectorAll<HTMLButtonElement>("[data-peg]").forEach((b) => { b.disabled = true; });
     main.querySelectorAll<HTMLButtonElement>("[data-peg]").forEach((b) => b.addEventListener("click", () => {
       if (state.selfTesting || selfTestTimer !== null || selfTestCleanupTimer !== null) {
         stopSelfTestState();
@@ -2955,9 +3032,9 @@ function render(): void {
     });
     main.querySelectorAll<HTMLButtonElement>("[data-theme-set]").forEach((b) => b.addEventListener("click", () => { state.theme = b.dataset.themeSet as ThemeId; render(); }));
     main.querySelectorAll<HTMLButtonElement>("[data-hs]").forEach((b) => b.addEventListener("click", () => { state.headstock = b.dataset.hs as HeadstockStyle; render(); }));
-    main.querySelectorAll<HTMLButtonElement>("[data-a4]").forEach((b) => b.addEventListener("click", () => { state.a4Hz = Number(b.dataset.a4); pushWorkletConfig(); render(); }));
-    document.getElementById("a4-slider")?.addEventListener("input", (e) => { state.a4Hz = Number((e.target as HTMLInputElement).value); pushWorkletConfig(); render(); });
-    document.getElementById("temperament-select")?.addEventListener("change", (e) => { state.temperament = (e.target as HTMLSelectElement).value; pushWorkletConfig(); render(); });
+    main.querySelectorAll<HTMLButtonElement>("[data-a4]").forEach((b) => b.addEventListener("click", () => { state.a4Hz = Number(b.dataset.a4); configureTuner(); render(); }));
+    document.getElementById("a4-slider")?.addEventListener("input", (e) => { state.a4Hz = Number((e.target as HTMLInputElement).value); configureTuner(); render(); });
+    document.getElementById("temperament-select")?.addEventListener("change", (e) => { state.temperament = (e.target as HTMLSelectElement).value; configureTuner(); render(); });
     document.getElementById("lh-toggle")?.addEventListener("click", () => { state.leftHanded = !state.leftHanded; render(); });
     document.getElementById("chime-toggle")?.addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; pushWorkletConfig(); render(); });
     document.getElementById("tr-toggle")?.addEventListener("click", () => { state.trainerEnabled = !state.trainerEnabled; pushMetroConfig(); render(); });

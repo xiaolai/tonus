@@ -118,6 +118,20 @@ pub unsafe extern "C" fn tonus_wasm_set_config(
     });
 }
 
+/// Start a fresh automatic capo scan after setting unshifted string targets.
+#[no_mangle]
+pub unsafe extern "C" fn tonus_wasm_set_chorda(ptr: *mut TonusPipeline, enabled: u8) {
+    if let Some(eng) = unsafe { ptr.as_mut() } {
+        eng.set_chorda(enabled != 0);
+    }
+}
+
+/// -2 disabled, -1 awaiting enough distinct strings, 0..12 confirmed offset.
+#[no_mangle]
+pub unsafe extern "C" fn tonus_wasm_chorda_capo(ptr: *const TonusPipeline) -> i32 {
+    unsafe { ptr.as_ref() }.map_or(-2, TonusPipeline::chorda_capo)
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn tonus_wasm_metro_configure(
     ptr: *mut TonusPipeline,
