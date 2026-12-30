@@ -266,7 +266,7 @@ fun HeadstockCard(store: TonusStore, modifier: Modifier = Modifier) {
                             .aspectRatio(896f / 1200f)
                             .clip(RoundedCornerShape(TonusTokens.radiusLG))
                             .background(photoKind.studioBg)
-                            .border(TonusTokens.cardBorder, Color.White.copy(alpha = 0.14f), RoundedCornerShape(TonusTokens.radiusLG)),
+                            .border(TonusTokens.cardBorder, TonusStudioColors.stageHighlight.copy(alpha = 0.14f), RoundedCornerShape(TonusTokens.radiusLG)),
                     ) {
                         val stageW = maxWidth
                         val stageH = maxHeight
@@ -280,7 +280,7 @@ fun HeadstockCard(store: TonusStore, modifier: Modifier = Modifier) {
                             modifier = Modifier.fillMaxSize().background(
                                 Brush.radialGradient(
                                     0.56f to Color.Transparent,
-                                    1.0f to Color.Black.copy(alpha = 0.45f),
+                                    1.0f to TonusStudioColors.stageScrim.copy(alpha = 0.45f),
                                 )
                             ),
                         )
@@ -297,7 +297,7 @@ fun HeadstockCard(store: TonusStore, modifier: Modifier = Modifier) {
                             val isMatched = store.frame.matchedStringIndex == peg.index && store.frame.signalState == TonusSignalKind.PITCH
                             val isTuned = store.tunedStrings.contains(peg.def.id)
                             if (isSelected || isMatched) {
-                                val haloColor = if (isMatched && store.frame.inTune) extra.accentBright else if (isMatched) extra.flatIndicator else Color.White
+                                val haloColor = if (isMatched && store.frame.inTune) extra.accentBright else if (isMatched) extra.flatIndicator else TonusStudioColors.stageHighlight
                                 Box(
                                     modifier = Modifier
                                         .absoluteOffset(
@@ -320,8 +320,8 @@ fun HeadstockCard(store: TonusStore, modifier: Modifier = Modifier) {
                                     .semantics { contentDescription = "${peg.def.label}${peg.def.octave}" },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                val ring = if (isMatched) extra.accentBright else if (isTuned) extra.dialTunedText else if (isSelected) Color.White else Color.White.copy(alpha = 0.55f)
-                                val fill = if (isMatched && store.frame.inTune) extra.accentBright else if (isMatched) extra.flatIndicator else if (isSelected) Color.White else TonusStudioColors.dialIdleBg
+                                val ring = if (isMatched) extra.accentBright else if (isTuned) extra.dialTunedText else if (isSelected) TonusStudioColors.stageHighlight else TonusStudioColors.stageHighlight.copy(alpha = 0.55f)
+                                val fill = if (isMatched && store.frame.inTune) extra.accentBright else if (isMatched) extra.flatIndicator else if (isSelected) TonusStudioColors.stageHighlight else TonusStudioColors.dialIdleBg
                                 val textCol = when {
                                     isMatched && store.frame.inTune -> extra.onAccentBright
                                     isMatched -> contrastInkOn(extra.flatIndicator)

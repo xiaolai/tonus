@@ -754,7 +754,7 @@ private fun CustomTuningEditorContent(
                     enabled = draft.midis.size > 1,
                     modifier = Modifier.size(TonusTokens.touchMin),
                 ) {
-                    Icon(Icons.Rounded.Remove, contentDescription = null)
+                    Icon(Icons.Rounded.Remove, contentDescription = "Remove string")
                 }
                 Text(
                     text = "${draft.midis.size}",
@@ -770,7 +770,7 @@ private fun CustomTuningEditorContent(
                     enabled = draft.midis.size < MAX_CUSTOM_STRINGS,
                     modifier = Modifier.size(TonusTokens.touchMin),
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null)
+                    Icon(Icons.Rounded.Add, contentDescription = "Add string")
                 }
             }
         }

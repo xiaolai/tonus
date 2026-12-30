@@ -186,12 +186,15 @@ fun extraColorsFor(themeId: TonusThemeId): TonusExtraColors = when (themeId) {
 }
 
 object TonusStudioColors {
+    const val systemBarScrim: Int = android.graphics.Color.TRANSPARENT
     val bgAcoustic = Color(0xFF1C1816)
     val bgClassical = Color(0xFF14191B)
     val bgMinimal = Color(0xFF131619)
     val bgElectric = Color(0xFF1A1B1C)
     val bgBass = Color(0xFF1A1B1C)
     val bgUkulele = Color(0xFF121518)
+    val stageHighlight = Color(0xFFFFFFFF)
+    val stageScrim = Color(0xFF000000)
     val dialIdleBg = Color(0xDD111816)
     val dialIdleText = Color(0xFFF1F5F9)
     val dialActiveText = Color(0xFF061812)

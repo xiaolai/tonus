@@ -20,6 +20,7 @@ import com.lixiaolai.tonus.data.applyIntent
 import com.lixiaolai.tonus.data.dispose
 import com.lixiaolai.tonus.data.toggleMic
 import com.lixiaolai.tonus.ui.TonusAppShell
+import com.lixiaolai.tonus.ui.theme.TonusStudioColors
 import com.lixiaolai.tonus.ui.theme.TonusTheme
 
 class TonusViewModel(application: Application) : AndroidViewModel(application) {
@@ -47,8 +48,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.auto(TonusStudioColors.systemBarScrim, TonusStudioColors.systemBarScrim),
+            navigationBarStyle = SystemBarStyle.auto(TonusStudioColors.systemBarScrim, TonusStudioColors.systemBarScrim),
         )
         val store = viewModel.store
         if (savedInstanceState == null) {
@@ -58,9 +59,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             LaunchedEffect(store.themeId) {
                 val style = if (store.themeId.prefersDark) {
-                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    SystemBarStyle.dark(TonusStudioColors.systemBarScrim)
                 } else {
-                    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                    SystemBarStyle.light(TonusStudioColors.systemBarScrim, TonusStudioColors.systemBarScrim)
                 }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
