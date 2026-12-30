@@ -142,8 +142,6 @@ const state = {
   decayFrozen: false,
   lockBurstKey: 0,
   prevInTune: false,
-  inTuneHold: false,
-  inTuneHoldStringIdx: -1,
   pegPulseId: null as string | null,
   pegPulseKey: 0,
   selfTesting: false,
@@ -251,8 +249,6 @@ function clearTunerReadings(): void {
   state.matchedStringIdx = -1;
   state.decayFrozen = false;
   state.prevInTune = false;
-  state.inTuneHold = false;
-  state.inTuneHoldStringIdx = -1;
   state.trail = [];
 }
 
@@ -495,7 +491,6 @@ function cssVar(name: string): string {
 const GAUGE_INNER_CENTS = 50;
 const GAUGE_INNER_ARC_FRAC = 0.70;
 const GAUGE_OUTER_CENTS = 230;
-const GAUGE_DIR_HYST_CENTS = 6;
 
 function needleNorm(cents: number, hasSignal = true): number {
   if (!hasSignal || !Number.isFinite(cents)) return 0;
@@ -549,28 +544,6 @@ function pitchColorCss(cents: number, toleranceCents: number, inTune: boolean): 
   if (d < 14) return lerpColorCss(greenRgb, limeRgb, d / 14);
   if (d < 36) return lerpColorCss(limeRgb, amberRgb, (d - 14) / 22);
   return lerpColorCss(amberRgb, coralRgb, Math.min(1, (d - 36) / 54));
-}
-
-function updateDirectionPillHold(hasPitch: boolean, inTune: boolean, cents: number, matchedStringIdx: number): boolean {
-  if (!hasPitch || !Number.isFinite(cents)) {
-    state.inTuneHold = false;
-    state.inTuneHoldStringIdx = -1;
-    return false;
-  }
-  if (state.inTuneHold && matchedStringIdx !== state.inTuneHoldStringIdx) {
-    state.inTuneHold = false;
-  }
-  if (inTune || Math.abs(cents) <= state.toleranceCents) {
-    state.inTuneHold = true;
-    state.inTuneHoldStringIdx = matchedStringIdx;
-    return true;
-  }
-  if (state.inTuneHold && Math.abs(cents) <= state.toleranceCents + GAUGE_DIR_HYST_CENTS) {
-    return true;
-  }
-  state.inTuneHold = false;
-  state.inTuneHoldStringIdx = -1;
-  return false;
 }
 
 function applyQueryParams(): void {
@@ -877,7 +850,6 @@ async function ensureSynthWorklet(): Promise<AudioWorkletNode | null> {
                 if (sd) state.tunedStrings.add(sd.id);
               }
               state.prevInTune = Boolean(d.inTune);
-              updateDirectionPillHold(d.signalState === 5 && d.frequencyHz > 0, Boolean(d.inTune), d.cents, d.matchedStringIndex);
               if (d.signalState === 5 && d.frequencyHz > 0) {
                 const now = performance.now();
                 spectrumPhase = now * 0.001;
@@ -1367,7 +1339,6 @@ function runSelfTest(): void {
       state.tunedStrings.add(str.id);
     }
     state.prevInTune = inTune;
-    updateDirectionPillHold(true, inTune, cents, idx);
     spectrumPhase = now * 0.001;
     renderGaugeOnly();
     step += 1;
@@ -1538,10 +1509,8 @@ function computeTunerDisplay() {
   const hasPitch = state.signalState === 5 && state.frequencyHz > 0;
   const isActive = state.micActive || state.selfTesting || hasPitch;
   const hasLiveAudio = isActive && state.db > -62;
-  const inTune = hasPitch && state.direction === 3;
-  const pillSuppressed = updateDirectionPillHold(hasPitch, inTune, state.cents, state.matchedStringIdx);
-  const calmInTune = hasPitch && (inTune || pillSuppressed);
-  const effectiveDir = calmInTune ? 3 : state.direction;
+  const effectiveDir = state.direction;
+  const calmInTune = hasPitch && effectiveDir === 3;
   const MAX_ANGLE = 54;
   const needleAngle = needleAngleDeg(state.cents, hasPitch, MAX_ANGLE);
   const targetStr = resolveTargetString();
@@ -1561,13 +1530,13 @@ function computeTunerDisplay() {
   const status = hasPitch
     ? calmInTune ? t("tuner", "inTune", "In Tune") : effectiveDir === 1 ? t("tuner", "tooLow", "Flat · Tighten") : effectiveDir === 2 ? t("tuner", "tooHigh", "Sharp · Loosen") : t("tuner", "listenReady", "Listening...")
     : state.selfTesting ? t("tuner", "testing", "Self-testing...") : state.micActive ? t("tuner", "listenReady", "Listening · Pluck a string") : t("tuner", "waitingMic", "Tap mic or self-test");
-  const pitchCol = hasPitch ? pitchColorCss(state.cents, state.toleranceCents, inTune) : "var(--tonus-text-muted)";
+  const pitchCol = hasPitch ? pitchColorCss(state.cents, state.toleranceCents, calmInTune) : "var(--tonus-text-muted)";
   return {
     preset,
     hasPitch,
     isActive,
     hasLiveAudio,
-    inTune,
+    inTune: calmInTune,
     effectiveDir,
     MAX_ANGLE,
     needleAngle,

@@ -6,6 +6,8 @@
 //! - Proved `tuner_state` state machine (hysteresis, chime blanking, decay freeze, auto/manual lock)
 //! - Proved rational `metronome_clock` + pre-allocated `TonusSynth`
 
+mod guitar;
+
 use crate::biquad::{BassDecimator, Biquad, Butterworth4, DcBlocker};
 use crate::capo_detect::{CapoDetector, CapoEstimate};
 use crate::metronome::{MetroAdvancedConfig, MetroConfig, MetroEvent, MetronomeClock};
@@ -301,6 +303,7 @@ fn rms_to_db(rms: f32) -> f32 {
 
 /// Complete real-time DSP + metronome + synth pipeline with 0 heap allocations in `process_block`.
 pub struct TonusPipeline {
+    guitar: Option<guitar::Tracker>,
     sample_rate: u32,
     cfg: RuntimeConfig,
     profile: AcousticProfile,
@@ -415,6 +418,13 @@ pub struct TonusPipeline {
 }
 
 impl TonusPipeline {
+    /// Opt in to independent six-string tracking; other presets retain their native path.
+    pub fn new_with_guitar_tracker(sample_rate: u32) -> Result<Self, &'static str> {
+        let mut pipe = Self::new(sample_rate)?;
+        pipe.guitar = Some(guitar::Tracker::default());
+        Ok(pipe)
+    }
+
     pub fn new(sample_rate: u32) -> Result<Self, &'static str> {
         if !matches!(sample_rate, 44_100 | 48_000 | 96_000) {
             return Err("unsupported sample rate (expected 44100, 48000, or 96000)");
@@ -430,6 +440,7 @@ impl TonusPipeline {
         let mut decimator = BassDecimator::new(sample_rate);
         decimator.set_hpf_hz(if eff_min_freq_hz < 32.0 { 16.0 } else { 22.0 });
         Ok(Self {
+            guitar: None,
             sample_rate,
             cfg,
             profile,
@@ -609,6 +620,15 @@ impl TonusPipeline {
             || cfg.string_midis != self.cfg.string_midis;
         let tuning_changed = capo_tuning_changed
             || cfg.tolerance_centi_cents != self.cfg.tolerance_centi_cents;
+        if let Some(tracker) = &mut self.guitar {
+            if tuning_changed || cfg.manual_string_index != self.cfg.manual_string_index {
+                *tracker = guitar::Tracker::default();
+                self.blank_rem_us = 0;
+                self.full_filled = 0;
+                self.ring_48k_filled = 0;
+                self.reset_lock();
+            }
+        }
         self.cfg = cfg;
         self.eff_min_freq_hz = new_min_freq;
         self.eff_max_freq_hz = new_max_freq;
@@ -1624,6 +1644,9 @@ impl TonusPipeline {
             e_sum += vd * vd;
         }
         let win_rms = (e_sum / (win.len() as f64)).sqrt();
+        if self.guitar.is_some() && self.cfg.instrument == 0 && capo_n == 6 && !use_bass {
+            return self.guitar_hop(df, win_rms, ref_env, hop_dt_us);
+        }
         let win_rms_db = 20.0 * (win_rms + 1e-12).log10();
 
         // Layer 1: Adaptive ambient noise/hum PSD + C6/C7 self-chime mask
