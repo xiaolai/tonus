@@ -520,7 +520,7 @@ input:focus-visible {
   display: grid;
   direction: ltr;
   grid-template-columns: repeat(var(--strings), minmax(0, 1fr));
-  gap: 1px;
+  gap: var(--tonus-border-thin);
   background: var(--tonus-border);
   border: 1px solid var(--tonus-border);
   border-radius: var(--tonus-radius-sm);
@@ -539,7 +539,7 @@ input:focus-visible {
 #tuner-string-summary strong {
   display: block;
   color: var(--tonus-text);
-  font-size: 1rem;
+  font-size: var(--tonus-text-lg);
 }
 
 @media (max-width: 740px) {
