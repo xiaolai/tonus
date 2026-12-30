@@ -303,7 +303,7 @@ fn rms_to_db(rms: f32) -> f32 {
 
 /// Complete real-time DSP + metronome + synth pipeline with 0 heap allocations in `process_block`.
 pub struct TonusPipeline {
-    guitar: Option<guitar::Tracker>,
+    guitar: Option<chorda::Tracker>,
     sample_rate: u32,
     cfg: RuntimeConfig,
     profile: AcousticProfile,
@@ -421,7 +421,7 @@ impl TonusPipeline {
     /// Opt in to independent six-string tracking; other presets retain their native path.
     pub fn new_with_guitar_tracker(sample_rate: u32) -> Result<Self, &'static str> {
         let mut pipe = Self::new(sample_rate)?;
-        pipe.guitar = Some(guitar::Tracker::default());
+        pipe.guitar = Some(chorda::Tracker::new(pipe.noise_floor_rms));
         Ok(pipe)
     }
 
@@ -622,7 +622,7 @@ impl TonusPipeline {
             || cfg.tolerance_centi_cents != self.cfg.tolerance_centi_cents;
         if let Some(tracker) = &mut self.guitar {
             if tuning_changed || cfg.manual_string_index != self.cfg.manual_string_index {
-                *tracker = guitar::Tracker::default();
+                *tracker = chorda::Tracker::new(self.noise_floor_rms);
                 self.blank_rem_us = 0;
                 self.full_filled = 0;
                 self.ring_48k_filled = 0;
@@ -886,6 +886,9 @@ impl TonusPipeline {
     /// Re-acquire fresh pitch evidence after speaker chime blanking ends while keeping
     /// `already_chimed` and `chime_cooldown_rem_us` intact so the chime never double-rings.
     fn reset_after_blanking(&mut self) {
+        if let Some(tracker) = &mut self.guitar {
+            tracker.release();
+        }
         self.has_lock = false;
         self.confirmed_in_tune = false;
         self.no_match_hops = 0;
@@ -1567,14 +1570,13 @@ impl TonusPipeline {
     }
 
     #[inline]
-    fn matches_active_ref_tone(&self, f0_hz: f64) -> bool {
+    fn matches_active_ref_tone(tones: &[(f64, f32)], f0_hz: f64) -> bool {
         if f0_hz <= 0.0 {
             return false;
         }
         // Exclude 4x so genuine E4 (329.6 Hz) strings override ringing E2 (82.4 Hz) reference bleed.
         const MULTS: [f64; 6] = [0.5, 1.0, 2.0, 3.0, 5.0, 6.0];
-        for i in 0..self.ref_tones_cache_len {
-            let rf = self.ref_tones_cache[i].0;
+        for &(rf, _) in tones {
             if rf <= 0.0 {
                 continue;
             }
@@ -2230,7 +2232,7 @@ impl TonusPipeline {
         // Suppresses speaker self-locks and self-chimes while allowing loud live plucks to override.
         if self.cfg.route_is_speaker && self.ref_tail_rem_us > 0 && ref_env > 1e-4 {
             let chord_bleed = self.ref_chord_tail_rem_us > 0;
-            let ref_match = self.matches_active_ref_tone(raw_hz);
+            let ref_match = Self::matches_active_ref_tone(&self.ref_tones_cache[..self.ref_tones_cache_len], raw_hz);
             let thresh_mult = if chord_bleed { 2.2_f32 } else { 2.5_f32 };
             let same_note_floor = if ref_match { 1.0_f32 } else { 0.0_f32 };
             let bleed_limit = (self.echo_gain_est * thresh_mult).max(same_note_floor) * ref_env;

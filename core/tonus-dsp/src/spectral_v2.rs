@@ -33,10 +33,7 @@ pub const MAX_CANDS: usize = 40;
 pub const MAX_HYP: usize = 8;
 pub const CHIME_MASK_TAIL_US: u64 = 350_000;
 
-#[inline]
-pub fn is_chime_freq(hz: f64) -> bool {
-    (hz - 1046.5).abs() < 35.0 || (hz - 2093.0).abs() < 55.0
-}
+pub use chorda::is_chime_freq;
 
 #[inline]
 fn peak_psd(psd: &[f64], df: f64, target_hz: f64, tol_pct: f64) -> (f64, f64, usize, bool) {

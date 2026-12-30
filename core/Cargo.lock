@@ -9,6 +9,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
+name = "chorda"
+version = "0.1.0"
+source = "git+https://github.com/xiaolai/chorda.git?rev=e2443b81a3abeb7a5d3a3f8291e5ad3b88fc7fb7#e2443b81a3abeb7a5d3a3f8291e5ad3b88fc7fb7"
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -141,6 +146,7 @@ dependencies = [
 name = "tonus-dsp"
 version = "0.1.0"
 dependencies = [
+ "chorda",
  "lewton",
  "tonus-theory",
 ]
