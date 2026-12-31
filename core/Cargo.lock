@@ -10,8 +10,8 @@ checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
 name = "chorda"
-version = "0.1.0"
-source = "git+https://github.com/xiaolai/chorda.git?rev=542d1b315b26362f1c43652e54d588c35f70622d#542d1b315b26362f1c43652e54d588c35f70622d"
+version = "0.2.0"
+source = "git+https://github.com/xiaolai/chorda.git?rev=58936709e6dbd7b08c40aecaaefe770682d68fc8#58936709e6dbd7b08c40aecaaefe770682d68fc8"
 
 [[package]]
 name = "itoa"
