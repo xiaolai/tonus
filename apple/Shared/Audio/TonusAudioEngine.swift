@@ -350,16 +350,23 @@ public final class TonusAudioEngine: @unchecked Sendable {
             let currentOutID = Self.defaultMacOutputDeviceID()
             os_unfair_lock_lock(self.lifecycleLockPtr)
             let running = (try? Self.catchEngine("configChange.isRunning") { self.engine.isRunning }) ?? false
-            let suppress = Self.shouldSuppressStaleConfigChange(
+            if Self.shouldSuppressStaleConfigChange(
                 isRunning: running,
                 activeID: UInt32(self.activeOutputDeviceID),
                 currentID: UInt32(currentOutID),
                 nowNs: nowNs,
                 suppressUntilNs: self.suppressStaleConfigChangeUntilNs
-            )
-            if suppress {
+            ) {
                 self.refreshOutputLatencyLocked()
                 os_unfair_lock_unlock(self.lifecycleLockPtr)
+                return
+            }
+            if self.activeOutputDeviceID != currentOutID {
+                let handled = self.handleOutputDeviceChangeLocked(currentOutID: currentOutID)
+                os_unfair_lock_unlock(self.lifecycleLockPtr)
+                if !handled {
+                    self.onConfigurationChange?()
+                }
                 return
             }
             os_unfair_lock_unlock(self.lifecycleLockPtr)
@@ -446,60 +453,69 @@ public final class TonusAudioEngine: @unchecked Sendable {
         let defOutBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             guard let self else { return }
             let currentOutID = Self.defaultMacOutputDeviceID()
-            var needsNotify = false
             os_unfair_lock_lock(self.lifecycleLockPtr)
-            let running = (try? Self.catchEngine("defaultOutputChange.isRunning") { self.engine.isRunning }) ?? false
-            let activeID = UInt32(self.activeOutputDeviceID)
-            let curID = UInt32(currentOutID)
-            let sessionActive = running
-                || self.userIntendsSessionRunning
-                || self.activeMetroRunning
-                || self.activeTrainerState == .running
-            if Self.shouldAttemptOutputRestart(
-                engineIsRunning: running,
-                sessionIntended: self.userIntendsSessionRunning,
-                metroRunning: self.activeMetroRunning,
-                trainerState: self.activeTrainerState,
-                activeID: activeID,
-                currentID: curID,
-                hasRuntime: self.activeRuntime != nil
-            ) {
-                if self.restartForOutputDeviceChangeLocked() {
-                    self.suppressStaleConfigChangeUntilNs = DispatchTime.now().uptimeNanoseconds &+ 250_000_000
-                    needsNotify = false
-                } else {
-                    _ = self.stopLocked()
-                    needsNotify = true
-                }
-            } else if Self.shouldRestartForOutputDeviceChange(
-                wasRunning: sessionActive,
-                activeID: activeID,
-                currentID: curID
-            ) {
-                _ = self.stopLocked()
-                needsNotify = true
-            } else if !running && self.activeOutputDeviceID != currentOutID {
-                if self.inputTapInstalled || self.sourceNode != nil || self.rtState != nil {
-                    _ = self.stopLocked()
-                } else {
-                    do {
-                        try Self.catchEngine("defaultOutputChange.reset") { self.engine.reset() }
-                    } catch {
-                        self.recordError(error, context: "defaultOutputChange.reset")
-                    }
-                    self.activeOutputDeviceID = currentOutID
-                }
-            } else {
-                self.refreshOutputLatencyLocked()
-            }
+            let handled = self.handleOutputDeviceChangeLocked(currentOutID: currentOutID)
             os_unfair_lock_unlock(self.lifecycleLockPtr)
-            if needsNotify {
+            if !handled {
                 self.onConfigurationChange?()
             }
         }
         if AudioObjectAddPropertyListenerBlock(sysObj, &defaultOutputAddr, DispatchQueue.main, defOutBlock) == noErr {
             defaultOutputListenerBlock = defOutBlock
         }
+    }
+
+    /// Handles a macOS default-output-device change while holding `lifecycleLockPtr`.
+    /// Returns `true` if handled without notifying `onConfigurationChange` (restarted,
+    /// idle-reset, or latency refreshed); returns `false` after calling `stopLocked()`
+    /// so the caller notifies `onConfigurationChange?()` outside the lock.
+    private func handleOutputDeviceChangeLocked(currentOutID: AudioDeviceID) -> Bool {
+        let running = (try? Self.catchEngine("defaultOutputChange.isRunning") { engine.isRunning }) ?? false
+        let activeID = UInt32(activeOutputDeviceID)
+        let curID = UInt32(currentOutID)
+        let sessionActive = running
+            || userIntendsSessionRunning
+            || activeMetroRunning
+            || activeTrainerState == .running
+        if Self.shouldAttemptOutputRestart(
+            engineIsRunning: running,
+            sessionIntended: userIntendsSessionRunning,
+            metroRunning: activeMetroRunning,
+            trainerState: activeTrainerState,
+            activeID: activeID,
+            currentID: curID,
+            hasRuntime: activeRuntime != nil
+        ) {
+            if restartForOutputDeviceChangeLocked() {
+                suppressStaleConfigChangeUntilNs = DispatchTime.now().uptimeNanoseconds &+ 250_000_000
+                return true
+            }
+            _ = stopLocked()
+            return false
+        }
+        if Self.shouldRestartForOutputDeviceChange(
+            wasRunning: sessionActive,
+            activeID: activeID,
+            currentID: curID
+        ) {
+            _ = stopLocked()
+            return false
+        }
+        if !running && activeOutputDeviceID != currentOutID {
+            if inputTapInstalled || sourceNode != nil || rtState != nil {
+                _ = stopLocked()
+            } else {
+                do {
+                    try Self.catchEngine("defaultOutputChange.reset") { engine.reset() }
+                } catch {
+                    recordError(error, context: "defaultOutputChange.reset")
+                }
+                activeOutputDeviceID = currentOutID
+            }
+            return true
+        }
+        refreshOutputLatencyLocked()
+        return true
     }
 
     private func unregisterMacAudioDeviceListeners() {
