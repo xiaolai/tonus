@@ -3936,6 +3936,41 @@ final class TonusAppTests: XCTestCase {
         XCTAssertEqual(TonusAudioEngine.extractMonoFloat32(from: bufInter, into: &dst), 0)
     }
 
+    func testConvertMonoChunkPreservesConsumedStateAcrossMultiPassResample() throws {
+        let inFormat = try XCTUnwrap(AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: 8_000,
+            channels: 1,
+            interleaved: false
+        ))
+        let outFormat = try XCTUnwrap(AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: 48_000,
+            channels: 1,
+            interleaved: false
+        ))
+        let converter = try XCTUnwrap(AVAudioConverter(from: inFormat, to: outFormat))
+        converter.sampleRateConverterQuality = AVAudioQuality.high.rawValue
+
+        let inBuf = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: inFormat, frameCapacity: 512))
+        inBuf.frameLength = 512
+        let src = try XCTUnwrap(inBuf.floatChannelData?[0])
+        for i in 0..<512 {
+            src[i] = Float(0.5 * sin(2.0 * .pi * 440.0 * Double(i) / 8_000.0))
+        }
+
+        // Small 512-frame output buffer forces ~6 multi-pass .haveData iterations for 8 kHz -> 48 kHz.
+        let outBuf = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: outFormat, frameCapacity: 512))
+        var emitted: [Float] = []
+        let ok = TonusAudioEngine.convertMonoChunk(converter: converter, input: inBuf, output: outBuf) { ptr, count in
+            emitted.append(contentsOf: UnsafeBufferPointer(start: ptr, count: count))
+        }
+        XCTAssertTrue(ok)
+        XCTAssertGreaterThan(emitted.count, 2_500, "Expected ~3072 resampled frames (6x 512)")
+        XCTAssertLessThan(emitted.count, 3_500, "Duplicated input across passes; got \(emitted.count) frames")
+        XCTAssertTrue(emitted.allSatisfy { $0.isFinite })
+    }
+
     func testShouldRestartForOutputDeviceChange() {
         XCTAssertTrue(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: true, activeID: 10, currentID: 20))
         XCTAssertFalse(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: true, activeID: 10, currentID: 10))

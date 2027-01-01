@@ -1678,6 +1678,50 @@ public final class TonusAudioEngine: @unchecked Sendable {
         state.writeIdx.pointee.store(w, ordering: .releasing)
     }
 
+    /// Converts a single input PCM buffer through `converter` into `output` across up to 8
+    /// multi-pass `.haveData` iterations while feeding `input` exactly once.
+    @discardableResult
+    nonisolated static func convertMonoChunk(
+        converter: AVAudioConverter,
+        input: AVAudioPCMBuffer,
+        output: AVAudioPCMBuffer,
+        onSamples: (UnsafePointer<Float>, Int) -> Void
+    ) -> Bool {
+        var consumed = false
+        for _ in 0..<8 {
+            output.frameLength = 0
+            var err: NSError?
+            var status: AVAudioConverterOutputStatus = .error
+            do {
+                try tonusTryObjC {
+                    status = converter.convert(to: output, error: &err) { _, outStatus in
+                        if consumed {
+                            outStatus.pointee = .noDataNow
+                            return nil
+                        }
+                        consumed = true
+                        outStatus.pointee = .haveData
+                        return input
+                    }
+                }
+            } catch {
+                return false
+            }
+            if status == .error || err != nil {
+                return false
+            }
+            if let ch = output.floatChannelData?[0], output.frameLength > 0 {
+                onSamples(ch, Int(output.frameLength))
+            } else {
+                break
+            }
+            if status != .haveData {
+                break
+            }
+        }
+        return true
+    }
+
     /// Captures ONLY `statePtr` (raw pointer) + preallocated buffers/converter — zero `self` retain cycle.
     private nonisolated static func installMicTap(
         on inputNode: AVAudioInputNode,
@@ -1719,42 +1763,10 @@ public final class TonusAudioEngine: @unchecked Sendable {
                             monoDst[i] = monoScratch[i]
                         }
                         monoIn.frameLength = AVAudioFrameCount(written)
-                        var failed = false
-                        for _ in 0..<8 {
-                            outBuf.frameLength = 0
-                            var err: NSError?
-                            var consumed = false
-                            var status: AVAudioConverterOutputStatus = .error
-                            do {
-                                try tonusTryObjC {
-                                    status = conv.convert(to: outBuf, error: &err) { _, outStatus in
-                                        if consumed {
-                                            outStatus.pointee = .noDataNow
-                                            return nil
-                                        }
-                                        consumed = true
-                                        outStatus.pointee = .haveData
-                                        return monoIn
-                                    }
-                                }
-                            } catch {
-                                failed = true
-                                break
-                            }
-                            if status == .error || err != nil {
-                                failed = true
-                                break
-                            }
-                            if let ch = outBuf.floatChannelData?[0], outBuf.frameLength > 0 {
-                                Self.pushSamples(ch, count: Int(outBuf.frameLength), statePtr: statePtr)
-                            } else {
-                                break
-                            }
-                            if status != .haveData {
-                                break
-                            }
+                        let ok = Self.convertMonoChunk(converter: conv, input: monoIn, output: outBuf) { ch, count in
+                            Self.pushSamples(ch, count: count, statePtr: statePtr)
                         }
-                        if failed { break }
+                        if !ok { break }
                     }
                 } else {
                     var offset = 0
@@ -1771,37 +1783,8 @@ public final class TonusAudioEngine: @unchecked Sendable {
                     }
                 }
             } else if let conv = converter, let outBuf = convertedBuffer {
-                var err: NSError?
-                var consumed = false
-                for _ in 0..<8 {
-                    outBuf.frameLength = 0
-                    var status: AVAudioConverterOutputStatus = .error
-                    do {
-                        try tonusTryObjC {
-                            status = conv.convert(to: outBuf, error: &err) { _, outStatus in
-                                if consumed {
-                                    outStatus.pointee = .noDataNow
-                                    return nil
-                                }
-                                consumed = true
-                                outStatus.pointee = .haveData
-                                return buffer
-                            }
-                        }
-                    } catch {
-                        break
-                    }
-                    if status == .error || err != nil {
-                        break
-                    }
-                    if let ch = outBuf.floatChannelData?[0], outBuf.frameLength > 0 {
-                        Self.pushSamples(ch, count: Int(outBuf.frameLength), statePtr: statePtr)
-                    } else {
-                        break
-                    }
-                    if status != .haveData {
-                        break
-                    }
+                Self.convertMonoChunk(converter: conv, input: buffer, output: outBuf) { ch, count in
+                    Self.pushSamples(ch, count: count, statePtr: statePtr)
                 }
             }
         }
