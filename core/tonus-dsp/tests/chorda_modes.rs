@@ -549,3 +549,83 @@ fn just_temperament_auto_and_manual_capo_parity() {
     assert!((manual_target - want_hz).abs() < 0.05, "manual_target={manual_target:.3} want={want_hz:.3}");
     assert!((auto_target - manual_target).abs() < 0.01, "auto={auto_target:.3} manual={manual_target:.3}");
 }
+
+#[test]
+fn mandolin_standard_auto_capo_11_and_12_confirm_and_lock() {
+    // mandolin-standard [55, 62, 69, 76]:
+    // - capo 11 -> [66, 73, 80, 87] (top string D#6 = 1244.51 Hz)
+    // - capo 12 -> [67, 74, 81, 88] (top string E6  = 1318.51 Hz)
+    let open = [55i32, 62, 69, 76];
+    let mut midis = [0i32; MAX_STRINGS];
+    midis[..4].copy_from_slice(&open);
+
+    for &capo in &[11u8, 12u8] {
+        for &sr in &[44_100u32, 48_000, 96_000] {
+            let mut pipe = TonusPipeline::new(sr).unwrap();
+            pipe.set_config(RuntimeConfig {
+                instrument: 0,
+                num_strings: 4,
+                string_midis: midis,
+                sound_enabled: false,
+                ..RuntimeConfig::default()
+            });
+            pipe.set_capo_detect_mode(true);
+
+            // Feed all 4 capoed strings once to confirm auto-capo detection.
+            for &m in &open {
+                let hz = 440.0 * 2.0_f64.powf(((m + capo as i32) as f64 - 69.0) / 12.0);
+                let note = render_harmonic_tone(sr, hz, 0.5, 0.25, 2);
+                for chunk in note.chunks_exact(512) {
+                    let _ = pipe.process_block(chunk, None);
+                }
+                let sil = [0.0f32; 512];
+                for _ in 0..16 {
+                    let _ = pipe.process_block(&sil, None);
+                }
+            }
+            let est = pipe.capo_estimate();
+            assert_eq!(
+                est.state, CAPO_STATE_DETECTED,
+                "mandolin capo={capo} sr={sr}: expected DETECTED, got {est:?}"
+            );
+            assert_eq!(
+                est.estimated_capo, capo,
+                "mandolin capo={capo} sr={sr}: wrong estimated_capo {est:?}"
+            );
+
+            // Verify all 4 capoed strings lock accurately at steady state.
+            for (idx, &m) in open.iter().enumerate() {
+                let sounding_midi = m + capo as i32;
+                let hz = 440.0 * 2.0_f64.powf((sounding_midi as f64 - 69.0) / 12.0);
+                let wav = render_harmonic_tone(sr, hz, 0.9, 0.35, 2);
+                let mut errs = Vec::new();
+                for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+                    let t_s = ((bi + 1) * 512) as f64 / sr as f64;
+                    let f = pipe.process_block(chunk, None);
+                    if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
+                        assert_eq!(
+                            f.matched_string_index, idx as i32,
+                            "mandolin capo={capo} sr={sr} string {idx}: wrong index"
+                        );
+                        assert_eq!(
+                            f.detected_midi, sounding_midi,
+                            "mandolin capo={capo} sr={sr} string {idx}: wrong midi"
+                        );
+                        errs.push((1200.0 * (f.frequency_hz as f64 / hz).log2()).abs());
+                    }
+                }
+                assert_steady_lock(
+                    errs,
+                    &format!("mandolin auto-capo {capo} str {idx} (MIDI {sounding_midi}) @{sr}"),
+                    10,
+                    3.0,
+                    10.0,
+                );
+                let sil = [0.0f32; 512];
+                for _ in 0..16 {
+                    let _ = pipe.process_block(&sil, None);
+                }
+            }
+        }
+    }
+}

@@ -67,15 +67,25 @@ pub(super) fn supports_auto_capo(cfg: &RuntimeConfig) -> bool {
         && distinct_midis(&cfg.string_midis[..n]) >= 3
 }
 
-/// Return true when any configured target pitch (including any manual `capo_fret`
-/// equal-tempered fret shift) exceeds Chorda's 1200 Hz ceiling.
+/// Return true when a fixed 6-string guitar preset sits in normal guitar
+/// register (`< 900 Hz` including any manual capo shift) so high-register
+/// 6-string presets route through `AutoTuner<6>::new_fixed`.
 #[inline]
-fn has_high_target_above_chorda_cap(cfg: &RuntimeConfig) -> bool {
+fn is_normal_guitar6_fixed(
+    cfg: &RuntimeConfig,
+    effective_auto_capo: bool,
+    use_bass_band: bool,
+) -> bool {
     let n = (cfg.num_strings as usize).min(MAX_STRINGS);
+    if effective_auto_capo || cfg.instrument != 0 || n != 6 || use_bass_band {
+        return false;
+    }
     let scale = 2.0_f64.powf(cfg.capo_fret.min(12) as f64 / 12.0);
-    cfg.string_midis[..n]
+    let max_target = cfg.string_midis[..n]
         .iter()
-        .any(|&m| midi_to_hz(m, cfg.a4_milli_hz, cfg.temperament) * scale > 1160.0)
+        .map(|&m| midi_to_hz(m, cfg.a4_milli_hz, cfg.temperament) * scale)
+        .fold(0.0_f64, f64::max);
+    max_target < 900.0
 }
 
 impl TunerEngine {
@@ -86,16 +96,11 @@ impl TunerEngine {
         use_bass_band: bool,
     ) -> Self {
         let n = (cfg.num_strings as usize).min(MAX_STRINGS);
-        // Note: `auto_capo == true` on presets whose capoed pitch exceeds 1200 Hz
-        // remains capped by chorda v0.2.2 (1200 Hz).
         let effective_auto_capo = auto_capo && supports_auto_capo(cfg);
-        if cfg.instrument == 3
-            || n == 0
-            || (!effective_auto_capo && has_high_target_above_chorda_cap(cfg))
-        {
+        if cfg.instrument == 3 || n == 0 {
             return TunerEngine::Chromatic(Chromatic::new(floor));
         }
-        if !effective_auto_capo && cfg.instrument == 0 && n == 6 && !use_bass_band {
+        if is_normal_guitar6_fixed(cfg, effective_auto_capo, use_bass_band) {
             return TunerEngine::Guitar6Fixed(Tracker::new(floor));
         }
         macro_rules! build {
@@ -131,13 +136,10 @@ impl TunerEngine {
     ) -> bool {
         let n = (cfg.num_strings as usize).min(MAX_STRINGS);
         let effective_auto_capo = auto_capo && supports_auto_capo(cfg);
-        if cfg.instrument == 3
-            || n == 0
-            || (!effective_auto_capo && has_high_target_above_chorda_cap(cfg))
-        {
+        if cfg.instrument == 3 || n == 0 {
             return matches!(self, TunerEngine::Chromatic(_));
         }
-        if !effective_auto_capo && cfg.instrument == 0 && n == 6 && !use_bass_band {
+        if is_normal_guitar6_fixed(cfg, effective_auto_capo, use_bass_band) {
             return matches!(self, TunerEngine::Guitar6Fixed(_));
         }
         let count = match self {
@@ -943,7 +945,7 @@ impl TonusPipeline {
         self.b_ema_valid = next_b_valid;
         hz *= stretch_factor;
 
-        let (idx, target, midi) = if is_chromatic && (cfg.instrument == 3 || n == 0) {
+        let (idx, target, midi) = if is_chromatic {
             let midi = (69.0 + 12.0 * (hz / a4_hz).log2()).round() as i32;
             let target = midi_to_hz(midi, cfg.a4_milli_hz, cfg.temperament);
             cents = 1200.0 * (hz / target).log2();
@@ -955,65 +957,6 @@ impl TonusPipeline {
                 2
             };
             (-1, target, midi)
-        } else if is_chromatic {
-            // High-pitch fixed presets (e.g. mandolin capo 12 > 1160 Hz) route
-            // through Chromatic (full 23.5..=1600 Hz band) and map back onto targets[..n].
-            let midi = (69.0 + 12.0 * (hz / a4_hz).log2()).round() as i32;
-            let mapped = if let Some(m) = manual {
-                let c_m = (1200.0 * (hz / targets[m]).log2()).abs();
-                let other_hit = (0..n)
-                    .any(|i| i != m && (1200.0 * (hz / targets[i]).log2()).abs() <= 90.0);
-                if c_m > 230.0 && other_hit {
-                    let conf = if self.last_raw_confidence > 0.0 {
-                        self.last_raw_confidence
-                    } else {
-                        0.85
-                    };
-                    self.reset_lock();
-                    self.last_raw_hz = hz as f32;
-                    self.last_raw_confidence = conf;
-                    self.last_matched_idx = m as i32;
-                    self.last_target_hz = targets[m] as f32;
-                    self.last_midi = midi;
-                    self.last_signal_state = SIGNAL_WRONG_STRING;
-                    self.last_gate_state = 12;
-                    self.last_reject_reason = 0;
-                    self.emitted = EmittedDecision::WrongString {
-                        target_idx: m as i32,
-                        target_hz: targets[m] as f32,
-                        detected_hz: hz as f32,
-                        detected_midi: midi,
-                        confidence: conf,
-                    };
-                    return false;
-                }
-                m
-            } else {
-                let mut best = (0usize, f64::INFINITY);
-                for (i, &t) in targets[..n].iter().enumerate() {
-                    let dc = (1200.0 * (hz / t).log2()).abs();
-                    if dc < best.1 {
-                        best = (i, dc);
-                    }
-                }
-                if best.1 > 260.0 {
-                    self.last_gate_state = 10;
-                    self.last_reject_reason = 10;
-                    self.commit_identifying();
-                    return false;
-                }
-                best.0
-            };
-            let target = targets[mapped];
-            cents = 1200.0 * (hz / target).log2();
-            dir = if cents.abs() <= tol_cents {
-                3
-            } else if cents < 0.0 {
-                1
-            } else {
-                2
-            };
-            (mapped as i32, target, midi)
         } else {
             let target = targets[eff_index];
             let midi = (69.0 + 12.0 * (hz / a4_hz).log2()).round() as i32;
