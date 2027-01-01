@@ -1185,7 +1185,7 @@ async function playReferenceTone(midi: number, preview = false): Promise<void> {
 
 function supportsSmartTuning(preset: TuningPreset | undefined): boolean {
   return !!preset && ["guitar", "bass", "ukulele"].includes(preset.instrument)
-    && [4, 5, 6, 7, 8, 12].includes(preset.strings.length)
+    && preset.strings.length >= 3 && preset.strings.length <= 12
     && new Set(preset.strings.map((s) => s.midi)).size >= 3;
 }
 

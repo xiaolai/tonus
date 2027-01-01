@@ -4,7 +4,10 @@
 use std::f64::consts::PI;
 use std::fs;
 use std::sync::Arc;
-use tonus_dsp::nsdf::NsdfDetector;
+#[path = "support/nsdf_oracle.rs"]
+mod nsdf_oracle;
+
+use nsdf_oracle::NsdfDetector;
 use tonus_dsp::pipeline::{RuntimeConfig, TonusPipeline};
 use tonus_dsp::synth::TonusSynth;
 use tonus_dsp::synth_bank::SampleBank;

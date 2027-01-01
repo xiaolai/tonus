@@ -8,7 +8,7 @@ fn string(phase: f64) -> f64 {
 #[test]
 fn manual_a2_follows_a_peg_turn_during_decay() {
     for sr in [44_100, 48_000, 96_000] {
-        let mut pipe = TonusPipeline::new_with_guitar_tracker(sr).unwrap();
+        let mut pipe = TonusPipeline::new(sr).unwrap();
         pipe.set_config(RuntimeConfig {
             manual_string_index: 1,
             sound_enabled: false,
@@ -42,7 +42,7 @@ fn manual_a2_follows_a_peg_turn_during_decay() {
 
 #[test]
 fn auto_b3_replaces_ringing_g3_without_a_silent_gap() {
-    let mut pipe = TonusPipeline::new_with_guitar_tracker(48_000).unwrap();
+    let mut pipe = TonusPipeline::new(48_000).unwrap();
     pipe.set_config(RuntimeConfig {
         sound_enabled: false,
         ..RuntimeConfig::default()
@@ -69,7 +69,7 @@ fn auto_b3_replaces_ringing_g3_without_a_silent_gap() {
 
 #[test]
 fn speaker_chime_sounds_without_blanking_and_silence_releases_pitch() {
-    let mut pipe = TonusPipeline::new_with_guitar_tracker(48_000).unwrap();
+    let mut pipe = TonusPipeline::new(48_000).unwrap();
     pipe.set_config(RuntimeConfig::default());
     let mut out = [0.0; 480];
     let mut audible = false;
@@ -96,7 +96,7 @@ fn speaker_chime_sounds_without_blanking_and_silence_releases_pitch() {
 #[test]
 fn manual_selection_never_reuses_a_previous_arrow() {
     use tonus_dsp::pipeline::SIGNAL_WRONG_STRING;
-    let mut pipe = TonusPipeline::new_with_guitar_tracker(48_000).unwrap();
+    let mut pipe = TonusPipeline::new(48_000).unwrap();
     let mut mic = [0.0; 480];
     for block in 0..120 {
         if block == 40 || block == 80 {
@@ -123,7 +123,7 @@ fn manual_selection_never_reuses_a_previous_arrow() {
 
 #[test]
 fn drop_d_switches_up_an_octave_without_silence() {
-    let mut pipe = TonusPipeline::new_with_guitar_tracker(48_000).unwrap();
+    let mut pipe = TonusPipeline::new(48_000).unwrap();
     let mut cfg = RuntimeConfig { sound_enabled: false, ..RuntimeConfig::default() };
     cfg.string_midis[0] = 38;
     pipe.set_config(cfg);

@@ -1,8 +1,9 @@
-//! Pre-allocated FFT-accelerated McLeod Pitch Method (NSDF) estimator.
+//! Test-only FFT-accelerated McLeod Pitch Method (NSDF) oracle.
 //!
 //! Uses a self-contained iterative radix-2 Cooley-Tukey FFT with pre-computed
-//! bit-reversal indices and twiddle tables (zero external dependencies, zero
-//! heap allocations during `find_pitch`).
+//! bit-reversal indices and twiddle tables.
+
+#![allow(dead_code)]
 
 use std::f64::consts::PI;
 

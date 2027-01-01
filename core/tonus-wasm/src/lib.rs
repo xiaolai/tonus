@@ -54,7 +54,7 @@ pub extern "C" fn tonus_wasm_new(
     temperament: u8,
     route_is_speaker: u8,
 ) -> *mut TonusPipeline {
-    let mut pipeline = match TonusPipeline::new_with_guitar_tracker(sample_rate_hz) {
+    let mut pipeline = match TonusPipeline::new(sample_rate_hz) {
         Ok(p) => p,
         Err(_) => return std::ptr::null_mut(),
     };

@@ -52,6 +52,8 @@ public enum TonusSignalState : byte
     Weak = 3,
     Noise = 4,
     Pitch = 5,
+    Identifying = 6,
+    WrongString = 7,
 }
 
 public enum TonusDirection : byte

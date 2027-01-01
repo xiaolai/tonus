@@ -1,20 +1,18 @@
 //! Real binary replay harness invoked by Rattle Stage 3 `verify.py` (`replay_target: "REAL_IMPL"`)
 //! and `verification/dsp_eval/run_corpus.py`.
 
+#[path = "../../tonus-dsp/tests/support/nsdf_oracle.rs"]
+mod nsdf_oracle;
+
 use std::env;
 use std::fs;
 use std::io::{self, BufRead, Write};
-use tonus_dsp::harmonics::{hum_is_rejected, sub_octave_resolve};
 use tonus_dsp::metronome::{
     bresenham_next_carry, bresenham_next_rem, bresenham_step_period, compound_6_8_accent,
     compound_6_8_beats_per_bar, rescale_phase_rem, reset_counter_value, swing_even_frames,
     swing_odd_frames, trainer_next_bpm, transport_next_running,
 };
 use tonus_dsp::pipeline::{RuntimeConfig, TonusPipeline};
-use tonus_dsp::tuner_state::{
-    attack_skip_update, auto_match_allowed, chime_blank_update, chime_should_fire, decay_state,
-    direction_hysteresis, display_deadband, dt_onset_step, onset_is_locked,
-};
 use tonus_store::schema::{clamp_bpm_milli, store_migrate_status};
 use tonus_theory::chord_library::{
     all_voicings_for, audit_table_expansions, ChordInstrument, NUM_QUALITIES,
@@ -24,31 +22,6 @@ use tonus_theory::pattern_library::PATTERN_LIBRARY;
 use tonus_theory::pitch::{clamp_a4_mhz, et_octave_freq, temperament_strict_order};
 use tonus_theory::progressions::progressions_and_presets_json;
 use tonus_theory::spelling::{spell_pc_index, use_flats_for_spelling};
-
-fn replay_tuner_state() {
-    let stdin = io::stdin();
-    let stdout = io::stdout();
-    let mut out = io::BufWriter::new(stdout.lock());
-    for line in stdin.lock().lines().map_while(Result::ok) {
-        let vals: Vec<u64> = line.split_whitespace().filter_map(|s| s.parse().ok()).collect();
-        if vals.is_empty() { continue; }
-        let res: u64 = match vals[0] {
-            1 => dt_onset_step(vals[1], vals[2], vals[3], vals[4]),
-            2 => onset_is_locked(vals[1], vals[2], vals[3]) as u64,
-            3 => attack_skip_update(vals[1], vals[2], vals[3] != 0, vals[4]),
-            4 => sub_octave_resolve(vals[1], vals[2], vals[3] != 0, vals[4], vals[5], vals[6], vals[7]),
-            5 => auto_match_allowed(vals[1] != 0, vals[2] != 0, vals[3] != 0, vals[4], vals[5] != 0, vals[6], vals[7], vals[8] != 0) as u64,
-            6 => direction_hysteresis(vals[1], vals[2], vals[3] != 0, vals[4], vals[5]),
-            7 => chime_should_fire(vals[1] != 0, vals[2], vals[3], vals[4] != 0, vals[5]) as u64,
-            8 => chime_blank_update(vals[1], vals[2], vals[3] != 0, vals[4] != 0, vals[5]),
-            9 => decay_state(vals[1], vals[2], vals[3], vals[4], vals[5], vals[6], vals[7] != 0),
-            10 => display_deadband(vals[1], vals[2], vals[3]),
-            11 => hum_is_rejected(vals[1], vals[2], vals[3]) as u64,
-            _ => continue,
-        };
-        writeln!(out, "{res}").unwrap();
-    }
-}
 
 fn replay_metronome_clock() {
     let stdin = io::stdin();
@@ -462,7 +435,7 @@ fn detect_hz_pcm16(path: &str, expected_hz: f64) {
     }
     let min_f = (expected_hz * 0.85).max(30.0);
     let max_f = (expected_hz * 1.18).min(2000.0);
-    let mut det = tonus_dsp::nsdf::NsdfDetector::new(win_len);
+    let mut det = nsdf_oracle::NsdfDetector::new(win_len);
     let mut window = vec![0.0f32; win_len];
     let hop = ((sr as usize) / 50).max(256); // 20 ms
     let mut freqs: Vec<f64> = Vec::new();
@@ -921,11 +894,10 @@ fn bench_cpu(args: &[String]) {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: tonus-cli <replay-tuner-state|replay-metronome-clock|replay-music-theory|dump-theory-ssot|eval-wav|replay-debug|replay-crosstalk|bench-cpu|detect-hz ...>");
+        eprintln!("usage: tonus-cli <replay-metronome-clock|replay-music-theory|dump-theory-ssot|eval-wav|replay-debug|replay-crosstalk|bench-cpu|detect-hz ...>");
         std::process::exit(2);
     }
     match args[1].as_str() {
-        "replay-tuner-state" => replay_tuner_state(),
         "replay-metronome-clock" => replay_metronome_clock(),
         "replay-music-theory" => replay_music_theory(),
         "dump-theory-ssot" => dump_theory_ssot(),

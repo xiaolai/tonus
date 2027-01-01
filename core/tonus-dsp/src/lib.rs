@@ -3,18 +3,13 @@
 //! Zero heap allocations occur inside `TonusPipeline::process_block`.
 
 pub mod biquad;
-pub mod capo_detect;
-pub mod harmonics;
-pub mod inharmonicity;
+pub mod fft;
 pub mod metronome;
-pub mod nsdf;
 pub mod pipeline;
 pub mod sequencer;
-pub mod spectral_v2;
 pub mod strum;
 pub mod synth;
 pub mod synth_bank;
-pub mod tuner_state;
 
 #[cfg(test)]
 mod tests {
@@ -77,7 +72,7 @@ mod tests {
         p.set_config(RuntimeConfig {
             sound_enabled: true,
             route_is_speaker: true,
-            chime_blank_ms: 900,
+            chime_blank_ms: 500,
             ..RuntimeConfig::default()
         });
         let mut block = [0.0f32; 1024];

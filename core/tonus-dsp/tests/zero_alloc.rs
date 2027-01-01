@@ -181,3 +181,63 @@ fn process_block_advanced_metro_zero_alloc() {
     std::hint::black_box(checksum);
     assert_eq!((a, r, d), (0, 0, 0), "RT allocation detected in advanced metro: allocs={a} reallocs={r} deallocs={d}");
 }
+
+#[test]
+fn process_block_chromatic_and_12str_zero_alloc() {
+    let iterations = if cfg!(debug_assertions) { 2_000 } else { 50_000 };
+    let mut mic = [0.0f32; 256];
+    let mut out = [0.0f32; 256];
+    let mut phase = 0.0f64;
+    for s in mic.iter_mut() {
+        *s = (0.28 * (2.0 * std::f64::consts::PI * phase).sin()
+            + 0.18 * (4.0 * std::f64::consts::PI * phase).sin()) as f32;
+        phase += 196.0 / 48_000.0;
+    }
+
+    for (label, cfg, auto_capo) in [
+        (
+            "chromatic",
+            RuntimeConfig {
+                instrument: 3,
+                num_strings: 0,
+                ..RuntimeConfig::default()
+            },
+            false,
+        ),
+        (
+            "12-string auto-capo",
+            RuntimeConfig {
+                instrument: 0,
+                num_strings: 12,
+                string_midis: [52, 40, 57, 45, 62, 50, 67, 55, 59, 59, 64, 64],
+                ..RuntimeConfig::default()
+            },
+            true,
+        ),
+    ] {
+        let mut pipeline = TonusPipeline::new(48_000).unwrap();
+        pipeline.set_config(cfg);
+        if auto_capo {
+            pipeline.set_capo_detect_mode(true);
+        }
+        let _ = pipeline.process_block(&mic, Some(&mut out));
+
+        ALLOCS.store(0, Ordering::SeqCst);
+        DEALLOCS.store(0, Ordering::SeqCst);
+        REALLOCS.store(0, Ordering::SeqCst);
+        TRACK_TID.store(current_tid(), Ordering::SeqCst);
+
+        let mut checksum = 0.0f32;
+        for _ in 0..iterations {
+            let f = pipeline.process_block(&mic, Some(&mut out));
+            checksum += f.frequency_hz + out[0];
+        }
+
+        TRACK_TID.store(0, Ordering::SeqCst);
+        let a = ALLOCS.load(Ordering::SeqCst);
+        let d = DEALLOCS.load(Ordering::SeqCst);
+        let r = REALLOCS.load(Ordering::SeqCst);
+        std::hint::black_box(checksum);
+        assert_eq!((a, r, d), (0, 0, 0), "RT allocation in {label}: allocs={a} reallocs={r} deallocs={d}");
+    }
+}

@@ -141,7 +141,7 @@ enum class TonusAccidentalKind(val code: Int, val id: String) {
 }
 
 enum class TonusSignalKind(val code: Int) {
-    IDLE(0), SILENT(1), MUTED(2), WEAK(3), NOISE(4), PITCH(5);
+    IDLE(0), SILENT(1), MUTED(2), WEAK(3), NOISE(4), PITCH(5), IDENTIFYING(6), WRONG_STRING(7);
 
     companion object {
         fun fromCode(code: Int): TonusSignalKind = entries.firstOrNull { it.code == code } ?: IDLE
