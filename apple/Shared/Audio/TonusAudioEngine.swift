@@ -249,6 +249,7 @@ public final class TonusAudioEngine: @unchecked Sendable {
     private var activeInputDeviceId: String?
     private var activeMetroRunning = false
     private var activeTrainerState: ActiveTrainerState = .stopped
+    private var userIntendsSessionRunning = false
     private var outputOnlyActive = false
     private var inputTapInstalled = false
     private var observers: [NSObjectProtocol] = []
@@ -448,19 +449,35 @@ public final class TonusAudioEngine: @unchecked Sendable {
             var needsNotify = false
             os_unfair_lock_lock(self.lifecycleLockPtr)
             let running = (try? Self.catchEngine("defaultOutputChange.isRunning") { self.engine.isRunning }) ?? false
-            if Self.shouldRestartForOutputDeviceChange(
-                wasRunning: running,
-                activeID: UInt32(self.activeOutputDeviceID),
-                currentID: UInt32(currentOutID)
+            let activeID = UInt32(self.activeOutputDeviceID)
+            let curID = UInt32(currentOutID)
+            let sessionActive = running
+                || self.userIntendsSessionRunning
+                || self.activeMetroRunning
+                || self.activeTrainerState == .running
+            if Self.shouldAttemptOutputRestart(
+                engineIsRunning: running,
+                sessionIntended: self.userIntendsSessionRunning,
+                metroRunning: self.activeMetroRunning,
+                trainerState: self.activeTrainerState,
+                activeID: activeID,
+                currentID: curID,
+                hasRuntime: self.activeRuntime != nil
             ) {
-                if currentOutID != AudioDeviceID(kAudioObjectUnknown),
-                   self.restartForOutputDeviceChangeLocked() {
+                if self.restartForOutputDeviceChangeLocked() {
                     self.suppressStaleConfigChangeUntilNs = DispatchTime.now().uptimeNanoseconds &+ 250_000_000
                     needsNotify = false
                 } else {
                     _ = self.stopLocked()
                     needsNotify = true
                 }
+            } else if Self.shouldRestartForOutputDeviceChange(
+                wasRunning: sessionActive,
+                activeID: activeID,
+                currentID: curID
+            ) {
+                _ = self.stopLocked()
+                needsNotify = true
             } else if !running && self.activeOutputDeviceID != currentOutID {
                 if self.inputTapInstalled || self.sourceNode != nil || self.rtState != nil {
                     _ = self.stopLocked()
@@ -766,11 +783,7 @@ public final class TonusAudioEngine: @unchecked Sendable {
         guard let handle = coreHandle else { return true }
         do {
             try handle.metronomeTransport(cmd)
-            if cmd == .start {
-                activeMetroRunning = true
-            } else if cmd == .stop {
-                activeMetroRunning = false
-            }
+            activeMetroRunning = Self.nextMetroRunningState(current: activeMetroRunning, cmd: cmd)
             return true
         } catch {
             recordError(error, context: "metronomeTransport")
@@ -873,7 +886,9 @@ public final class TonusAudioEngine: @unchecked Sendable {
             try handle.trainerTransport(cmd)
             switch cmd {
             case 0, 4: activeTrainerState = .running
-            case 1: activeTrainerState = .stopped
+            case 1:
+                activeTrainerState = .stopped
+                activeTrainerParams = nil
             case 3: activeTrainerState = .paused
             default: break
             }
@@ -1057,6 +1072,34 @@ public final class TonusAudioEngine: @unchecked Sendable {
         currentID: UInt32
     ) -> Bool {
         wasRunning && activeID != currentID
+    }
+
+    static func shouldAttemptOutputRestart(
+        engineIsRunning: Bool,
+        sessionIntended: Bool,
+        metroRunning: Bool,
+        trainerState: ActiveTrainerState,
+        activeID: UInt32,
+        currentID: UInt32,
+        hasRuntime: Bool
+    ) -> Bool {
+        let sessionActive = engineIsRunning || sessionIntended || metroRunning || trainerState == .running
+        return sessionActive
+            && hasRuntime
+            && activeID != currentID
+            && currentID != 0
+    }
+
+    static func nextMetroRunningState(current: Bool, cmd: TonusMetroCommand) -> Bool {
+        switch cmd {
+        case .start: true
+        case .stop, .reset: false
+        case .tap: current
+        }
+    }
+
+    static func shouldReplayTrainer(state: ActiveTrainerState, hasParams: Bool) -> Bool {
+        state != .stopped && hasParams
     }
 
     static func shouldSuppressStaleConfigChange(
@@ -1435,6 +1478,7 @@ public final class TonusAudioEngine: @unchecked Sendable {
             try Self.catchEngine("startOutputOnly.start") {
                 try engine.start()
             }
+            userIntendsSessionRunning = true
             refreshOutputLatencyLocked()
         } catch {
             recordError(error, context: "startOutputOnly")
@@ -1697,6 +1741,7 @@ public final class TonusAudioEngine: @unchecked Sendable {
             try Self.catchEngine("start.engineStart") {
                 try engine.start()
             }
+            userIntendsSessionRunning = true
             refreshOutputLatencyLocked()
         } catch {
             recordError(error, context: "start")
@@ -1731,7 +1776,8 @@ public final class TonusAudioEngine: @unchecked Sendable {
                 try handle.metronomeTransport(.start)
                 activeMetroRunning = true
             }
-            if let tp = savedTrainerParams {
+            if Self.shouldReplayTrainer(state: savedTrainerState, hasParams: savedTrainerParams != nil),
+               let tp = savedTrainerParams {
                 try handle.configureTrainer(tp)
                 for cmd in savedTrainerState.replayCommands {
                     try handle.trainerTransport(cmd)
@@ -1750,6 +1796,9 @@ public final class TonusAudioEngine: @unchecked Sendable {
     public func stop() {
         os_unfair_lock_lock(lifecycleLockPtr)
         defer { os_unfair_lock_unlock(lifecycleLockPtr) }
+        userIntendsSessionRunning = false
+        activeMetroRunning = false
+        activeTrainerState = .stopped
         _ = stopLocked()
     }
 
@@ -1816,6 +1865,7 @@ public final class TonusAudioEngine: @unchecked Sendable {
         }
 
         outputOnlyActive = false
+        userIntendsSessionRunning = false
         activeMetroRunning = false
         activeTrainerState = .stopped
         #if os(macOS)

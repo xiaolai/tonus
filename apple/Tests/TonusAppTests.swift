@@ -4054,6 +4054,87 @@ final class TonusAppTests: XCTestCase {
         XCTAssertEqual(TonusAudioEngine.ActiveTrainerState.paused.replayCommands, [0, 3])
     }
 
+    func testOutputRouteRestartGuardsForResetStoppedTrainerAndSelfStoppedEngine() {
+        // 1. .reset and .stop both clear activeMetroRunning; .tap preserves it.
+        XCTAssertTrue(TonusAudioEngine.nextMetroRunningState(current: false, cmd: .start))
+        XCTAssertFalse(TonusAudioEngine.nextMetroRunningState(current: true, cmd: .stop))
+        XCTAssertFalse(TonusAudioEngine.nextMetroRunningState(current: true, cmd: .reset))
+        XCTAssertTrue(TonusAudioEngine.nextMetroRunningState(current: true, cmd: .tap))
+        XCTAssertFalse(TonusAudioEngine.nextMetroRunningState(current: false, cmd: .tap))
+
+        // 2. Stopped trainer never replays/overwrites an active standalone metronome.
+        XCTAssertFalse(TonusAudioEngine.shouldReplayTrainer(state: .stopped, hasParams: true))
+        XCTAssertFalse(TonusAudioEngine.shouldReplayTrainer(state: .running, hasParams: false))
+        XCTAssertTrue(TonusAudioEngine.shouldReplayTrainer(state: .running, hasParams: true))
+        XCTAssertTrue(TonusAudioEngine.shouldReplayTrainer(state: .paused, hasParams: true))
+
+        // 3. Restart still fires when AVAudioEngine stopped itself before the listener ran.
+        XCTAssertTrue(TonusAudioEngine.shouldAttemptOutputRestart(
+            engineIsRunning: false,
+            sessionIntended: false,
+            metroRunning: true,
+            trainerState: .stopped,
+            activeID: 10,
+            currentID: 20,
+            hasRuntime: true
+        ))
+        XCTAssertTrue(TonusAudioEngine.shouldAttemptOutputRestart(
+            engineIsRunning: false,
+            sessionIntended: false,
+            metroRunning: false,
+            trainerState: .running,
+            activeID: 10,
+            currentID: 20,
+            hasRuntime: true
+        ))
+        XCTAssertTrue(TonusAudioEngine.shouldAttemptOutputRestart(
+            engineIsRunning: false,
+            sessionIntended: true,
+            metroRunning: false,
+            trainerState: .stopped,
+            activeID: 10,
+            currentID: 20,
+            hasRuntime: true
+        ))
+        // Explicit user stop (all flags false) or unknown/same output or missing runtime -> no restart.
+        XCTAssertFalse(TonusAudioEngine.shouldAttemptOutputRestart(
+            engineIsRunning: false,
+            sessionIntended: false,
+            metroRunning: false,
+            trainerState: .stopped,
+            activeID: 10,
+            currentID: 20,
+            hasRuntime: true
+        ))
+        XCTAssertFalse(TonusAudioEngine.shouldAttemptOutputRestart(
+            engineIsRunning: true,
+            sessionIntended: true,
+            metroRunning: true,
+            trainerState: .running,
+            activeID: 10,
+            currentID: 0,
+            hasRuntime: true
+        ))
+        XCTAssertFalse(TonusAudioEngine.shouldAttemptOutputRestart(
+            engineIsRunning: true,
+            sessionIntended: true,
+            metroRunning: true,
+            trainerState: .running,
+            activeID: 10,
+            currentID: 10,
+            hasRuntime: true
+        ))
+        XCTAssertFalse(TonusAudioEngine.shouldAttemptOutputRestart(
+            engineIsRunning: true,
+            sessionIntended: true,
+            metroRunning: true,
+            trainerState: .running,
+            activeID: 10,
+            currentID: 20,
+            hasRuntime: false
+        ))
+    }
+
     func testTonusAudioEngineErrorDescriptions() {
         XCTAssertEqual(
             TonusAudioEngineError.invalidOutputFormat.errorDescription,
