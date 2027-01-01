@@ -404,7 +404,8 @@ impl TunerLockState {
             Some(self.frame.frequency_hz as f64)
         } else if !self.auto_mode || is_wrong_string {
             target_str.map(|s| {
-                target_frequency_hz(s.midi + tuner_capo_fret as i32, self.a4_hz, &self.temperament)
+                target_frequency_hz(s.midi, self.a4_hz, &self.temperament)
+                    * 2.0_f64.powf(tuner_capo_fret as f64 / 12.0)
             })
         } else {
             None

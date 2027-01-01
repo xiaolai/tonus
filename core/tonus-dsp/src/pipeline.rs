@@ -148,8 +148,9 @@ fn effective_band_bounds(profile: AcousticProfile, cfg: &RuntimeConfig) -> (f64,
     if cfg.instrument == 3 || n == 0 {
         return (23.5, 1600.0, 20.0, false);
     }
-    let min_midi = cfg.string_midis[..n].iter().copied().min().unwrap_or(40);
-    let max_midi = cfg.string_midis[..n].iter().copied().max().unwrap_or(64);
+    let capo_shift = cfg.capo_fret.min(12) as i32;
+    let min_midi = cfg.string_midis[..n].iter().copied().min().unwrap_or(40) + capo_shift;
+    let max_midi = cfg.string_midis[..n].iter().copied().max().unwrap_or(64) + capo_shift;
     let lo_hz = midi_to_hz(min_midi, cfg.a4_milli_hz, cfg.temperament);
     let hi_hz = midi_to_hz(max_midi, cfg.a4_milli_hz, cfg.temperament);
 
@@ -189,6 +190,7 @@ pub struct RuntimeConfig {
     pub sound_enabled: bool,
     pub route_is_speaker: bool,
     pub num_strings: u8,
+    pub capo_fret: u8,
     pub string_midis: [i32; MAX_STRINGS],
 }
 
@@ -210,6 +212,7 @@ impl Default for RuntimeConfig {
             sound_enabled: true,
             route_is_speaker: true,
             num_strings: 6,
+            capo_fret: 0,
             string_midis,
         }
     }
@@ -518,6 +521,7 @@ impl TonusPipeline {
             || cfg.a4_milli_hz != self.cfg.a4_milli_hz
             || cfg.temperament != self.cfg.temperament
             || cfg.num_strings != self.cfg.num_strings
+            || cfg.capo_fret != self.cfg.capo_fret
             || cfg.string_midis != self.cfg.string_midis;
         let tuning_changed = capo_tuning_changed
             || cfg.tolerance_centi_cents != self.cfg.tolerance_centi_cents;

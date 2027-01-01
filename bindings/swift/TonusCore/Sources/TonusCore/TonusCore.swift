@@ -858,6 +858,7 @@ public struct TonusRuntimeParams: Sendable, Equatable {
     public var soundEnabled: Bool
     public var routeIsSpeaker: Bool
     public var stringMidis: [Int32]
+    public var tunerCapoFret: UInt8
 
     public init(
         a4MilliHz: UInt32 = 440_000,
@@ -871,7 +872,8 @@ public struct TonusRuntimeParams: Sendable, Equatable {
         accidentalPref: TonusAccidentalKind = .auto,
         soundEnabled: Bool = true,
         routeIsSpeaker: Bool = true,
-        stringMidis: [Int32] = [40, 45, 50, 55, 59, 64]
+        stringMidis: [Int32] = [40, 45, 50, 55, 59, 64],
+        tunerCapoFret: UInt8 = 0
     ) {
         self.a4MilliHz = a4MilliHz
         self.toleranceCentiCents = toleranceCentiCents
@@ -885,6 +887,7 @@ public struct TonusRuntimeParams: Sendable, Equatable {
         self.soundEnabled = soundEnabled
         self.routeIsSpeaker = routeIsSpeaker
         self.stringMidis = stringMidis
+        self.tunerCapoFret = min(12, tunerCapoFret)
     }
 }
 
@@ -1046,7 +1049,7 @@ public final class TonusEngineHandle: @unchecked Sendable {
             sound_enabled: params.soundEnabled ? 1 : 0,
             route_is_speaker: params.routeIsSpeaker ? 1 : 0,
             num_strings: UInt8(count),
-            _pad0: 0,
+            _pad0: min(12, params.tunerCapoFret),
             string_midis: midis
         )
         let status = tonus_engine_set_config(rawHandle, &c)

@@ -115,6 +115,7 @@ pub unsafe extern "C" fn tonus_wasm_set_config(
         sound_enabled: sound_enabled != 0,
         route_is_speaker: route_is_speaker != 0,
         num_strings: n as u8,
+        capo_fret: 0,
         string_midis,
     });
 }

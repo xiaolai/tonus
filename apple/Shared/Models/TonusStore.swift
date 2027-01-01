@@ -381,7 +381,7 @@ public final class TonusStore {
         return MenuBarPitchSummary(noteLabel: v.note, cents: v.cents, centsLabel: v.centsLabel, centsNorm: v.centsNorm, hzLabel: v.hzLabel, hasSignal: v.hasSignal, inTune: v.inTune)
     }
     public func runtimeParams() -> TonusRuntimeParams {
-        let midis = currentPreset?.strings.map { $0.midi + Int32(tunerCapoFret) } ?? chordInstrument.openMidis.map { $0 + Int32(tunerCapoFret) }
+        let midis = currentPreset?.strings.map(\.midi) ?? chordInstrument.openMidis
         return snap.runtimeParams(stringMidis: midis, instrument: currentPreset?.instrumentKind ?? .guitar, routeIsSpeaker: TonusAudioEngine.currentRouteIsSpeaker())
     }
     public func selectPreset(_ preset: TuningPresetModel) { let prev = chordInstrument; runKernel("select_preset", ["preset_id": preset.id]); if chordInstrument != prev { selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil } }

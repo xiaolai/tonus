@@ -77,7 +77,7 @@ mod tests {
         });
         let mut block = [0.0f32; 1024];
         let mut phase = 0.0f64;
-        let mut saw_chime = false;
+        let mut chime_count = 0usize;
         let mut blank_blocks = 0usize;
         for _ in 0..80 {
             for s in block.iter_mut() {
@@ -87,11 +87,11 @@ mod tests {
                 phase += 110.0 / 48_000.0;
             }
             let f = p.process_block(&block, None);
-            if f.chime_triggered { saw_chime = true; }
+            if f.chime_triggered { chime_count += 1; }
             if f.mic_blank_active { blank_blocks += 1; }
         }
-        assert!(saw_chime, "expected in-tune chime to trigger once");
-        assert!(blank_blocks >= 35, "expected ~900 ms speaker blanking (~42 blocks), got {blank_blocks}");
+        assert_eq!(chime_count, 1, "expected in-tune chime to trigger exactly once, got {chime_count}");
+        assert!((35..=50).contains(&blank_blocks), "expected ~900 ms speaker blanking (35..=50 blocks), got {blank_blocks}");
     }
 
     #[test]

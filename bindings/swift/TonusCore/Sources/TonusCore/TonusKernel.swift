@@ -554,7 +554,8 @@ public struct TonusKernelSnapshot: Codable, Sendable, Equatable {
             accidentalPref: acc,
             soundEnabled: soundEnabled,
             routeIsSpeaker: routeIsSpeaker,
-            stringMidis: stringMidis
+            stringMidis: stringMidis,
+            tunerCapoFret: tunerCapoFret
         )
     }
 

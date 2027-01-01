@@ -14,8 +14,18 @@ pub struct CapoFsm {
 }
 
 impl CapoFsm {
+    pub fn effective_capo_fret(&self) -> u8 {
+        if self.tuner_capo_fret > 0 {
+            self.tuner_capo_fret
+        } else if self.capo_detect_mode && self.capo_estimate.state == 2 {
+            self.capo_estimate.estimated_capo
+        } else {
+            0
+        }
+    }
+
     pub fn effective_midi(&self, open_midi: i32) -> i32 {
-        open_midi + self.tuner_capo_fret as i32
+        open_midi + self.effective_capo_fret() as i32
     }
 
     pub fn clear_detect_state(&mut self, effects: &mut Vec<KernelEffect>) {

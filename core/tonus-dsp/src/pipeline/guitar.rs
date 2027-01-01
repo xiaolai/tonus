@@ -67,14 +67,15 @@ pub(super) fn supports_auto_capo(cfg: &RuntimeConfig) -> bool {
         && distinct_midis(&cfg.string_midis[..n]) >= 3
 }
 
-/// Return true when any configured target pitch exceeds Chorda's 1200 Hz ceiling
-/// (with margin for flat/sharp tuning around the peak).
+/// Return true when any configured target pitch (including any manual `capo_fret`
+/// equal-tempered fret shift) exceeds Chorda's 1200 Hz ceiling.
 #[inline]
 fn has_high_target_above_chorda_cap(cfg: &RuntimeConfig) -> bool {
     let n = (cfg.num_strings as usize).min(MAX_STRINGS);
+    let scale = 2.0_f64.powf(cfg.capo_fret.min(12) as f64 / 12.0);
     cfg.string_midis[..n]
         .iter()
-        .any(|&m| midi_to_hz(m, cfg.a4_milli_hz, cfg.temperament) > 1160.0)
+        .any(|&m| midi_to_hz(m, cfg.a4_milli_hz, cfg.temperament) * scale > 1160.0)
 }
 
 impl TunerEngine {
@@ -304,7 +305,17 @@ fn is_mains_hum(psd: &[f64], df: f64, hz: f64) -> bool {
     }
     let (p2, _) = psd_peak_near(psd, df, hz * 2.0, 2);
     let (p3, _) = psd_peak_near(psd, df, hz * 3.0, 2);
-    (p2 + p3) / p1 < 0.04
+    if (p2 + p3) / p1 >= 0.04 {
+        return false;
+    }
+    // A bass note whose H2 lands near 50/60 Hz (e.g. B0 H2 = 61.74 Hz) still carries
+    // an aligned H3 at 1.5 * H2 (92.61 Hz) late in decay; pure mains hum does not.
+    let target_15 = hz * 1.5;
+    let (p15, f15) = psd_peak_near(psd, df, target_15, 2);
+    if p15 > 0.04 * p1 && f15 > 0.0 && (1200.0 * (f15 / target_15).log2()).abs() <= 35.0 {
+        return false;
+    }
+    true
 }
 
 /// Guard (a): dual-odd sub-octave recovery when H1 is suppressed (e.g. missing-fundamental E2).
@@ -658,6 +669,12 @@ impl TonusPipeline {
         for (i, t) in targets[..n].iter_mut().enumerate() {
             *t = midi_to_hz(cfg.string_midis[i], cfg.a4_milli_hz, cfg.temperament);
         }
+        if !auto_capo && cfg.capo_fret > 0 {
+            let scale = 2.0_f64.powf(cfg.capo_fret.min(12) as f64 / 12.0);
+            for t in &mut targets[..n] {
+                *t *= scale;
+            }
+        }
         let a4_hz = (cfg.a4_milli_hz as f64).clamp(415_000.0, 466_000.0) / 1000.0;
         let tol_cents = cfg.tolerance_centi_cents as f64 / 100.0;
         let tones = &self.ref_tones_cache[..self.ref_tones_cache_len];
@@ -665,6 +682,41 @@ impl TonusPipeline {
         self.last_n_harmonics = 0;
         self.last_best_score = 0.0;
         self.last_raw_confidence = 0.0;
+
+        // Guard (b) pre-filter: reject dominant stationary 50/60 Hz mains hum
+        // BEFORE feeding Chorda / Capo Survey so hum never records a false capo vote.
+        let (mut strongest_p, mut strongest_k) = (0.0_f64, 0usize);
+        for k in 3..512usize {
+            if self.last_chime_mask_active && chorda::is_chime_freq(k as f64 * df) {
+                continue;
+            }
+            if self.psd_buf[k] > strongest_p {
+                strongest_p = self.psd_buf[k];
+                strongest_k = k;
+            }
+        }
+        if strongest_k >= 3 && strongest_p > 1e-12 {
+            let y0 = self.psd_buf[strongest_k - 1].max(1e-24).ln();
+            let y1 = self.psd_buf[strongest_k].max(1e-24).ln();
+            let y2 = self.psd_buf[strongest_k + 1].max(1e-24).ln();
+            let dn = y0 - 2.0 * y1 + y2;
+            let shift = if dn.abs() > 1e-12 {
+                (0.5 * (y0 - y2) / dn).clamp(-0.5, 0.5)
+            } else {
+                0.0
+            };
+            let dom_hz = (strongest_k as f64 + shift) * df;
+            if is_mains_hum(&self.psd_buf, df, dom_hz) {
+                self.engine.release();
+                self.clear_acoustic_guards();
+                self.reset_lock();
+                self.last_raw_hz = dom_hz as f32;
+                self.last_gate_state = 8;
+                self.last_reject_reason = 8;
+                self.commit_silent(SIGNAL_NOISE);
+                return false;
+            }
+        }
         let bleed = |hz| {
             self.blank_rem_us > 0
                 || (self.last_chime_mask_active && chorda::is_chime_freq(hz))

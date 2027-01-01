@@ -1064,6 +1064,9 @@ pub unsafe extern "C" fn tonus_engine_set_config(
             sound_enabled: c.sound_enabled != 0,
             route_is_speaker: c.route_is_speaker != 0,
             num_strings: c.num_strings,
+            // Carry optional manual capo fret shift (0..=12) inside existing reserved
+            // byte `_pad0` so `TONUS_ABI_VERSION = 1` and C struct layout stay identical.
+            capo_fret: c._pad0.min(12),
             string_midis: c.string_midis,
         }))
     })

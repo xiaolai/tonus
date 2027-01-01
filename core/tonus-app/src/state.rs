@@ -683,7 +683,7 @@ impl AppState {
     pub fn menu_bar_pitch_summary(&self) -> MenuBarPitchSummary {
         self.tuner.menu_bar_pitch_summary(
             self.current_preset(),
-            self.capo.tuner_capo_fret,
+            self.capo.effective_capo_fret(),
             self.mic_active,
             self.is_self_testing,
             self.fixture_locked,
@@ -1027,7 +1027,7 @@ impl AppState {
                     snap,
                     now_s,
                     preset.as_ref(),
-                    self.capo.tuner_capo_fret,
+                    self.capo.effective_capo_fret(),
                     &self.string_material,
                     self.fixture_locked,
                     &mut effs,

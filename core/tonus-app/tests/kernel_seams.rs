@@ -587,3 +587,119 @@ fn twelve_string_unison_advance_and_full_12_voice_all_tuned_chime() {
 
     spina_kernel_close(h);
 }
+
+#[test]
+fn auto_detected_capo_shifts_locked_midi_and_menu_bar_summary() {
+    let mut h: *mut SpinaKernelHandle = ptr::null_mut();
+    let mut open_buf = SpinaBuf::EMPTY;
+    assert_eq!(spina_kernel_open(b"{}".as_ptr(), 2, &mut h, &mut open_buf), 0);
+    spina_buf_free(open_buf);
+
+    let _ = call_dispatch(h, json!({ "cmd": "select_preset", "preset_id": "guitar-standard" }));
+    let _ = call_dispatch(h, json!({ "cmd": "set_mic_active", "active": true }));
+    let (rc, _) = call_dispatch(h, json!({ "cmd": "set_capo_detect_mode", "enabled": true }));
+    assert_eq!(rc, 0);
+    let (rc, _) = call_dispatch(h, json!({ "cmd": "sync_snapshot_fields", "mic_active": true }));
+    assert_eq!(rc, 0);
+    let (rc, _) = call_dispatch(
+        h,
+        json!({
+            "cmd": "apply_polled_capo_estimate",
+            "estimate": {
+                "state": 2,
+                "estimated_capo": 2,
+                "runner_up_capo": 0,
+                "matched_count": 6,
+                "unmatched_count": 0,
+                "observation_count": 6,
+                "active_mode": true,
+                "huber_mean_cc": 0,
+                "margin": 2,
+                "matched_string_mask": 63,
+                "distinguishing_string_mask": 0
+            }
+        }),
+    );
+    assert_eq!(rc, 0);
+
+    // Lock B3 (index 4, open MIDI 59) under auto-detected capo +2 -> sounding MIDI 61 (C#4).
+    let cs4_hz = 440.0 * 2.0_f32.powf((61 - 69) as f32 / 12.0);
+    let (rc, _) = call_dispatch(
+        h,
+        json!({
+            "cmd": "observe_frame",
+            "now_s": 1.0,
+            "frame": {
+                "frame_index": 1,
+                "frequency_hz": cs4_hz,
+                "target_frequency_hz": cs4_hz,
+                "cents": 0.0,
+                "confidence": 0.95,
+                "rms": 0.1,
+                "db": -20.0,
+                "detected_midi": 61,
+                "matched_string_index": 4,
+                "signal_state": 5,
+                "direction": 3,
+                "in_tune": true,
+                "chime_triggered": false,
+                "mic_blank_active": false,
+                "decay_frozen": false,
+                "metro_beat_index": 0,
+                "metro_sub_index": 0,
+                "metro_bar_count": 0,
+                "metro_bpm_milli": 100000,
+                "metro_event_flags": 0,
+                "metro_phase_q16": 0
+            }
+        }),
+    );
+    assert_eq!(rc, 0);
+    let snap = call_snapshot(h);
+    assert_eq!(snap["tuner_capo_fret"], 0);
+    assert_eq!(snap["last_locked_midi"], 61);
+    let (rc, menu) = call_dispatch(h, json!({ "cmd": "menu_bar_pitch_summary" }));
+    assert_eq!(rc, 0);
+    assert!(
+        menu["value"]["note_label"].as_str().unwrap_or("").starts_with("C#")
+            || menu["value"]["note_label"].as_str().unwrap_or("").starts_with("Db"),
+        "expected C#4/Db4 menu bar note, got {:?}",
+        menu["value"]["note_label"]
+    );
+
+    // During speaker blanking, last_locked_midi stays 61 (never overwritten with open 59).
+    let (rc, _) = call_dispatch(
+        h,
+        json!({
+            "cmd": "observe_frame",
+            "now_s": 1.1,
+            "frame": {
+                "frame_index": 2,
+                "frequency_hz": 0.0,
+                "target_frequency_hz": 0.0,
+                "cents": 0.0,
+                "confidence": 0.0,
+                "rms": 0.0,
+                "db": -80.0,
+                "detected_midi": 0,
+                "matched_string_index": -1,
+                "signal_state": 2,
+                "direction": 0,
+                "in_tune": false,
+                "chime_triggered": false,
+                "mic_blank_active": true,
+                "decay_frozen": false,
+                "metro_beat_index": 0,
+                "metro_sub_index": 0,
+                "metro_bar_count": 0,
+                "metro_bpm_milli": 100000,
+                "metro_event_flags": 0,
+                "metro_phase_q16": 0
+            }
+        }),
+    );
+    assert_eq!(rc, 0);
+    assert_eq!(call_snapshot(h)["last_locked_midi"], 61);
+
+    spina_kernel_close(h);
+}

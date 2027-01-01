@@ -3221,13 +3221,15 @@ final class TonusAppTests: XCTestCase {
         store.setCapoFret(15)
         XCTAssertEqual(store.capoFret, 12)
 
-        // Tuner capo shifts runtimeParams MIDIs independently when syncChords == false.
+        // Tuner capo carries fret shift independently (open MIDIs + tunerCapoFret)
+        // so Just temperament scales by 2^(k/12) instead of re-indexing the ratio table.
         store.tunedStrings = ["E2", "A2"]
         store.applyTunerCapo(2, syncChords: false)
         XCTAssertEqual(store.tunerCapoFret, 2)
         XCTAssertEqual(store.capoFret, 12)
         XCTAssertTrue(store.tunedStrings.isEmpty)
-        XCTAssertEqual(store.runtimeParams().stringMidis, [42, 47, 52, 57, 61, 66])
+        XCTAssertEqual(store.runtimeParams().stringMidis, [40, 45, 50, 55, 59, 64])
+        XCTAssertEqual(store.runtimeParams().tunerCapoFret, 2)
 
         // Fresh launch restores chords capoFret (12), while tunerCapoFret stays strictly 0 (ephemeral).
         let reloaded = TonusStore(
@@ -4173,6 +4175,7 @@ final class TonusAppTests: XCTestCase {
         XCTAssertEqual(b3.midi, 59)
         XCTAssertEqual(store.effectiveMidi(for: b3), 61)
         XCTAssertEqual(store.runtimeParams().stringMidis[4], 59)
+        XCTAssertEqual(store.runtimeParams().tunerCapoFret, 0)
     }
 
     #if os(macOS)

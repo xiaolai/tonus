@@ -125,15 +125,17 @@ fn chromatic_covers_23_5_through_1600_hz_and_a4_calibration() {
             sound_enabled: false,
             ..RuntimeConfig::default()
         });
-        let wav = render_harmonic_tone(sr, a4, 0.8, 0.32, 4);
-        let mut in_tune_seen = false;
-        for chunk in wav.chunks_exact(512) {
+        let wav = render_harmonic_tone(sr, a4, 0.9, 0.32, 4);
+        let mut errs = Vec::new();
+        for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+            let t_s = ((bi + 1) * 512) as f64 / sr as f64;
             let f = pipe.process_block(chunk, None);
-            if f.signal_state == SIGNAL_PITCH && f.detected_midi == 69 && f.cents.abs() < 3.0 {
-                in_tune_seen = true;
+            if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
+                assert_eq!(f.detected_midi, 69, "A4={a4} Hz wrong detected_midi");
+                errs.push(f.cents.abs() as f64);
             }
         }
-        assert!(in_tune_seen, "A4={a4} Hz did not read MIDI 69 near 0c");
+        assert_steady_lock(errs, &format!("A4={a4} Hz"), 10, 3.0, 10.0);
     }
 }
 
@@ -428,4 +430,122 @@ fn fewer_than_3_distinct_pitches_keep_auto_capo_idle_and_lock() {
         }
     }
     assert_steady_lock(errs, "balalaika-prima E4", 10, 3.0, 10.0);
+}
+
+#[test]
+fn rejected_mains_hum_does_not_confirm_false_capo() {
+    let sr = 48_000u32;
+    let mut midis = [0i32; MAX_STRINGS];
+    midis[..4].copy_from_slice(&[28, 33, 38, 43]);
+    let mut pipe = TonusPipeline::new(sr).unwrap();
+    pipe.set_config(RuntimeConfig {
+        instrument: 1,
+        num_strings: 4,
+        string_midis: midis,
+        sound_enabled: false,
+        ..RuntimeConfig::default()
+    });
+    pipe.set_capo_detect_mode(true);
+
+    // Feed MIDI 36, 41, 46 (shared between capo +3 and +8 -> unresolved).
+    for m in [36, 41, 46] {
+        let hz = 440.0 * 2.0_f64.powf((m as f64 - 69.0) / 12.0);
+        let note = render_harmonic_tone(sr, hz, 0.5, 0.25, 5);
+        for chunk in note.chunks_exact(512) {
+            let _ = pipe.process_block(chunk, None);
+        }
+        let sil = [0.0f32; 512];
+        for _ in 0..16 {
+            let _ = pipe.process_block(&sil, None);
+        }
+    }
+    assert_ne!(
+        pipe.capo_estimate().state,
+        CAPO_STATE_DETECTED,
+        "shared notes [36,41,46] must start unresolved"
+    );
+
+    // Feed pure 50 Hz mains hum at amp 0.01 (previously flipped survey to capo 3).
+    let n = sr as usize;
+    let hum: Vec<f32> = (0..n)
+        .map(|i| (0.01 * (TAU * 50.0 * i as f64 / sr as f64).sin()) as f32)
+        .collect();
+    for chunk in hum.chunks_exact(512) {
+        let f = pipe.process_block(chunk, None);
+        assert_ne!(f.signal_state, SIGNAL_PITCH, "pure 50 Hz hum must never lock");
+    }
+    assert_ne!(
+        pipe.capo_estimate().state,
+        CAPO_STATE_DETECTED,
+        "rejected 50 Hz mains hum must not confirm capo {:?}",
+        pipe.capo_estimate()
+    );
+}
+
+#[test]
+fn just_temperament_auto_and_manual_capo_parity() {
+    let sr = 48_000u32;
+    let b3_just = tonus_theory::pitch::midi_to_freq_hz(
+        59,
+        440_000,
+        tonus_theory::pitch::Temperament::from_u8(1),
+    );
+    let want_hz = b3_just * 2.0_f64.powf(2.0 / 12.0);
+
+    // Auto Capo +2 on guitar-standard with Just temperament.
+    let mut auto = TonusPipeline::new(sr).unwrap();
+    auto.set_config(RuntimeConfig {
+        temperament: 1,
+        sound_enabled: false,
+        ..RuntimeConfig::default()
+    });
+    auto.set_capo_detect_mode(true);
+    for m in [40, 45, 50, 55, 59, 64] {
+        let hz = tonus_theory::pitch::midi_to_freq_hz(
+            m,
+            440_000,
+            tonus_theory::pitch::Temperament::from_u8(1),
+        ) * 2.0_f64.powf(2.0 / 12.0);
+        let note = render_harmonic_tone(sr, hz, 0.5, 0.25, 4);
+        for chunk in note.chunks_exact(512) {
+            let _ = auto.process_block(chunk, None);
+        }
+        let sil = [0.0f32; 512];
+        for _ in 0..16 {
+            let _ = auto.process_block(&sil, None);
+        }
+    }
+    assert_eq!(auto.capo_estimate().state, CAPO_STATE_DETECTED);
+    assert_eq!(auto.capo_estimate().estimated_capo, 2);
+
+    let b3_capo2 = render_harmonic_tone(sr, want_hz, 0.9, 0.3, 4);
+    let mut auto_target = None;
+    for chunk in b3_capo2.chunks_exact(512) {
+        let f = auto.process_block(chunk, None);
+        if f.signal_state == SIGNAL_PITCH && f.matched_string_index == 4 {
+            auto_target = Some(f.target_frequency_hz as f64);
+        }
+    }
+    let auto_target = auto_target.expect("expected auto capo B3+2 lock");
+
+    // Manual Apply +2 using open string MIDIs + `capo_fret: 2`.
+    let mut manual = TonusPipeline::new(sr).unwrap();
+    manual.set_config(RuntimeConfig {
+        temperament: 1,
+        capo_fret: 2,
+        sound_enabled: false,
+        ..RuntimeConfig::default()
+    });
+    let mut manual_target = None;
+    for chunk in b3_capo2.chunks_exact(512) {
+        let f = manual.process_block(chunk, None);
+        if f.signal_state == SIGNAL_PITCH && f.matched_string_index == 4 {
+            manual_target = Some(f.target_frequency_hz as f64);
+        }
+    }
+    let manual_target = manual_target.expect("expected manual capo B3+2 lock");
+
+    assert!((auto_target - want_hz).abs() < 0.05, "auto_target={auto_target:.3} want={want_hz:.3}");
+    assert!((manual_target - want_hz).abs() < 0.05, "manual_target={manual_target:.3} want={want_hz:.3}");
+    assert!((auto_target - manual_target).abs() < 0.01, "auto={auto_target:.3} manual={manual_target:.3}");
 }
