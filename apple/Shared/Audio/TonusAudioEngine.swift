@@ -181,17 +181,23 @@ private struct TonusRTState {
 
 public enum TonusAudioEngineError: Error, Sendable, Equatable, LocalizedError {
     case invalidInputFormat
+    case invalidOutputFormat
     case converterInitFailed
     case formatInitFailed
+    case engineException(name: String, reason: String)
 
     public var errorDescription: String? {
         switch self {
         case .invalidInputFormat:
             "No active audio input device or invalid microphone format."
+        case .invalidOutputFormat:
+            "No active audio output device or invalid output format."
         case .converterInitFailed:
             "Failed to initialize audio sample-rate converter."
         case .formatInitFailed:
             "Failed to initialize audio render format."
+        case .engineException(let name, let reason):
+            "Audio engine error (\(name)): \(reason)"
         }
     }
 }
@@ -231,6 +237,7 @@ public final class TonusAudioEngine: @unchecked Sendable {
     private var devicesListenerBlock: AudioObjectPropertyListenerBlock?
     private var defaultInputListenerBlock: AudioObjectPropertyListenerBlock?
     private var defaultOutputListenerBlock: AudioObjectPropertyListenerBlock?
+    private var activeOutputDeviceID: AudioDeviceID = AudioDeviceID(kAudioObjectUnknown)
     #endif
     private let errorLockPtr: UnsafeMutablePointer<os_unfair_lock_s>
     private var lastErrorStorage: String?
@@ -246,12 +253,25 @@ public final class TonusAudioEngine: @unchecked Sendable {
     public var isRunning: Bool {
         os_unfair_lock_lock(lifecycleLockPtr)
         defer { os_unfair_lock_unlock(lifecycleLockPtr) }
+        #if os(macOS)
         return engine.isRunning
+            && activeOutputDeviceID != AudioDeviceID(kAudioObjectUnknown)
+            && activeOutputDeviceID == Self.defaultMacOutputDeviceID()
+        #else
+        return engine.isRunning
+        #endif
     }
     public var isOutputOnly: Bool {
         os_unfair_lock_lock(lifecycleLockPtr)
         defer { os_unfair_lock_unlock(lifecycleLockPtr) }
+        #if os(macOS)
+        return engine.isRunning
+            && outputOnlyActive
+            && activeOutputDeviceID != AudioDeviceID(kAudioObjectUnknown)
+            && activeOutputDeviceID == Self.defaultMacOutputDeviceID()
+        #else
         return engine.isRunning && outputOnlyActive
+        #endif
     }
     public var onConfigurationChange: (@Sendable () -> Void)?
 
@@ -385,9 +405,31 @@ public final class TonusAudioEngine: @unchecked Sendable {
         )
         let defOutBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             guard let self else { return }
+            let currentOutID = Self.defaultMacOutputDeviceID()
+            var needsNotify = false
             os_unfair_lock_lock(self.lifecycleLockPtr)
-            self.refreshOutputLatencyLocked()
+            let running = self.engine.isRunning
+            if Self.shouldRestartForOutputDeviceChange(
+                wasRunning: running,
+                activeID: UInt32(self.activeOutputDeviceID),
+                currentID: UInt32(currentOutID)
+            ) {
+                self.stopLocked()
+                needsNotify = true
+            } else if !running && self.activeOutputDeviceID != currentOutID {
+                do {
+                    try Self.catchEngine("defaultOutputChange.reset") { self.engine.reset() }
+                } catch {
+                    self.recordError(error, context: "defaultOutputChange.reset")
+                }
+                self.activeOutputDeviceID = currentOutID
+            } else {
+                self.refreshOutputLatencyLocked()
+            }
             os_unfair_lock_unlock(self.lifecycleLockPtr)
+            if needsNotify {
+                self.onConfigurationChange?()
+            }
         }
         if AudioObjectAddPropertyListenerBlock(sysObj, &defaultOutputAddr, DispatchQueue.main, defOutBlock) == noErr {
             defaultOutputListenerBlock = defOutBlock
@@ -518,7 +560,9 @@ public final class TonusAudioEngine: @unchecked Sendable {
     }
 
     private func computeOutputLatencyFrames(sampleRate: UInt32) -> UInt64 {
-        var secs = engine.outputNode.presentationLatency
+        var secs = (try? Self.catchEngine("outputNode.presentationLatency") {
+            engine.outputNode.presentationLatency
+        }) ?? 0
         #if os(iOS)
         if !secs.isFinite || secs <= 0.0001 {
             let session = AVAudioSession.sharedInstance()
@@ -916,10 +960,102 @@ public final class TonusAudioEngine: @unchecked Sendable {
         return nil
     }
 
+    private static func catchEngine<T>(_ context: String, _ body: () throws -> T) throws -> T {
+        var outcome: Result<T, Error>?
+        do {
+            try tonusTryObjC {
+                outcome = Result { try body() }
+            }
+        } catch let exc as TonusObjCExceptionError {
+            throw TonusAudioEngineError.engineException(name: exc.name, reason: exc.reason)
+        }
+        switch outcome {
+        case .success(let value):
+            return value
+        case .failure(let error):
+            throw error
+        case .none:
+            throw TonusAudioEngineError.engineException(
+                name: "NSException",
+                reason: "\(context) did not complete."
+            )
+        }
+    }
+
+    static func isValidAudioFormat(_ format: AVAudioFormat) -> Bool {
+        format.channelCount > 0
+            && format.sampleRate.isFinite
+            && format.sampleRate >= 8_000
+            && format.sampleRate <= 384_000
+    }
+
+    static func shouldRestartForOutputDeviceChange(
+        wasRunning: Bool,
+        activeID: UInt32,
+        currentID: UInt32
+    ) -> Bool {
+        wasRunning && activeID != currentID
+    }
+
+    static func extractMonoFloat32(from buffer: AVAudioPCMBuffer, into dst: inout [Float]) -> Int {
+        extractMonoFloat32(from: buffer, startFrame: 0, into: &dst)
+    }
+
+    static func extractMonoFloat32(
+        from buffer: AVAudioPCMBuffer,
+        startFrame: Int,
+        into dst: inout [Float]
+    ) -> Int {
+        guard buffer.format.commonFormat == .pcmFormatFloat32,
+              !buffer.format.isInterleaved,
+              let channelData = buffer.floatChannelData else {
+            return 0
+        }
+        let totalFrames = Int(buffer.frameLength)
+        let channels = Int(buffer.format.channelCount)
+        guard startFrame >= 0, startFrame < totalFrames, channels > 0, !dst.isEmpty else {
+            return 0
+        }
+        let count = min(totalFrames - startFrame, dst.count)
+        let ch0 = channelData[0]
+        if channels == 1 {
+            for i in 0..<count {
+                dst[i] = ch0[startFrame + i]
+            }
+        } else {
+            let ch1 = channelData[1]
+            for i in 0..<count {
+                dst[i] = 0.5 * (ch0[startFrame + i] + ch1[startFrame + i])
+            }
+        }
+        return count
+    }
+
     #if os(macOS)
     private static func defaultMacInputDeviceID() -> AudioDeviceID {
         var defaultAddr = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var devID = AudioDeviceID(kAudioObjectUnknown)
+        var devSize = UInt32(MemoryLayout<AudioDeviceID>.size)
+        guard AudioObjectGetPropertyData(
+            AudioObjectID(kAudioObjectSystemObject),
+            &defaultAddr,
+            0,
+            nil,
+            &devSize,
+            &devID
+        ) == noErr else {
+            return AudioDeviceID(kAudioObjectUnknown)
+        }
+        return devID
+    }
+
+    private static func defaultMacOutputDeviceID() -> AudioDeviceID {
+        var defaultAddr = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
             mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain
         )
@@ -1023,25 +1159,45 @@ public final class TonusAudioEngine: @unchecked Sendable {
         if let match = available.first(where: { $0.deviceID == resolvedID }), match.isDefault {
             return false
         }
-        let inputNode = engine.inputNode
-        guard let unit = inputNode.audioUnit else {
+        let appliedStatus: OSStatus?
+        do {
+            appliedStatus = try Self.catchEngine("setInputDevice") {
+                let inputNode = engine.inputNode
+                guard let unit = inputNode.audioUnit else {
+                    return nil
+                }
+                var devID = AudioDeviceID(resolvedID)
+                return AudioUnitSetProperty(
+                    unit,
+                    kAudioOutputUnitProperty_CurrentDevice,
+                    kAudioUnitScope_Global,
+                    0,
+                    &devID,
+                    UInt32(MemoryLayout<AudioDeviceID>.size)
+                )
+            }
+        } catch {
+            recordError(error, context: "setInputDevice.exception")
+            do {
+                try Self.catchEngine("setInputDevice.exception.reset") { engine.reset() }
+            } catch {
+                recordError(error, context: "setInputDevice.exception.reset")
+            }
             return false
         }
-        var devID = AudioDeviceID(resolvedID)
-        let status = AudioUnitSetProperty(
-            unit,
-            kAudioOutputUnitProperty_CurrentDevice,
-            kAudioUnitScope_Global,
-            0,
-            &devID,
-            UInt32(MemoryLayout<AudioDeviceID>.size)
-        )
+        guard let status = appliedStatus else {
+            return false
+        }
         if status != noErr {
             recordError(
                 NSError(domain: NSOSStatusErrorDomain, code: Int(status)),
                 context: "setInputDevice.fallbackDefault"
             )
-            engine.reset()
+            do {
+                try Self.catchEngine("setInputDevice.reset") { engine.reset() }
+            } catch {
+                recordError(error, context: "setInputDevice.reset")
+            }
             return false
         }
         return true
@@ -1097,7 +1253,18 @@ public final class TonusAudioEngine: @unchecked Sendable {
     ) throws {
         os_unfair_lock_lock(lifecycleLockPtr)
         defer { os_unfair_lock_unlock(lifecycleLockPtr) }
-        if engine.isRunning { return }
+        if engine.isRunning {
+            let formatOK = (try? Self.catchEngine("startOutputOnly.checkFormat") {
+                Self.isValidAudioFormat(engine.outputNode.outputFormat(forBus: 0))
+            }) ?? false
+            #if os(macOS)
+            let sameDevice = activeOutputDeviceID != AudioDeviceID(kAudioObjectUnknown)
+                && activeOutputDeviceID == Self.defaultMacOutputDeviceID()
+            if sameDevice && formatOK { return }
+            #else
+            if formatOK { return }
+            #endif
+        }
         stopLocked()
 
         do {
@@ -1106,9 +1273,16 @@ public final class TonusAudioEngine: @unchecked Sendable {
             try session.setCategory(.playback, mode: .default, options: [])
             try session.setPreferredSampleRate(48_000)
             try session.setActive(true)
-            #endif
-
             let supportedSR: UInt32 = 48_000
+            #else
+            let outFormat = try Self.catchEngine("startOutputOnly.outputFormat") {
+                engine.outputNode.outputFormat(forBus: 0)
+            }
+            guard Self.isValidAudioFormat(outFormat) else {
+                throw TonusAudioEngineError.invalidOutputFormat
+            }
+            let supportedSR = Self.selectSupportedSampleRate(for: outFormat.sampleRate)
+            #endif
             guard let renderFormat = AVAudioFormat(standardFormatWithSampleRate: Double(supportedSR), channels: 2) else {
                 throw TonusAudioEngineError.formatInitFailed
             }
@@ -1148,11 +1322,21 @@ public final class TonusAudioEngine: @unchecked Sendable {
 
             let node = Self.makeSourceNode(format: renderFormat, statePtr: statePtr)
             self.sourceNode = node
-            engine.attach(node)
-            engine.connect(node, to: engine.mainMixerNode, format: renderFormat)
-
-            engine.prepare()
-            try engine.start()
+            try Self.catchEngine("startOutputOnly.wireGraph") {
+                engine.attach(node)
+                engine.connect(node, to: engine.mainMixerNode, format: renderFormat)
+                engine.prepare()
+            }
+            #if os(macOS)
+            let outID = Self.defaultMacOutputDeviceID()
+            guard outID != AudioDeviceID(kAudioObjectUnknown) else {
+                throw TonusAudioEngineError.invalidOutputFormat
+            }
+            self.activeOutputDeviceID = outID
+            #endif
+            try Self.catchEngine("startOutputOnly.start") {
+                try engine.start()
+            }
             refreshOutputLatencyLocked()
         } catch {
             recordError(error, context: "startOutputOnly")
@@ -1172,7 +1356,7 @@ public final class TonusAudioEngine: @unchecked Sendable {
         var sampleRate: Float64 = 0
         var srSize = UInt32(MemoryLayout<Float64>.size)
         guard AudioObjectGetPropertyData(deviceID, &srAddr, 0, nil, &srSize, &sampleRate) == noErr,
-              sampleRate.isFinite, sampleRate > 0 else {
+              sampleRate.isFinite, sampleRate >= 8_000, sampleRate <= 384_000 else {
             return nil
         }
         var cfgAddr = AudioObjectPropertyAddress(
@@ -1234,7 +1418,13 @@ public final class TonusAudioEngine: @unchecked Sendable {
     ) throws {
         os_unfair_lock_lock(lifecycleLockPtr)
         defer { os_unfair_lock_unlock(lifecycleLockPtr) }
+        #if os(macOS)
+        let outMatches = activeOutputDeviceID != AudioDeviceID(kAudioObjectUnknown)
+            && activeOutputDeviceID == Self.defaultMacOutputDeviceID()
+        if engine.isRunning && !outputOnlyActive && outMatches { return }
+        #else
         if engine.isRunning && !outputOnlyActive { return }
+        #endif
 
         // Validate input device/format BEFORE tearing down any running output-only session.
         do {
@@ -1262,24 +1452,30 @@ public final class TonusAudioEngine: @unchecked Sendable {
 
             #if os(macOS)
             let usedCustomDevice = applySelectedInputDevice(inputDeviceId)
-            var inputNode = engine.inputNode
-            var inputFormat = inputNode.outputFormat(forBus: 0)
-            if usedCustomDevice && (inputFormat.channelCount == 0 || inputFormat.sampleRate <= 0) {
+            var inputNode = try Self.catchEngine("start.inputNode") { engine.inputNode }
+            var inputFormat = try Self.catchEngine("start.inputFormat") { inputNode.outputFormat(forBus: 0) }
+            if usedCustomDevice && !Self.isValidAudioFormat(inputFormat) {
                 recordError(
                     TonusAudioEngineError.invalidInputFormat,
                     context: "inputFormat.fallbackDefault"
                 )
-                engine.reset()
+                try Self.catchEngine("start.fallbackReset") { engine.reset() }
                 inputTapInstalled = false
-                inputNode = engine.inputNode
-                inputFormat = inputNode.outputFormat(forBus: 0)
+                inputNode = try Self.catchEngine("start.fallbackInputNode") { engine.inputNode }
+                inputFormat = try Self.catchEngine("start.fallbackInputFormat") { inputNode.outputFormat(forBus: 0) }
             }
             #else
-            let inputNode = engine.inputNode
-            let inputFormat = inputNode.outputFormat(forBus: 0)
+            let inputNode = try Self.catchEngine("start.inputNode") { engine.inputNode }
+            let inputFormat = try Self.catchEngine("start.inputFormat") { inputNode.outputFormat(forBus: 0) }
             #endif
-            guard inputFormat.channelCount > 0, inputFormat.sampleRate > 0 else {
+            guard Self.isValidAudioFormat(inputFormat) else {
                 throw TonusAudioEngineError.invalidInputFormat
+            }
+            let outputFormat = try Self.catchEngine("start.outputFormat") {
+                engine.outputNode.outputFormat(forBus: 0)
+            }
+            guard Self.isValidAudioFormat(outputFormat) else {
+                throw TonusAudioEngineError.invalidOutputFormat
             }
 
             let supportedSR = Self.selectSupportedSampleRate(for: inputFormat.sampleRate)
@@ -1288,16 +1484,36 @@ public final class TonusAudioEngine: @unchecked Sendable {
                 throw TonusAudioEngineError.formatInitFailed
             }
 
+            let isNonInterleavedFloat32 = inputFormat.commonFormat == .pcmFormatFloat32 && !inputFormat.isInterleaved
+            let needsResample = abs(inputFormat.sampleRate - Double(supportedSR)) > 1.0
             let converter: AVAudioConverter?
-            let needsConversion = abs(inputFormat.sampleRate - Double(supportedSR)) > 1.0 || inputFormat.channelCount != 1
-            if needsConversion {
-                guard let conv = AVAudioConverter(from: inputFormat, to: micFormat) else {
+            let monoResampleFormat: AVAudioFormat?
+            if isNonInterleavedFloat32 {
+                if needsResample {
+                    guard let monoInFormat = AVAudioFormat(standardFormatWithSampleRate: inputFormat.sampleRate, channels: 1) else {
+                        throw TonusAudioEngineError.formatInitFailed
+                    }
+                    guard let conv = try Self.catchEngine("start.monoConverterInit", {
+                        AVAudioConverter(from: monoInFormat, to: micFormat)
+                    }) else {
+                        throw TonusAudioEngineError.converterInitFailed
+                    }
+                    conv.sampleRateConverterQuality = AVAudioQuality.high.rawValue
+                    converter = conv
+                    monoResampleFormat = monoInFormat
+                } else {
+                    converter = nil
+                    monoResampleFormat = nil
+                }
+            } else {
+                guard let conv = try Self.catchEngine("start.converterInit", {
+                    AVAudioConverter(from: inputFormat, to: micFormat)
+                }) else {
                     throw TonusAudioEngineError.converterInitFailed
                 }
                 conv.sampleRateConverterQuality = AVAudioQuality.high.rawValue
                 converter = conv
-            } else {
-                converter = nil
+                monoResampleFormat = nil
             }
 
             var rtParams = initialRuntime
@@ -1335,22 +1551,35 @@ public final class TonusAudioEngine: @unchecked Sendable {
             self.rtState = statePtr
             debugRecorder.syncSampleRateIfEmpty(supportedSR)
 
-            Self.installMicTap(
-                on: inputNode,
-                inputFormat: inputFormat,
-                targetFormat: micFormat,
-                converter: converter,
-                statePtr: statePtr
-            )
+            try Self.catchEngine("start.installMicTap") {
+                Self.installMicTap(
+                    on: inputNode,
+                    inputFormat: inputFormat,
+                    targetFormat: micFormat,
+                    monoResampleFormat: monoResampleFormat,
+                    converter: converter,
+                    statePtr: statePtr
+                )
+            }
             self.inputTapInstalled = true
 
             let node = Self.makeSourceNode(format: renderFormat, statePtr: statePtr)
             self.sourceNode = node
-            engine.attach(node)
-            engine.connect(node, to: engine.mainMixerNode, format: renderFormat)
-
-            engine.prepare()
-            try engine.start()
+            try Self.catchEngine("start.wireGraph") {
+                engine.attach(node)
+                engine.connect(node, to: engine.mainMixerNode, format: renderFormat)
+                engine.prepare()
+            }
+            #if os(macOS)
+            let outID = Self.defaultMacOutputDeviceID()
+            guard outID != AudioDeviceID(kAudioObjectUnknown) else {
+                throw TonusAudioEngineError.invalidOutputFormat
+            }
+            self.activeOutputDeviceID = outID
+            #endif
+            try Self.catchEngine("start.engineStart") {
+                try engine.start()
+            }
             refreshOutputLatencyLocked()
         } catch {
             recordError(error, context: "start")
@@ -1366,18 +1595,49 @@ public final class TonusAudioEngine: @unchecked Sendable {
     }
 
     private func stopLocked() {
-        if inputTapInstalled {
-            engine.inputNode.removeTap(onBus: 0)
-            inputTapInstalled = false
-        }
-        if engine.isRunning {
-            engine.stop()
-        }
-        if let node = sourceNode {
-            engine.detach(node)
-            sourceNode = nil
-        }
+        let wasTapInstalled = inputTapInstalled
+        inputTapInstalled = false
+        let nodeToDetach = sourceNode
+        sourceNode = nil
         outputOnlyActive = false
+        #if os(macOS)
+        activeOutputDeviceID = AudioDeviceID(kAudioObjectUnknown)
+        #endif
+
+        if wasTapInstalled {
+            do {
+                try Self.catchEngine("stop.removeTap") {
+                    engine.inputNode.removeTap(onBus: 0)
+                }
+            } catch {
+                recordError(error, context: "stop.removeTap")
+            }
+        }
+        do {
+            try Self.catchEngine("stop.engineStop") {
+                if engine.isRunning {
+                    engine.stop()
+                }
+            }
+        } catch {
+            recordError(error, context: "stop.engineStop")
+        }
+        if let node = nodeToDetach {
+            do {
+                try Self.catchEngine("stop.detach") {
+                    engine.detach(node)
+                }
+            } catch {
+                recordError(error, context: "stop.detach")
+            }
+        }
+        do {
+            try Self.catchEngine("stop.reset") {
+                engine.reset()
+            }
+        } catch {
+            recordError(error, context: "stop.reset")
+        }
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         #endif
@@ -1418,36 +1678,118 @@ public final class TonusAudioEngine: @unchecked Sendable {
         state.writeIdx.pointee.store(w, ordering: .releasing)
     }
 
-    /// Captures ONLY `statePtr` (raw pointer) + `converter` — zero `self` retain cycle.
+    /// Captures ONLY `statePtr` (raw pointer) + preallocated buffers/converter — zero `self` retain cycle.
     private nonisolated static func installMicTap(
         on inputNode: AVAudioInputNode,
         inputFormat: AVAudioFormat,
         targetFormat: AVAudioFormat,
+        monoResampleFormat: AVAudioFormat?,
         converter: AVAudioConverter?,
         statePtr: UnsafeMutablePointer<TonusRTState>
     ) {
         inputNode.removeTap(onBus: 0)
+        let chunkCap = 4096
         let ratio = targetFormat.sampleRate / max(1.0, inputFormat.sampleRate)
         let maxOutFrames = AVAudioFrameCount(max(8192, Int((inputFormat.sampleRate * 0.25 * ratio).rounded(.up))))
         let convertedBuffer = converter != nil ? AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: maxOutFrames) : nil
+        let isNonInterleavedFloat32 = inputFormat.commonFormat == .pcmFormatFloat32 && !inputFormat.isInterleaved
+        let monoInBuffer = monoResampleFormat.flatMap {
+            AVAudioPCMBuffer(pcmFormat: $0, frameCapacity: AVAudioFrameCount(chunkCap))
+        }
+        var monoScratch = isNonInterleavedFloat32 ? [Float](repeating: 0, count: chunkCap) : []
 
         inputNode.installTap(onBus: 0, bufferSize: 512, format: inputFormat) { buffer, _ in
-            guard abs(buffer.format.sampleRate - inputFormat.sampleRate) <= 1.0 else {
+            guard buffer.frameLength > 0,
+                  abs(buffer.format.sampleRate - inputFormat.sampleRate) <= 1.0,
+                  buffer.format.channelCount == inputFormat.channelCount,
+                  buffer.format.commonFormat == inputFormat.commonFormat,
+                  buffer.format.isInterleaved == inputFormat.isInterleaved else {
                 return
             }
-            if let conv = converter, let outBuf = convertedBuffer {
+            if isNonInterleavedFloat32 {
+                if let conv = converter, let monoIn = monoInBuffer, let outBuf = convertedBuffer,
+                   let monoDst = monoIn.floatChannelData?[0] {
+                    var offset = 0
+                    let totalFrames = Int(buffer.frameLength)
+                    while offset < totalFrames {
+                        let written = Self.extractMonoFloat32(from: buffer, startFrame: offset, into: &monoScratch)
+                        if written <= 0 { break }
+                        offset += written
+                        for i in 0..<written {
+                            monoDst[i] = monoScratch[i]
+                        }
+                        monoIn.frameLength = AVAudioFrameCount(written)
+                        var failed = false
+                        for _ in 0..<8 {
+                            outBuf.frameLength = 0
+                            var err: NSError?
+                            var consumed = false
+                            var status: AVAudioConverterOutputStatus = .error
+                            do {
+                                try tonusTryObjC {
+                                    status = conv.convert(to: outBuf, error: &err) { _, outStatus in
+                                        if consumed {
+                                            outStatus.pointee = .noDataNow
+                                            return nil
+                                        }
+                                        consumed = true
+                                        outStatus.pointee = .haveData
+                                        return monoIn
+                                    }
+                                }
+                            } catch {
+                                failed = true
+                                break
+                            }
+                            if status == .error || err != nil {
+                                failed = true
+                                break
+                            }
+                            if let ch = outBuf.floatChannelData?[0], outBuf.frameLength > 0 {
+                                Self.pushSamples(ch, count: Int(outBuf.frameLength), statePtr: statePtr)
+                            } else {
+                                break
+                            }
+                            if status != .haveData {
+                                break
+                            }
+                        }
+                        if failed { break }
+                    }
+                } else {
+                    var offset = 0
+                    let totalFrames = Int(buffer.frameLength)
+                    while offset < totalFrames {
+                        let written = Self.extractMonoFloat32(from: buffer, startFrame: offset, into: &monoScratch)
+                        if written <= 0 { break }
+                        monoScratch.withUnsafeBufferPointer { bp in
+                            if let base = bp.baseAddress {
+                                Self.pushSamples(base, count: written, statePtr: statePtr)
+                            }
+                        }
+                        offset += written
+                    }
+                }
+            } else if let conv = converter, let outBuf = convertedBuffer {
                 var err: NSError?
                 var consumed = false
                 for _ in 0..<8 {
                     outBuf.frameLength = 0
-                    let status = conv.convert(to: outBuf, error: &err) { _, outStatus in
-                        if consumed {
-                            outStatus.pointee = .noDataNow
-                            return nil
+                    var status: AVAudioConverterOutputStatus = .error
+                    do {
+                        try tonusTryObjC {
+                            status = conv.convert(to: outBuf, error: &err) { _, outStatus in
+                                if consumed {
+                                    outStatus.pointee = .noDataNow
+                                    return nil
+                                }
+                                consumed = true
+                                outStatus.pointee = .haveData
+                                return buffer
+                            }
                         }
-                        consumed = true
-                        outStatus.pointee = .haveData
-                        return buffer
+                    } catch {
+                        break
                     }
                     if status == .error || err != nil {
                         break
@@ -1461,8 +1803,6 @@ public final class TonusAudioEngine: @unchecked Sendable {
                         break
                     }
                 }
-            } else if let ch = buffer.floatChannelData?[0], buffer.frameLength > 0 {
-                Self.pushSamples(ch, count: Int(buffer.frameLength), statePtr: statePtr)
             }
         }
     }

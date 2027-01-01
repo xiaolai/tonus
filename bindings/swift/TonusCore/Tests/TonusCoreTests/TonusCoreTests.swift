@@ -154,3 +154,26 @@ import Testing
     #expect(mbs.hasSignal)
     #expect(mbs.note == "B")
 }
+
+@Test func tonusTryObjCCatchesNSExceptionAndRunsNonEscapingBody() throws {
+    var mutated = 0
+    try tonusTryObjC {
+        mutated += 42
+    }
+    #expect(mutated == 42)
+
+    do {
+        try tonusTryObjC {
+            NSException(
+                name: NSExceptionName("com.lixiaolai.tonus.testException"),
+                reason: "simulated AVAudioEngine failure",
+                userInfo: nil
+            ).raise()
+        }
+        Issue.record("Expected TonusObjCExceptionError to be thrown")
+    } catch let error as TonusObjCExceptionError {
+        #expect(error.name == "com.lixiaolai.tonus.testException")
+        #expect(error.reason == "simulated AVAudioEngine failure")
+        #expect(error.errorDescription == "com.lixiaolai.tonus.testException: simulated AVAudioEngine failure")
+    }
+}

@@ -22,6 +22,8 @@ public struct TonusRootView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showShortcutsSheet: Bool = false
     @State private var iosDetailSize: CGSize = .zero
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @State private var didEnsureInitialSidebar: Bool = false
 
     public init(store: TonusStore) {
         self.store = store
@@ -88,7 +90,7 @@ public struct TonusRootView: View {
     }
 
     private var macShell: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             Group {
                 if store.usesSystemAccent {
                     List(TonusTab.macSidebarTabs, selection: $store.selectedTab) { tab in
@@ -197,6 +199,12 @@ public struct TonusRootView: View {
             idealHeight: TonusMetrics.windowIdealHeight
         )
         .tint(store.uiTint)
+        .onAppear {
+            if !didEnsureInitialSidebar {
+                didEnsureInitialSidebar = true
+                columnVisibility = .all
+            }
+        }
     }
     #else
     private var iosShell: some View {
@@ -293,7 +301,7 @@ public struct TonusRootView: View {
         let detailAdaptive = iosDetailSize.width > TonusMetrics.spaceZero
             ? TonusAdaptiveLayout.from(size: iosDetailSize)
             : adaptive
-        return NavigationSplitView {
+        return NavigationSplitView(columnVisibility: $columnVisibility) {
             List(selection: Binding<TonusTab?>(
                 get: { store.selectedTab },
                 set: { if let tab = $0 { store.selectedTab = tab } }

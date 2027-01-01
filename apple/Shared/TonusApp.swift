@@ -1,7 +1,13 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 @main
 struct TonusApp: App {
+    #if os(macOS)
+    @NSApplicationDelegateAdaptor(TonusAppDelegate.self) private var appDelegate
+    #endif
     @State private var store = TonusStore()
     @FocusedBinding(\.showShortcutsSheet) private var focusedShowShortcutsSheet: Bool?
 
@@ -54,6 +60,7 @@ struct TonusApp: App {
                     .disabled(!store.canHandleTapTempoShortcut)
                 }
             }
+            SidebarCommands()
             CommandGroup(after: .sidebar) {
                 Toggle(
                     store.t("settings", "leftHandedTitle", fallback: "Left-Handed"),
@@ -101,8 +108,7 @@ struct TonusApp: App {
             TonusMenuBarView(store: store)
                 .environment(\.layoutDirection, store.lang.isRTL ? .rightToLeft : .leftToRight)
         } label: {
-            Image("MenuBarIcon")
-                .accessibilityLabel(store.appName)
+            TonusMenuBarLabelView(appName: store.appName, appDelegate: appDelegate)
         }
         .menuBarExtraStyle(.window)
         Settings {
@@ -113,6 +119,82 @@ struct TonusApp: App {
 }
 
 #if os(macOS)
+@MainActor
+final class TonusAppDelegate: NSObject, NSApplicationDelegate {
+    private var openMainWindowAction: (() -> Void)?
+    private var didRunLaunchWindowCheck = false
+    private var pendingOpenMainWindow = false
+
+    static func isMainWindow(_ window: NSWindow) -> Bool {
+        guard window.canBecomeMain && window.level == .normal,
+              let id = window.identifier?.rawValue else {
+            return false
+        }
+        return id == "main" || id.hasPrefix("main-")
+    }
+
+    private static var isRunningUnderXCTest: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
+    func registerOpenMainWindowAction(_ action: @escaping () -> Void) {
+        openMainWindowAction = action
+        if pendingOpenMainWindow {
+            pendingOpenMainWindow = false
+            ensureMainWindowVisible()
+        }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard !Self.isRunningUnderXCTest, !didRunLaunchWindowCheck else { return }
+        didRunLaunchWindowCheck = true
+        DispatchQueue.main.async { [weak self] in
+            self?.ensureMainWindowVisible()
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard !Self.isRunningUnderXCTest else { return true }
+        if !flag {
+            ensureMainWindowVisible()
+            return false
+        }
+        return true
+    }
+
+    func ensureMainWindowVisible() {
+        NSApp.activate(ignoringOtherApps: true)
+        if let existing = NSApp.windows.first(where: Self.isMainWindow) {
+            if existing.isMiniaturized {
+                existing.deminiaturize(nil)
+            }
+            existing.makeKeyAndOrderFront(nil)
+            return
+        }
+        if let action = openMainWindowAction {
+            action()
+        } else {
+            pendingOpenMainWindow = true
+        }
+    }
+}
+
+private struct TonusMenuBarLabelView: View {
+    let appName: String
+    let appDelegate: TonusAppDelegate
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Image("MenuBarIcon")
+            .accessibilityLabel(appName)
+            .onAppear {
+                appDelegate.registerOpenMainWindowAction {
+                    openWindow(id: "main")
+                }
+            }
+    }
+}
+
 private struct TonusSettingsSceneView: View {
     @Bindable var store: TonusStore
     @Environment(\.colorScheme) private var colorScheme

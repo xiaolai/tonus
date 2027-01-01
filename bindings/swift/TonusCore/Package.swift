@@ -16,8 +16,13 @@ let package = Package(
             path: "Artifacts/TonusCore.xcframework"
         ),
         .target(
+            name: "TonusObjCExceptionCatcher",
+            path: "Sources/TonusObjCExceptionCatcher",
+            publicHeadersPath: "include"
+        ),
+        .target(
             name: "TonusCore",
-            dependencies: ["CTonusCore"],
+            dependencies: ["CTonusCore", "TonusObjCExceptionCatcher"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

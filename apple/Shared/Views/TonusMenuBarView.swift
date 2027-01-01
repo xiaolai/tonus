@@ -327,10 +327,7 @@ public struct TonusMenuBarView: View {
 
     private func openMainWindow() {
         NSApp.activate(ignoringOtherApps: true)
-        if let existing = NSApp.windows.first(where: {
-            guard $0.canBecomeMain && $0.level == .normal, let id = $0.identifier?.rawValue else { return false }
-            return id == "main" || id.hasPrefix("main-")
-        }) {
+        if let existing = NSApp.windows.first(where: TonusAppDelegate.isMainWindow) {
             if existing.isMiniaturized {
                 existing.deminiaturize(nil)
             }

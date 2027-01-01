@@ -2,6 +2,7 @@
 import AppKit
 import SwiftUI
 #endif
+import AVFoundation
 import Synchronization
 import TonusCore
 import XCTest
@@ -3803,4 +3804,186 @@ final class TonusAppTests: XCTestCase {
         XCTAssertFalse(micStore.trainerPlaying)
         XCTAssertFalse(micStore.trainerPaused)
     }
+
+    func testIsValidAudioFormatRejectsBadRatesAndChannels() throws {
+        // Invalid sample rates / channel counts via raw AudioStreamBasicDescription
+        let invalidASBDs: [(Double, UInt32)] = [
+            (0, 1),
+            (Double.nan, 1),
+            (Double.infinity, 1),
+            (4_000, 1),
+            (7_999, 2),
+            (384_001, 2),
+            (48_000, 0),
+        ]
+        for (rate, channels) in invalidASBDs {
+            var asbd = AudioStreamBasicDescription(
+                mSampleRate: rate,
+                mFormatID: kAudioFormatLinearPCM,
+                mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked | kAudioFormatFlagIsNonInterleaved,
+                mBytesPerPacket: 4,
+                mFramesPerPacket: 1,
+                mBytesPerFrame: 4,
+                mChannelsPerFrame: channels,
+                mBitsPerChannel: 32,
+                mReserved: 0
+            )
+            if let fmt = AVAudioFormat(streamDescription: &asbd) {
+                XCTAssertFalse(
+                    TonusAudioEngine.isValidAudioFormat(fmt),
+                    "Expected invalid format for rate=\(rate), ch=\(channels)"
+                )
+            }
+        }
+
+        for rate in [16_000.0, 44_100.0, 48_000.0, 96_000.0] {
+            for channels: AVAudioChannelCount in [1, 2, 4, 8] {
+                let fmt: AVAudioFormat
+                if channels <= 2 {
+                    fmt = try XCTUnwrap(AVAudioFormat(
+                        commonFormat: .pcmFormatFloat32,
+                        sampleRate: rate,
+                        channels: channels,
+                        interleaved: false
+                    ))
+                } else {
+                    let layout = try XCTUnwrap(AVAudioChannelLayout(
+                        layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | channels
+                    ))
+                    fmt = AVAudioFormat(
+                        commonFormat: .pcmFormatFloat32,
+                        sampleRate: rate,
+                        interleaved: false,
+                        channelLayout: layout
+                    )
+                }
+                XCTAssertTrue(
+                    TonusAudioEngine.isValidAudioFormat(fmt),
+                    "Expected valid format for rate=\(rate), ch=\(channels)"
+                )
+            }
+        }
+    }
+
+    func testExtractMonoFloat32DownmixAndMultiChannelChunking() throws {
+        // 1ch exact pass-through
+        let fmt1 = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, channels: 1, interleaved: false))
+        let buf1 = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: fmt1, frameCapacity: 4))
+        buf1.frameLength = 4
+        let c0 = try XCTUnwrap(buf1.floatChannelData?[0])
+        c0[0] = 0.1; c0[1] = -0.25; c0[2] = 0.5; c0[3] = 0.75
+        var dst = [Float](repeating: -99, count: 8)
+        XCTAssertEqual(TonusAudioEngine.extractMonoFloat32(from: buf1, into: &dst), 4)
+        XCTAssertEqual(Array(dst[0..<4]), [0.1, -0.25, 0.5, 0.75])
+
+        // 2ch Ch0-only, Ch1-only, L+R
+        let fmt2 = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, channels: 2, interleaved: false))
+        let buf2 = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: fmt2, frameCapacity: 3))
+        buf2.frameLength = 3
+        let l2 = try XCTUnwrap(buf2.floatChannelData?[0])
+        let r2 = try XCTUnwrap(buf2.floatChannelData?[1])
+        l2[0] = 0.8; r2[0] = 0.0
+        l2[1] = 0.0; r2[1] = 0.6
+        l2[2] = 0.4; r2[2] = 0.8
+        XCTAssertEqual(TonusAudioEngine.extractMonoFloat32(from: buf2, into: &dst), 3)
+        XCTAssertEqual(dst[0], 0.4, accuracy: 1e-6)
+        XCTAssertEqual(dst[1], 0.3, accuracy: 1e-6)
+        XCTAssertEqual(dst[2], 0.6, accuracy: 1e-6)
+
+        // 4ch and 8ch non-interleaved Float32 (discrete Ch2..7 ignored, no 1/N dilution)
+        for chCount: AVAudioChannelCount in [4, 8] {
+            let layout = try XCTUnwrap(AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | chCount))
+            let fmt = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, interleaved: false, channelLayout: layout)
+            let buf = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: 4))
+            buf.frameLength = 4
+            let data = try XCTUnwrap(buf.floatChannelData)
+            for i in 0..<4 {
+                data[0][i] = 0.5
+                data[1][i] = 0.25
+                for extra in 2..<Int(chCount) {
+                    data[extra][i] = extra % 2 == 0 ? 0.0 : 0.99
+                }
+            }
+            var out = [Float](repeating: -1, count: 4)
+            XCTAssertEqual(TonusAudioEngine.extractMonoFloat32(from: buf, into: &out), 4)
+            for i in 0..<4 {
+                XCTAssertEqual(out[i], 0.375, accuracy: 1e-6, "chCount=\(chCount) frame=\(i)")
+            }
+        }
+
+        // Chunking beyond 4096 frames
+        let totalFrames: AVAudioFrameCount = 5000
+        let bufBig = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: fmt1, frameCapacity: totalFrames))
+        bufBig.frameLength = totalFrames
+        let bigPtr = try XCTUnwrap(bufBig.floatChannelData?[0])
+        for i in 0..<Int(totalFrames) {
+            bigPtr[i] = Float(i) * 0.0001
+        }
+        var chunk = [Float](repeating: 0, count: 4096)
+        let first = TonusAudioEngine.extractMonoFloat32(from: bufBig, startFrame: 0, into: &chunk)
+        XCTAssertEqual(first, 4096)
+        XCTAssertEqual(chunk[4095], 4095.0 * 0.0001, accuracy: 1e-6)
+        let second = TonusAudioEngine.extractMonoFloat32(from: bufBig, startFrame: first, into: &chunk)
+        XCTAssertEqual(second, 904)
+        XCTAssertEqual(chunk[0], 4096.0 * 0.0001, accuracy: 1e-6)
+        XCTAssertEqual(chunk[903], 4999.0 * 0.0001, accuracy: 1e-6)
+        XCTAssertEqual(TonusAudioEngine.extractMonoFloat32(from: bufBig, startFrame: 5000, into: &chunk), 0)
+
+        // Interleaved rejected cleanly (returns 0)
+        let fmtInter = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, channels: 2, interleaved: true))
+        let bufInter = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: fmtInter, frameCapacity: 4))
+        bufInter.frameLength = 4
+        XCTAssertEqual(TonusAudioEngine.extractMonoFloat32(from: bufInter, into: &dst), 0)
+    }
+
+    func testShouldRestartForOutputDeviceChange() {
+        XCTAssertTrue(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: true, activeID: 10, currentID: 20))
+        XCTAssertFalse(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: true, activeID: 10, currentID: 10))
+        XCTAssertFalse(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: false, activeID: 10, currentID: 20))
+        XCTAssertTrue(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: true, activeID: 10, currentID: 0))
+        XCTAssertTrue(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: true, activeID: 0, currentID: 20))
+    }
+
+    func testTonusAudioEngineErrorDescriptions() {
+        XCTAssertEqual(
+            TonusAudioEngineError.invalidOutputFormat.errorDescription,
+            "No active audio output device or invalid output format."
+        )
+        XCTAssertEqual(
+            TonusAudioEngineError.engineException(name: "NSInvalidArgumentException", reason: "format mismatch").errorDescription,
+            "Audio engine error (NSInvalidArgumentException): format mismatch"
+        )
+    }
+
+    #if os(macOS)
+    func testMacAppDelegateMainWindowPredicate() {
+        final class TestMainWindow: NSWindow {
+            var stubCanBecomeMain = true
+            override var canBecomeMain: Bool { stubCanBecomeMain }
+        }
+
+        let win = TestMainWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        win.identifier = NSUserInterfaceItemIdentifier("main")
+        XCTAssertTrue(TonusAppDelegate.isMainWindow(win))
+
+        win.identifier = NSUserInterfaceItemIdentifier("main-AppWindow-1")
+        XCTAssertTrue(TonusAppDelegate.isMainWindow(win))
+
+        win.stubCanBecomeMain = false
+        XCTAssertFalse(TonusAppDelegate.isMainWindow(win))
+        win.stubCanBecomeMain = true
+
+        win.identifier = NSUserInterfaceItemIdentifier("settings")
+        XCTAssertFalse(TonusAppDelegate.isMainWindow(win))
+
+        win.identifier = NSUserInterfaceItemIdentifier("main")
+        win.level = .floating
+        XCTAssertFalse(TonusAppDelegate.isMainWindow(win))
+    }
+    #endif
 }
