@@ -2,7 +2,6 @@
   "sourceLanguage": "en",
   "strings": {
     "appName": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -140,7 +139,6 @@
       }
     },
     "chordQualities.0": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -278,7 +276,6 @@
       }
     },
     "chordQualities.1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -416,7 +413,6 @@
       }
     },
     "chordQualities.10": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -554,7 +550,6 @@
       }
     },
     "chordQualities.11": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -692,7 +687,6 @@
       }
     },
     "chordQualities.12": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -830,7 +824,6 @@
       }
     },
     "chordQualities.2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -968,7 +961,6 @@
       }
     },
     "chordQualities.3": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -1106,7 +1098,6 @@
       }
     },
     "chordQualities.4": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -1244,7 +1235,6 @@
       }
     },
     "chordQualities.5": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -1382,7 +1372,6 @@
       }
     },
     "chordQualities.6": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -1520,7 +1509,6 @@
       }
     },
     "chordQualities.7": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -1658,7 +1646,6 @@
       }
     },
     "chordQualities.8": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -1796,7 +1783,6 @@
       }
     },
     "chordQualities.9": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -1934,7 +1920,6 @@
       }
     },
     "chords.all": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -2072,7 +2057,6 @@
       }
     },
     "chords.altVoicingsTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -2210,7 +2194,6 @@
       }
     },
     "chords.badgeBarre": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -2348,7 +2331,6 @@
       }
     },
     "chords.badgeEasy": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -2486,7 +2468,6 @@
       }
     },
     "chords.badgeMoveable": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -2624,7 +2605,6 @@
       }
     },
     "chords.badgeOpen": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -2762,7 +2742,6 @@
       }
     },
     "chords.both": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -2900,7 +2879,6 @@
       }
     },
     "chords.capo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -3038,7 +3016,6 @@
       }
     },
     "chords.capoBadgeA11y": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -3176,7 +3153,6 @@
       }
     },
     "chords.capoShapeBadge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -3314,7 +3290,6 @@
       }
     },
     "chords.capoShapeSoundsAs": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -3452,7 +3427,6 @@
       }
     },
     "chords.capoSoundingBadge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -3590,7 +3564,6 @@
       }
     },
     "chords.capoSoundsAsTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -3728,7 +3701,6 @@
       }
     },
     "chords.capoViewShape": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -3866,7 +3838,6 @@
       }
     },
     "chords.capoViewSounding": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4004,7 +3975,6 @@
       }
     },
     "chords.capoVoicingsTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4142,7 +4112,6 @@
       }
     },
     "chords.category": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4280,7 +4249,6 @@
       }
     },
     "chords.clearCapoSelection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4418,7 +4386,6 @@
       }
     },
     "chords.clearSearch": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4556,7 +4523,6 @@
       }
     },
     "chords.fingerLegendLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4694,7 +4660,6 @@
       }
     },
     "chords.fingers": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4832,7 +4797,6 @@
       }
     },
     "chords.fretShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4970,7 +4934,6 @@
       }
     },
     "chords.hearArp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -5108,7 +5071,6 @@
       }
     },
     "chords.hearArpHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -5246,7 +5208,6 @@
       }
     },
     "chords.hearStrum": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -5384,7 +5345,6 @@
       }
     },
     "chords.hearStrumHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -5522,7 +5482,6 @@
       }
     },
     "chords.intervals": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -5660,7 +5619,6 @@
       }
     },
     "chords.intervalsLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -5798,7 +5756,6 @@
       }
     },
     "chords.libraryShapeHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -5936,7 +5893,6 @@
       }
     },
     "chords.major": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -6074,7 +6030,6 @@
       }
     },
     "chords.minor": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -6212,7 +6167,6 @@
       }
     },
     "chords.noMatchingChords": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -6350,7 +6304,6 @@
       }
     },
     "chords.noStarredChords": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -6488,7 +6441,6 @@
       }
     },
     "chords.notesLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -6626,7 +6578,6 @@
       }
     },
     "chords.open": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -6764,7 +6715,6 @@
       }
     },
     "chords.openPosition": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -6902,7 +6852,6 @@
       }
     },
     "chords.openPracticeHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7040,7 +6989,6 @@
       }
     },
     "chords.pluckStringA11y": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7178,7 +7126,6 @@
       }
     },
     "chords.practice": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7316,7 +7263,6 @@
       }
     },
     "chords.reentrantHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7454,7 +7400,6 @@
       }
     },
     "chords.rootLegendLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7592,7 +7537,6 @@
       }
     },
     "chords.searchPlaceholder": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7730,7 +7674,6 @@
       }
     },
     "chords.semitonesShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7868,7 +7811,6 @@
       }
     },
     "chords.seventh": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8006,7 +7948,6 @@
       }
     },
     "chords.shapeLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8144,7 +8085,6 @@
       }
     },
     "chords.shapeSuffixBarre": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8282,7 +8222,6 @@
       }
     },
     "chords.shapeSuffixEasy": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8420,7 +8359,6 @@
       }
     },
     "chords.shapeSuffixOpen": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8558,7 +8496,6 @@
       }
     },
     "chords.slash": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8696,7 +8633,6 @@
       }
     },
     "chords.starChord": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8834,7 +8770,6 @@
       }
     },
     "chords.starredShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8972,7 +8907,6 @@
       }
     },
     "chords.stop": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9110,7 +9044,6 @@
       }
     },
     "chords.stopEscHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9248,7 +9181,6 @@
       }
     },
     "chords.styleBarre": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9386,7 +9318,6 @@
       }
     },
     "chords.styleHigh": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9524,7 +9455,6 @@
       }
     },
     "chords.styleOpen": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9662,7 +9592,6 @@
       }
     },
     "chords.styleSlash": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9800,7 +9729,6 @@
       }
     },
     "chords.subtitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9938,7 +9866,6 @@
       }
     },
     "chords.susColor": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -10076,7 +10003,6 @@
       }
     },
     "chords.tapToHear": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -10214,7 +10140,6 @@
       }
     },
     "chords.title": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -10352,7 +10277,6 @@
       }
     },
     "chords.triads": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -10490,7 +10414,6 @@
       }
     },
     "chords.tuningSuffix": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -10628,7 +10551,6 @@
       }
     },
     "chords.unstarChord": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -10766,7 +10688,6 @@
       }
     },
     "customTuning.cancel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -10904,7 +10825,6 @@
       }
     },
     "customTuning.courseMemberA": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -11042,7 +10962,6 @@
       }
     },
     "customTuning.courseMemberB": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -11180,7 +11099,6 @@
       }
     },
     "customTuning.delete": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -11318,7 +11236,6 @@
       }
     },
     "customTuning.deleteConfirmMessage": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -11456,7 +11373,6 @@
       }
     },
     "customTuning.deleteConfirmTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -11594,7 +11510,6 @@
       }
     },
     "customTuning.duplicate": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -11732,7 +11647,6 @@
       }
     },
     "customTuning.editTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -11870,7 +11784,6 @@
       }
     },
     "customTuning.emptyDesc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12008,7 +11921,6 @@
       }
     },
     "customTuning.emptyTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12146,7 +12058,6 @@
       }
     },
     "customTuning.instrumentLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12284,7 +12195,6 @@
       }
     },
     "customTuning.limitReached": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12422,7 +12332,6 @@
       }
     },
     "customTuning.nameLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12560,7 +12469,6 @@
       }
     },
     "customTuning.namePlaceholder": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12698,7 +12606,6 @@
       }
     },
     "customTuning.nameRequired": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12836,7 +12743,6 @@
       }
     },
     "customTuning.newButton": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -12974,7 +12880,6 @@
       }
     },
     "customTuning.newTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -13112,7 +13017,6 @@
       }
     },
     "customTuning.noteDown": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -13250,7 +13154,6 @@
       }
     },
     "customTuning.noteUp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -13388,7 +13291,6 @@
       }
     },
     "customTuning.pairedCourses": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -13526,7 +13428,6 @@
       }
     },
     "customTuning.pairedCoursesDesc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -13664,7 +13565,6 @@
       }
     },
     "customTuning.playTone": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -13802,7 +13702,6 @@
       }
     },
     "customTuning.save": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -13940,7 +13839,6 @@
       }
     },
     "customTuning.saveAndTune": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -14078,7 +13976,6 @@
       }
     },
     "customTuning.stringCountValue": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -14216,7 +14113,6 @@
       }
     },
     "customTuning.stringRowLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -14354,7 +14250,6 @@
       }
     },
     "customTuning.stringsLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -14492,7 +14387,6 @@
       }
     },
     "customTuning.title": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -14630,7 +14524,6 @@
       }
     },
     "difficulty.1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -14768,7 +14661,6 @@
       }
     },
     "difficulty.2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -14906,7 +14798,6 @@
       }
     },
     "difficulty.3": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -15044,7 +14935,6 @@
       }
     },
     "errors.dismissError": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -15182,7 +15072,6 @@
       }
     },
     "errors.micDenied": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -15320,7 +15209,6 @@
       }
     },
     "errors.openMicSettings": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -15458,7 +15346,6 @@
       }
     },
     "genres.0": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -15596,7 +15483,6 @@
       }
     },
     "genres.1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -15734,7 +15620,6 @@
       }
     },
     "genres.2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -15872,7 +15757,6 @@
       }
     },
     "genres.3": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16010,7 +15894,6 @@
       }
     },
     "genres.4": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16148,7 +16031,6 @@
       }
     },
     "genres.5": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16286,7 +16168,6 @@
       }
     },
     "genres.6": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16424,7 +16305,6 @@
       }
     },
     "genres.7": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16562,7 +16442,6 @@
       }
     },
     "genres.all": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16700,7 +16579,6 @@
       }
     },
     "headstock.acoustic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16838,7 +16716,6 @@
       }
     },
     "headstock.classical": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -16976,7 +16853,6 @@
       }
     },
     "headstock.electric": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -17114,7 +16990,6 @@
       }
     },
     "headstock.label": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -17252,7 +17127,6 @@
       }
     },
     "headstock.leftHanded": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -17390,7 +17264,6 @@
       }
     },
     "headstock.minimal": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -17528,7 +17401,6 @@
       }
     },
     "instruments.balalaika": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -17666,7 +17538,6 @@
       }
     },
     "instruments.banjo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -17804,7 +17675,6 @@
       }
     },
     "instruments.bass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -17942,7 +17812,6 @@
       }
     },
     "instruments.cavaquinho": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -18080,7 +17949,6 @@
       }
     },
     "instruments.cello": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -18218,7 +18086,6 @@
       }
     },
     "instruments.chromatic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -18356,7 +18223,6 @@
       }
     },
     "instruments.custom": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -18494,7 +18360,6 @@
       }
     },
     "instruments.doubleBass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -18632,7 +18497,6 @@
       }
     },
     "instruments.guitar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -18770,7 +18634,6 @@
       }
     },
     "instruments.guitarShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -18908,7 +18771,6 @@
       }
     },
     "instruments.mandolin": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -19046,7 +18908,6 @@
       }
     },
     "instruments.ukeHighG": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -19184,7 +19045,6 @@
       }
     },
     "instruments.ukeLowG": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -19322,7 +19182,6 @@
       }
     },
     "instruments.ukulele": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -19460,7 +19319,6 @@
       }
     },
     "instruments.viola": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -19598,7 +19456,6 @@
       }
     },
     "instruments.violin": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -19736,7 +19593,6 @@
       }
     },
     "instruments.violinFamily": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -19874,7 +19730,6 @@
       }
     },
     "menuBar.listen": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20012,7 +19867,6 @@
       }
     },
     "menuBar.openTonus": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20150,7 +20004,6 @@
       }
     },
     "menuBar.quit": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20288,7 +20141,6 @@
       }
     },
     "menuBar.stop": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20426,7 +20278,6 @@
       }
     },
     "menuBar.tempoTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20564,7 +20415,6 @@
       }
     },
     "menuBar.tunerTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20702,7 +20552,6 @@
       }
     },
     "metronome.accentVal": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20840,7 +20689,6 @@
       }
     },
     "metronome.advanced": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -20978,7 +20826,6 @@
       }
     },
     "metronome.bar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -21116,7 +20963,6 @@
       }
     },
     "metronome.barPlural": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -21254,7 +21100,6 @@
       }
     },
     "metronome.barSingular": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -21392,7 +21237,6 @@
       }
     },
     "metronome.barsPerStepA11y": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -21530,7 +21374,6 @@
       }
     },
     "metronome.beatLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -21668,7 +21511,6 @@
       }
     },
     "metronome.beatWedgeHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -21806,7 +21648,6 @@
       }
     },
     "metronome.bpmRefDottedQuarter": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -21944,7 +21785,6 @@
       }
     },
     "metronome.bpmRefEighth": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -22082,7 +21922,6 @@
       }
     },
     "metronome.bpmStepA11y": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -22220,7 +22059,6 @@
       }
     },
     "metronome.compound68": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -22358,7 +22196,6 @@
       }
     },
     "metronome.decreaseBpm": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -22496,7 +22333,6 @@
       }
     },
     "metronome.editBpmHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -22634,7 +22470,6 @@
       }
     },
     "metronome.everyLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -22772,7 +22607,6 @@
       }
     },
     "metronome.gapBadge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -22910,7 +22744,6 @@
       }
     },
     "metronome.gapDrill": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -23048,7 +22881,6 @@
       }
     },
     "metronome.gapMuteBars": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -23186,7 +23018,6 @@
       }
     },
     "metronome.gapPlayBars": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -23324,7 +23155,6 @@
       }
     },
     "metronome.increaseBpm": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -23462,7 +23292,6 @@
       }
     },
     "metronome.mutedVal": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -23600,7 +23429,6 @@
       }
     },
     "metronome.normalVal": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -23738,7 +23566,6 @@
       }
     },
     "metronome.offbeatLoud": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -23876,7 +23703,6 @@
       }
     },
     "metronome.perBeatEditor": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24014,7 +23840,6 @@
       }
     },
     "metronome.playStopHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24152,7 +23977,6 @@
       }
     },
     "metronome.polyEnabledHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24290,7 +24114,6 @@
       }
     },
     "metronome.polyPulses": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24428,7 +24251,6 @@
       }
     },
     "metronome.polyVoice": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24566,7 +24388,6 @@
       }
     },
     "metronome.polyVoiceClave": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24704,7 +24525,6 @@
       }
     },
     "metronome.polyrhythm": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24842,7 +24662,6 @@
       }
     },
     "metronome.presetCatMixed": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -24980,7 +24799,6 @@
       }
     },
     "metronome.presetCatOdd": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -25118,7 +24936,6 @@
       }
     },
     "metronome.presetCatPocket": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -25256,7 +25073,6 @@
       }
     },
     "metronome.presetCatPoly": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -25394,7 +25210,6 @@
       }
     },
     "metronome.presetCatStandard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -25532,7 +25347,6 @@
       }
     },
     "metronome.presetGap22": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -25670,7 +25484,6 @@
       }
     },
     "metronome.presetGap31": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -25808,7 +25621,6 @@
       }
     },
     "metronome.presetMix44_2223": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -25946,7 +25758,6 @@
       }
     },
     "metronome.presetMix44_2232": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -26084,7 +25895,6 @@
       }
     },
     "metronome.presetMix44_2233": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -26222,7 +26032,6 @@
       }
     },
     "metronome.presetMix44_3222": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -26360,7 +26169,6 @@
       }
     },
     "metronome.presetMix44_4443": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -26498,7 +26306,6 @@
       }
     },
     "metronome.presetMix44_4445": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -26636,7 +26443,6 @@
       }
     },
     "metronome.presetOdd54_23": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -26774,7 +26580,6 @@
       }
     },
     "metronome.presetOdd54_32": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -26912,7 +26717,6 @@
       }
     },
     "metronome.presetOdd78_223": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -27050,7 +26854,6 @@
       }
     },
     "metronome.presetOdd78_322": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -27188,7 +26991,6 @@
       }
     },
     "metronome.presetOdd98_2223": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -27326,7 +27128,6 @@
       }
     },
     "metronome.presetPocketBackbeat": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -27464,7 +27265,6 @@
       }
     },
     "metronome.presetPocketOffbeatAnd": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -27602,7 +27402,6 @@
       }
     },
     "metronome.presetPoly32": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -27740,7 +27539,6 @@
       }
     },
     "metronome.presetPoly43": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -27878,7 +27676,6 @@
       }
     },
     "metronome.presetPoly54": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28016,7 +27813,6 @@
       }
     },
     "metronome.presetStd24": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28154,7 +27950,6 @@
       }
     },
     "metronome.presetStd34": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28292,7 +28087,6 @@
       }
     },
     "metronome.presetStd44": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28430,7 +28224,6 @@
       }
     },
     "metronome.presetStd68": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28568,7 +28361,6 @@
       }
     },
     "metronome.presetsLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28706,7 +28498,6 @@
       }
     },
     "metronome.reference": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28844,7 +28635,6 @@
       }
     },
     "metronome.resetCounterHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -28982,7 +28772,6 @@
       }
     },
     "metronome.resetTimer": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -29120,7 +28909,6 @@
       }
     },
     "metronome.rhythmPreset": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -29258,7 +29046,6 @@
       }
     },
     "metronome.signature": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -29396,7 +29183,6 @@
       }
     },
     "metronome.sound": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -29534,7 +29320,6 @@
       }
     },
     "metronome.soundDigital": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -29672,7 +29457,6 @@
       }
     },
     "metronome.soundRim": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -29810,7 +29594,6 @@
       }
     },
     "metronome.soundWood": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -29948,7 +29731,6 @@
       }
     },
     "metronome.start": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -30086,7 +29868,6 @@
       }
     },
     "metronome.stepLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -30224,7 +30005,6 @@
       }
     },
     "metronome.stop": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -30362,7 +30142,6 @@
       }
     },
     "metronome.subEighth": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -30500,7 +30279,6 @@
       }
     },
     "metronome.subLockedCompound": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -30638,7 +30416,6 @@
       }
     },
     "metronome.subQuarter": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -30776,7 +30553,6 @@
       }
     },
     "metronome.subSixteenth": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -30914,7 +30690,6 @@
       }
     },
     "metronome.subSlotA11y": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -31052,7 +30827,6 @@
       }
     },
     "metronome.subTriplet": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -31190,7 +30964,6 @@
       }
     },
     "metronome.subdivide": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -31328,7 +31101,6 @@
       }
     },
     "metronome.swing": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -31466,7 +31238,6 @@
       }
     },
     "metronome.swingHintEighth": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -31604,7 +31375,6 @@
       }
     },
     "metronome.swingLockedCompound": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -31742,7 +31512,6 @@
       }
     },
     "metronome.tap": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -31880,7 +31649,6 @@
       }
     },
     "metronome.tapTempoShortcut": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32018,7 +31786,6 @@
       }
     },
     "metronome.target": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32156,7 +31923,6 @@
       }
     },
     "metronome.title": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32294,7 +32060,6 @@
       }
     },
     "metronome.trainer": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32432,7 +32197,6 @@
       }
     },
     "metronome.trainerDesc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32570,7 +32334,6 @@
       }
     },
     "nav.chords": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32708,7 +32471,6 @@
       }
     },
     "nav.debugActive": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32846,7 +32608,6 @@
       }
     },
     "nav.hideDebug": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -32984,7 +32745,6 @@
       }
     },
     "nav.metronome": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -33122,7 +32882,6 @@
       }
     },
     "nav.navigate": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -33260,7 +33019,6 @@
       }
     },
     "nav.playChord": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -33398,7 +33156,6 @@
       }
     },
     "nav.playStop": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -33536,7 +33293,6 @@
       }
     },
     "nav.rhythms": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -33674,7 +33430,6 @@
       }
     },
     "nav.settings": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -33812,7 +33567,6 @@
       }
     },
     "nav.showDebug": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -33950,7 +33704,6 @@
       }
     },
     "nav.startDebugSession": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -34088,7 +33841,6 @@
       }
     },
     "nav.startListening": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -34226,7 +33978,6 @@
       }
     },
     "nav.startMetronome": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -34364,7 +34115,6 @@
       }
     },
     "nav.startPractice": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -34502,7 +34252,6 @@
       }
     },
     "nav.stopChord": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -34640,7 +34389,6 @@
       }
     },
     "nav.stopDebugSession": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -34778,7 +34526,6 @@
       }
     },
     "nav.stopListening": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -34916,7 +34663,6 @@
       }
     },
     "nav.stopMetronome": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -35054,7 +34800,6 @@
       }
     },
     "nav.stopPractice": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -35192,7 +34937,6 @@
       }
     },
     "nav.stopStrings": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -35330,7 +35074,6 @@
       }
     },
     "nav.tuner": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -35468,7 +35211,6 @@
       }
     },
     "patterns.pick-68-ballad": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -35606,7 +35348,6 @@
       }
     },
     "patterns.pick-bossa": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -35744,7 +35485,6 @@
       }
     },
     "patterns.pick-broken-triads": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -35882,7 +35622,6 @@
       }
     },
     "patterns.pick-bum-ditty": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36020,7 +35759,6 @@
       }
     },
     "patterns.pick-carcassi-68": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36158,7 +35896,6 @@
       }
     },
     "patterns.pick-carter-melody": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36296,7 +36033,6 @@
       }
     },
     "patterns.pick-classical-pima": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36434,7 +36170,6 @@
       }
     },
     "patterns.pick-delta-blues": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36572,7 +36307,6 @@
       }
     },
     "patterns.pick-dust-in-wind": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36710,7 +36444,6 @@
       }
     },
     "patterns.pick-folk-alt-bass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36848,7 +36581,6 @@
       }
     },
     "patterns.pick-giuliani-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -36986,7 +36718,6 @@
       }
     },
     "patterns.pick-giuliani-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -37124,7 +36855,6 @@
       }
     },
     "patterns.pick-piedmont-rag": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -37262,7 +36992,6 @@
       }
     },
     "patterns.pick-pinch-block": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -37400,7 +37129,6 @@
       }
     },
     "patterns.pick-pop-arpeggio": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -37538,7 +37266,6 @@
       }
     },
     "patterns.pick-slap-fingerstyle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -37676,7 +37403,6 @@
       }
     },
     "patterns.pick-travis": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -37814,7 +37540,6 @@
       }
     },
     "patterns.pick-travis-inside-out": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -37952,7 +37677,6 @@
       }
     },
     "patterns.pick-tremolo-prep": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -38090,7 +37814,6 @@
       }
     },
     "patterns.pick-uke-cima": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -38228,7 +37951,6 @@
       }
     },
     "patterns.pick-uke-hawaiian-waltz": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -38366,7 +38088,6 @@
       }
     },
     "patterns.pick-uke-island-arp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -38504,7 +38225,6 @@
       }
     },
     "patterns.pick-uke-lowg-travis": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -38642,7 +38362,6 @@
       }
     },
     "patterns.pick-walking-jazz": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -38780,7 +38499,6 @@
       }
     },
     "patterns.pick-waltz-34": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -38918,7 +38636,6 @@
       }
     },
     "patterns.pick-waterfall-desc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -39056,7 +38773,6 @@
       }
     },
     "patterns.strum-128-boogie": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -39194,7 +38910,6 @@
       }
     },
     "patterns.strum-ballad-44": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -39332,7 +39047,6 @@
       }
     },
     "patterns.strum-ballad-68": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -39470,7 +39184,6 @@
       }
     },
     "patterns.strum-bluegrass-boom": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -39608,7 +39321,6 @@
       }
     },
     "patterns.strum-blues-shuffle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -39746,7 +39458,6 @@
       }
     },
     "patterns.strum-bolero-latin": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -39884,7 +39595,6 @@
       }
     },
     "patterns.strum-bossa-comp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40022,7 +39732,6 @@
       }
     },
     "patterns.strum-calypso-groove": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40160,7 +39869,6 @@
       }
     },
     "patterns.strum-carter-scratch": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40298,7 +40006,6 @@
       }
     },
     "patterns.strum-country-boom-chick": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40436,7 +40143,6 @@
       }
     },
     "patterns.strum-country-train": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40574,7 +40280,6 @@
       }
     },
     "patterns.strum-country-waltz": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40712,7 +40417,6 @@
       }
     },
     "patterns.strum-folk-basic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40850,7 +40554,6 @@
       }
     },
     "patterns.strum-folk-island": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -40988,7 +40691,6 @@
       }
     },
     "patterns.strum-freddie-green": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -41126,7 +40828,6 @@
       }
     },
     "patterns.strum-funk-16": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -41264,7 +40965,6 @@
       }
     },
     "patterns.strum-indie-jangle-16": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -41402,7 +41102,6 @@
       }
     },
     "patterns.strum-motown-backbeat": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -41540,7 +41239,6 @@
       }
     },
     "patterns.strum-neosoul-pocket": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -41678,7 +41376,6 @@
       }
     },
     "patterns.strum-pop-16th-groove": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -41816,7 +41513,6 @@
       }
     },
     "patterns.strum-pop-8": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -41954,7 +41650,6 @@
       }
     },
     "patterns.strum-pop-driving": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -42092,7 +41787,6 @@
       }
     },
     "patterns.strum-pop-palm-ballad": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -42230,7 +41924,6 @@
       }
     },
     "patterns.strum-pop-slap-strum": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -42368,7 +42061,6 @@
       }
     },
     "patterns.strum-quarter-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -42506,7 +42198,6 @@
       }
     },
     "patterns.strum-reggae-skank": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -42644,7 +42335,6 @@
       }
     },
     "patterns.strum-rock-drive": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -42782,7 +42472,6 @@
       }
     },
     "patterns.strum-rock-power-chug": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -42920,7 +42609,6 @@
       }
     },
     "patterns.strum-rumba-flamenca": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -43058,7 +42746,6 @@
       }
     },
     "patterns.strum-ska-upstroke": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -43196,7 +42883,6 @@
       }
     },
     "patterns.strum-uke-formby-split": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -43334,7 +43020,6 @@
       }
     },
     "patterns.strum-uke-hawaiian": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -43472,7 +43157,6 @@
       }
     },
     "patterns.strum-uke-island-chuck": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -43610,7 +43294,6 @@
       }
     },
     "patterns.strum-uke-triplet-roll": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -43748,7 +43431,6 @@
       }
     },
     "patterns.strum-waltz-34": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -43886,7 +43568,6 @@
       }
     },
     "patterns.strum-whole-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44024,7 +43705,6 @@
       }
     },
     "practice.activeChordA11y": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44162,7 +43842,6 @@
       }
     },
     "practice.addChordSlot": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44300,7 +43979,6 @@
       }
     },
     "practice.bar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44438,7 +44116,6 @@
       }
     },
     "practice.barOne": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44576,7 +44253,6 @@
       }
     },
     "practice.barTwo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44714,7 +44390,6 @@
       }
     },
     "practice.bars": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44852,7 +44527,6 @@
       }
     },
     "practice.baseBpmShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -44990,7 +44664,6 @@
       }
     },
     "practice.beats": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45128,7 +44801,6 @@
       }
     },
     "practice.beatsEightShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45266,7 +44938,6 @@
       }
     },
     "practice.beatsFourShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45404,7 +45075,6 @@
       }
     },
     "practice.beatsTwoShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45542,7 +45212,6 @@
       }
     },
     "practice.bestBpm": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45680,7 +45349,6 @@
       }
     },
     "practice.capoSoundingFormat": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45818,7 +45486,6 @@
       }
     },
     "practice.changeChordHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -45956,7 +45623,6 @@
       }
     },
     "practice.chordSlotsTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -46094,7 +45760,6 @@
       }
     },
     "practice.clickBeat": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -46232,7 +45897,6 @@
       }
     },
     "practice.clickFull": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -46370,7 +46034,6 @@
       }
     },
     "practice.clickMix": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -46508,7 +46171,6 @@
       }
     },
     "practice.clickOff": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -46646,7 +46308,6 @@
       }
     },
     "practice.clickVoice": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -46784,7 +46445,6 @@
       }
     },
     "practice.countIn": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -46922,7 +46582,6 @@
       }
     },
     "practice.daysShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -47060,7 +46719,6 @@
       }
     },
     "practice.decreaseSpeed": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -47198,7 +46856,6 @@
       }
     },
     "practice.doneLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -47336,7 +46993,6 @@
       }
     },
     "practice.editSlot": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -47474,7 +47130,6 @@
       }
     },
     "practice.editSlotHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -47612,7 +47267,6 @@
       }
     },
     "practice.guitarVolume": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -47750,7 +47404,6 @@
       }
     },
     "practice.increaseSpeed": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -47888,7 +47541,6 @@
       }
     },
     "practice.key": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48026,7 +47678,6 @@
       }
     },
     "practice.legendAccent": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48164,7 +47815,6 @@
       }
     },
     "practice.legendBass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48302,7 +47952,6 @@
       }
     },
     "practice.legendDown": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48440,7 +48089,6 @@
       }
     },
     "practice.legendHold": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48578,7 +48226,6 @@
       }
     },
     "practice.legendMute": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48716,7 +48363,6 @@
       }
     },
     "practice.legendRoll": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48854,7 +48500,6 @@
       }
     },
     "practice.legendTreble": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -48992,7 +48637,6 @@
       }
     },
     "practice.legendUp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -49130,7 +48774,6 @@
       }
     },
     "practice.length": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -49268,7 +48911,6 @@
       }
     },
     "practice.levelAdvanced": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -49406,7 +49048,6 @@
       }
     },
     "practice.levelBeginner": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -49544,7 +49185,6 @@
       }
     },
     "practice.levelIntermediate": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -49682,7 +49322,6 @@
       }
     },
     "practice.loadFromStarred": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -49820,7 +49459,6 @@
       }
     },
     "practice.loadProgression": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -49958,7 +49596,6 @@
       }
     },
     "practice.loadProgressionHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -50096,7 +49733,6 @@
       }
     },
     "practice.matchPct": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -50234,7 +49870,6 @@
       }
     },
     "practice.materialLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -50372,7 +50007,6 @@
       }
     },
     "practice.maxFourShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -50510,7 +50144,6 @@
       }
     },
     "practice.maxFourSlotsHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -50648,7 +50281,6 @@
       }
     },
     "practice.metroVolume": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -50786,7 +50418,6 @@
       }
     },
     "practice.micCheck": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -50924,7 +50555,6 @@
       }
     },
     "practice.micUnavailable": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -51062,7 +50692,6 @@
       }
     },
     "practice.minutesShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -51200,7 +50829,6 @@
       }
     },
     "practice.modeChordDrill": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -51338,7 +50966,6 @@
       }
     },
     "practice.modeDemo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -51476,7 +51103,6 @@
       }
     },
     "practice.modePatternDrill": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -51614,7 +51240,6 @@
       }
     },
     "practice.moreChordsHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -51752,7 +51377,6 @@
       }
     },
     "practice.moreLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -51890,7 +51514,6 @@
       }
     },
     "practice.muteClickHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52028,7 +51651,6 @@
       }
     },
     "practice.muteGuitarHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52166,7 +51788,6 @@
       }
     },
     "practice.nextChord": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52304,7 +51925,6 @@
       }
     },
     "practice.pause": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52442,7 +52062,6 @@
       }
     },
     "practice.play": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52580,7 +52199,6 @@
       }
     },
     "practice.playPauseHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52718,7 +52336,6 @@
       }
     },
     "practice.playStopHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52856,7 +52473,6 @@
       }
     },
     "practice.playbackError": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -52994,7 +52610,6 @@
       }
     },
     "practice.practiceChordTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -53132,7 +52747,6 @@
       }
     },
     "practice.practiceTime": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -53270,7 +52884,6 @@
       }
     },
     "practice.previewingFormat": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -53408,7 +53021,6 @@
       }
     },
     "practice.progression": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -53546,7 +53158,6 @@
       }
     },
     "practice.progressionsLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -53684,7 +53295,6 @@
       }
     },
     "practice.qualityLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -53822,7 +53432,6 @@
       }
     },
     "practice.rampTargetTooLow": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -53960,7 +53569,6 @@
       }
     },
     "practice.removeLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -54098,7 +53706,6 @@
       }
     },
     "practice.removeSlot": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -54236,7 +53843,6 @@
       }
     },
     "practice.removeSlotHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -54374,7 +53980,6 @@
       }
     },
     "practice.resume": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -54512,7 +54117,6 @@
       }
     },
     "practice.rootLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -54650,7 +54254,6 @@
       }
     },
     "practice.singleBarLoop": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -54788,7 +54391,6 @@
       }
     },
     "practice.singleChord": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -54926,7 +54528,6 @@
       }
     },
     "practice.slotTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -55064,7 +54665,6 @@
       }
     },
     "practice.speed": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -55202,7 +54802,6 @@
       }
     },
     "practice.starredLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -55340,7 +54939,6 @@
       }
     },
     "practice.starterDrillsLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -55478,7 +55076,6 @@
       }
     },
     "practice.stop": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -55616,7 +55213,6 @@
       }
     },
     "practice.streak": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -55754,7 +55350,6 @@
       }
     },
     "practice.subtitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -55892,7 +55487,6 @@
       }
     },
     "practice.swingBadge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56030,7 +55624,6 @@
       }
     },
     "practice.switchPattern": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56168,7 +55761,6 @@
       }
     },
     "practice.targetBpm": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56306,7 +55898,6 @@
       }
     },
     "practice.tempoRamp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56444,7 +56035,6 @@
       }
     },
     "practice.timelineAccent": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56582,7 +56172,6 @@
       }
     },
     "practice.timelineArp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56720,7 +56309,6 @@
       }
     },
     "practice.timelineBass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56858,7 +56446,6 @@
       }
     },
     "practice.timelineMute": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -56996,7 +56583,6 @@
       }
     },
     "practice.timelinePinch": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -57134,7 +56720,6 @@
       }
     },
     "practice.timelinePluck": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -57272,7 +56857,6 @@
       }
     },
     "practice.timelineRest": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -57410,7 +56994,6 @@
       }
     },
     "practice.timelineTreble": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -57548,7 +57131,6 @@
       }
     },
     "practice.title": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -57686,7 +57268,6 @@
       }
     },
     "presetSteps.g-bar-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -57824,7 +57405,6 @@
       }
     },
     "presetSteps.g-bar-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -57962,7 +57542,6 @@
       }
     },
     "presetSteps.g-open-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -58100,7 +57679,6 @@
       }
     },
     "presetSteps.g-open-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -58238,7 +57816,6 @@
       }
     },
     "presetSteps.g-open-3": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -58376,7 +57953,6 @@
       }
     },
     "presetSteps.g-pick-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -58514,7 +58090,6 @@
       }
     },
     "presetSteps.g-pick-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -58652,7 +58227,6 @@
       }
     },
     "presetSteps.g-pick-3": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -58790,7 +58364,6 @@
       }
     },
     "presetSteps.g-pop-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -58928,7 +58501,6 @@
       }
     },
     "presetSteps.g-pop-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -59066,7 +58638,6 @@
       }
     },
     "presetSteps.u-isl-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -59204,7 +58775,6 @@
       }
     },
     "presetSteps.u-isl-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -59342,7 +58912,6 @@
       }
     },
     "presetSteps.u-isl-3": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -59480,7 +59049,6 @@
       }
     },
     "presetSteps.u-lg-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -59618,7 +59186,6 @@
       }
     },
     "presetSteps.u-lg-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -59756,7 +59323,6 @@
       }
     },
     "presetSteps.u-open-1": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -59894,7 +59460,6 @@
       }
     },
     "presetSteps.u-open-2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60032,7 +59597,6 @@
       }
     },
     "presets.barre-foundations-guitar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60170,7 +59734,6 @@
       }
     },
     "presets.beginner-open-guitar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60308,7 +59871,6 @@
       }
     },
     "presets.fingerpicking-essentials": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60446,7 +60008,6 @@
       }
     },
     "presets.pop-four-guitar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60584,7 +60145,6 @@
       }
     },
     "presets.ukulele-beginner-open": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60722,7 +60282,6 @@
       }
     },
     "presets.ukulele-island-grooves": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60860,7 +60419,6 @@
       }
     },
     "presets.ukulele-low-g-fingerstyle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -60998,7 +60556,6 @@
       }
     },
     "progressions.andalusian-minor": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -61136,7 +60693,6 @@
       }
     },
     "progressions.blues-12bar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -61274,7 +60830,6 @@
       }
     },
     "progressions.bossa-ipanema": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -61412,7 +60967,6 @@
       }
     },
     "progressions.canon-1364": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -61550,7 +61104,6 @@
       }
     },
     "progressions.canon-full-8bar": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -61688,7 +61241,6 @@
       }
     },
     "progressions.classic-1451": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -61826,7 +61378,6 @@
       }
     },
     "progressions.fifties-1645": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -61964,7 +61515,6 @@
       }
     },
     "progressions.folk-1415": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -62102,7 +61652,6 @@
       }
     },
     "progressions.hawaiian-vamp-251": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -62240,7 +61789,6 @@
       }
     },
     "progressions.jazz-251": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -62378,7 +61926,6 @@
       }
     },
     "progressions.jazz-minor-251": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -62516,7 +62063,6 @@
       }
     },
     "progressions.minor-ballad-1637": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -62654,7 +62200,6 @@
       }
     },
     "progressions.minor-blues-1465": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -62792,7 +62337,6 @@
       }
     },
     "progressions.mixolydian-1741": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -62930,7 +62474,6 @@
       }
     },
     "progressions.neosoul-4321": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -63068,7 +62611,6 @@
       }
     },
     "progressions.pop-1564": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -63206,7 +62748,6 @@
       }
     },
     "progressions.pop-add9-1564": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -63344,7 +62885,6 @@
       }
     },
     "progressions.rhythm-changes-1625": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -63482,7 +63022,6 @@
       }
     },
     "progressions.royal-road-4536": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -63620,7 +63159,6 @@
       }
     },
     "progressions.sensitive-6415": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -63758,7 +63296,6 @@
       }
     },
     "rhythms.all": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -63896,7 +63433,6 @@
       }
     },
     "rhythms.bpmLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -64034,7 +63570,6 @@
       }
     },
     "rhythms.chord": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -64172,7 +63707,6 @@
       }
     },
     "rhythms.down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -64310,7 +63844,6 @@
       }
     },
     "rhythms.groove": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -64448,7 +63981,6 @@
       }
     },
     "rhythms.mute": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -64586,7 +64118,6 @@
       }
     },
     "rhythms.pick": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -64724,7 +64255,6 @@
       }
     },
     "rhythms.progression": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -64862,7 +64392,6 @@
       }
     },
     "rhythms.rest": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65000,7 +64529,6 @@
       }
     },
     "rhythms.roleIndex": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65138,7 +64666,6 @@
       }
     },
     "rhythms.roleMiddle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65276,7 +64803,6 @@
       }
     },
     "rhythms.roleRing": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65414,7 +64940,6 @@
       }
     },
     "rhythms.roleThumb": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65552,7 +65077,6 @@
       }
     },
     "rhythms.roleTie": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65690,7 +65214,6 @@
       }
     },
     "rhythms.strum": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65828,7 +65351,6 @@
       }
     },
     "rhythms.subtitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -65966,7 +65488,6 @@
       }
     },
     "rhythms.title": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -66104,7 +65625,6 @@
       }
     },
     "rhythms.up": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -66242,7 +65762,6 @@
       }
     },
     "settings.a4Desc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -66380,7 +65899,6 @@
       }
     },
     "settings.a4Title": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -66518,7 +66036,6 @@
       }
     },
     "settings.aboutSection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -66656,7 +66173,6 @@
       }
     },
     "settings.accAuto": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -66794,7 +66310,6 @@
       }
     },
     "settings.accFlats": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -66932,7 +66447,6 @@
       }
     },
     "settings.accSharps": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -67070,7 +66584,6 @@
       }
     },
     "settings.accidentalTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -67208,7 +66721,6 @@
       }
     },
     "settings.appearanceSection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -67346,7 +66858,6 @@
       }
     },
     "settings.audioSection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -67484,7 +66995,6 @@
       }
     },
     "settings.autoCheckUpdates": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -67622,7 +67132,6 @@
       }
     },
     "settings.autoCheckUpdatesFooter": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -67760,7 +67269,6 @@
       }
     },
     "settings.checkForUpdates": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -67898,7 +67406,6 @@
       }
     },
     "settings.chimeBlankTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -68036,7 +67543,6 @@
       }
     },
     "settings.chimeDesc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -68174,7 +67680,6 @@
       }
     },
     "settings.chimeTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -68312,7 +67817,6 @@
       }
     },
     "settings.debugMode": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -68450,7 +67954,6 @@
       }
     },
     "settings.developerFooter": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -68588,7 +68091,6 @@
       }
     },
     "settings.developerSection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -68726,7 +68228,6 @@
       }
     },
     "settings.feedbackSection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -68864,7 +68365,6 @@
       }
     },
     "settings.hapticsDescMac": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69002,7 +68502,6 @@
       }
     },
     "settings.hapticsTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69140,7 +68639,6 @@
       }
     },
     "settings.headstockStyle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69278,7 +68776,6 @@
       }
     },
     "settings.inputDevice": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69416,7 +68913,6 @@
       }
     },
     "settings.instrumentSection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69554,7 +69050,6 @@
       }
     },
     "settings.language": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69692,7 +69187,6 @@
       }
     },
     "settings.leftHandedTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69830,7 +69324,6 @@
       }
     },
     "settings.noInputDevices": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -69968,7 +69461,6 @@
       }
     },
     "settings.resetGateDefault": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -70106,7 +69598,6 @@
       }
     },
     "settings.resetGateHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -70244,7 +69735,6 @@
       }
     },
     "settings.resetTuned": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -70382,7 +69872,6 @@
       }
     },
     "settings.sensitivityDesc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -70520,7 +70009,6 @@
       }
     },
     "settings.sensitivityTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -70658,7 +70146,6 @@
       }
     },
     "settings.settingsShortcutHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -70796,7 +70283,6 @@
       }
     },
     "settings.stringMaterial": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -70934,7 +70420,6 @@
       }
     },
     "settings.stringNylon": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -71072,7 +70557,6 @@
       }
     },
     "settings.stringSteel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -71210,7 +70694,6 @@
       }
     },
     "settings.tempEqual": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -71348,7 +70831,6 @@
       }
     },
     "settings.tempJust": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -71486,7 +70968,6 @@
       }
     },
     "settings.tempMeantone": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -71624,7 +71105,6 @@
       }
     },
     "settings.tempPythagorean": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -71762,7 +71242,6 @@
       }
     },
     "settings.tempSweetened": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -71900,7 +71379,6 @@
       }
     },
     "settings.temperamentTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -72038,7 +71516,6 @@
       }
     },
     "settings.theme": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -72176,7 +71653,6 @@
       }
     },
     "settings.tolNormal": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -72314,7 +71790,6 @@
       }
     },
     "settings.tolTight": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -72452,7 +71927,6 @@
       }
     },
     "settings.tolWide": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -72590,7 +72064,6 @@
       }
     },
     "settings.toleranceTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -72728,7 +72201,6 @@
       }
     },
     "settings.tunedStringsLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -72866,7 +72338,6 @@
       }
     },
     "settings.updatesSection": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73004,7 +72475,6 @@
       }
     },
     "settings.version": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73142,7 +72612,6 @@
       }
     },
     "settings.versionHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73280,7 +72749,6 @@
       }
     },
     "shortcuts.done": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73418,7 +72886,6 @@
       }
     },
     "shortcuts.escape": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73556,7 +73023,6 @@
       }
     },
     "shortcuts.menuTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73694,7 +73160,6 @@
       }
     },
     "shortcuts.openSettings": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73832,7 +73297,6 @@
       }
     },
     "shortcuts.sheetTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -73970,7 +73434,6 @@
       }
     },
     "shortcuts.showShortcuts": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -74108,7 +73571,6 @@
       }
     },
     "shortcuts.space": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -74246,7 +73708,6 @@
       }
     },
     "shortcuts.switchTabs": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -74384,7 +73845,6 @@
       }
     },
     "shortcuts.tapTempo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -74522,7 +73982,6 @@
       }
     },
     "shortcuts.toggleMic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -74660,7 +74119,6 @@
       }
     },
     "themes.amber": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -74798,7 +74256,6 @@
       }
     },
     "themes.auto": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -74936,7 +74393,6 @@
       }
     },
     "themes.cobalt": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -75074,7 +74530,6 @@
       }
     },
     "themes.emerald": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -75212,7 +74667,6 @@
       }
     },
     "themes.label": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -75350,7 +74804,6 @@
       }
     },
     "themes.modeAuto": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -75488,7 +74941,6 @@
       }
     },
     "themes.modeDark": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -75626,7 +75078,6 @@
       }
     },
     "themes.modeLight": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -75764,7 +75215,6 @@
       }
     },
     "themes.paper": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -75902,7 +75352,6 @@
       }
     },
     "tuner.allTuned": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -76040,7 +75489,6 @@
       }
     },
     "tuner.autoMode": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -76178,7 +75626,6 @@
       }
     },
     "tuner.autoModeHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -76316,7 +75763,6 @@
       }
     },
     "tuner.capoActivePill": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -76454,7 +75900,6 @@
       }
     },
     "tuner.capoAmbiguousTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -76592,7 +76037,6 @@
       }
     },
     "tuner.capoApplyShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -76730,7 +76174,6 @@
       }
     },
     "tuner.capoChordsOnlyAction": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -76868,7 +76311,6 @@
       }
     },
     "tuner.capoChordsPill": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77006,7 +76448,6 @@
       }
     },
     "tuner.capoChromaticHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77144,7 +76585,6 @@
       }
     },
     "tuner.capoDetectToggle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77282,7 +76722,6 @@
       }
     },
     "tuner.capoDetectedTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77420,7 +76859,6 @@
       }
     },
     "tuner.capoDetectingShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77558,7 +76996,6 @@
       }
     },
     "tuner.capoFretValue": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77696,7 +77133,6 @@
       }
     },
     "tuner.capoHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77834,7 +77270,6 @@
       }
     },
     "tuner.capoIdleHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -77972,7 +77407,6 @@
       }
     },
     "tuner.capoLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -78110,7 +77544,6 @@
       }
     },
     "tuner.capoMatchedCount": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -78248,7 +77681,6 @@
       }
     },
     "tuner.capoNeedMoreHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -78386,7 +77818,6 @@
       }
     },
     "tuner.capoNeedMoreTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -78524,7 +77955,6 @@
       }
     },
     "tuner.capoNoCapoHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -78662,7 +78092,6 @@
       }
     },
     "tuner.capoNoCapoTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -78800,7 +78229,6 @@
       }
     },
     "tuner.capoPegA11y": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -78938,7 +78366,6 @@
       }
     },
     "tuner.capoPluckHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -79076,7 +78503,6 @@
       }
     },
     "tuner.capoPopoverHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -79214,7 +78640,6 @@
       }
     },
     "tuner.capoSuggestedPill": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -79352,7 +78777,6 @@
       }
     },
     "tuner.capoTuneAction": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -79490,7 +78914,6 @@
       }
     },
     "tuner.capoTunedAt": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -79628,7 +79051,6 @@
       }
     },
     "tuner.chimePauseBadge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -79766,7 +79188,6 @@
       }
     },
     "tuner.chromaticDesc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -79904,7 +79325,6 @@
       }
     },
     "tuner.chromaticTitle": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -80042,7 +79462,6 @@
       }
     },
     "tuner.close": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -80180,7 +79599,6 @@
       }
     },
     "tuner.confirmingInTune": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -80318,7 +79736,6 @@
       }
     },
     "tuner.defaultMic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -80456,7 +79873,6 @@
       }
     },
     "tuner.dismissHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -80594,7 +80010,6 @@
       }
     },
     "tuner.firstRunHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -80732,7 +80147,6 @@
       }
     },
     "tuner.identifyingString": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -80870,7 +80284,6 @@
       }
     },
     "tuner.inTune": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81008,7 +80421,6 @@
       }
     },
     "tuner.inputDevice": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81146,7 +80558,6 @@
       }
     },
     "tuner.inputDeviceHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81284,7 +80695,6 @@
       }
     },
     "tuner.listenHelpStart": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81422,7 +80832,6 @@
       }
     },
     "tuner.listenHelpStop": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81560,7 +80969,6 @@
       }
     },
     "tuner.listenLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81698,7 +81106,6 @@
       }
     },
     "tuner.listenReady": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81836,7 +81243,6 @@
       }
     },
     "tuner.locked": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -81974,7 +81380,6 @@
       }
     },
     "tuner.loosen": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -82112,7 +81517,6 @@
       }
     },
     "tuner.manualMode": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -82250,7 +81654,6 @@
       }
     },
     "tuner.micLiveBadge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -82388,7 +81791,6 @@
       }
     },
     "tuner.micMuted": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -82526,7 +81928,6 @@
       }
     },
     "tuner.micOff": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -82664,7 +82065,6 @@
       }
     },
     "tuner.micOn": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -82802,7 +82202,6 @@
       }
     },
     "tuner.micPausedBriefly": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -82940,7 +82339,6 @@
       }
     },
     "tuner.noSignal": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -83078,7 +82476,6 @@
       }
     },
     "tuner.noiseDetected": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -83216,7 +82613,6 @@
       }
     },
     "tuner.pitchGauge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -83354,7 +82750,6 @@
       }
     },
     "tuner.playRef": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -83492,7 +82887,6 @@
       }
     },
     "tuner.pluckAndLockHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -83630,7 +83024,6 @@
       }
     },
     "tuner.pluckToStart": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -83768,7 +83161,6 @@
       }
     },
     "tuner.presetPickerHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -83906,7 +83298,6 @@
       }
     },
     "tuner.removeCapo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -84044,7 +83435,6 @@
       }
     },
     "tuner.resetTunedHelp": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -84182,7 +83572,6 @@
       }
     },
     "tuner.resetTunedShort": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -84320,7 +83709,6 @@
       }
     },
     "tuner.select": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -84458,7 +83846,6 @@
       }
     },
     "tuner.selfTest": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -84596,7 +83983,6 @@
       }
     },
     "tuner.standby": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -84734,7 +84120,6 @@
       }
     },
     "tuner.tapPegHint": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -84872,7 +84257,6 @@
       }
     },
     "tuner.tighten": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85010,7 +84394,6 @@
       }
     },
     "tuner.tooHigh": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85148,7 +84531,6 @@
       }
     },
     "tuner.tooLow": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85286,7 +84668,6 @@
       }
     },
     "tuner.tunedProgress": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85424,7 +84805,6 @@
       }
     },
     "tuner.tuningPicker": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85562,7 +84942,6 @@
       }
     },
     "tuner.waitingMic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85700,7 +85079,6 @@
       }
     },
     "tuner.weakSignal": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85838,7 +85216,6 @@
       }
     },
     "tuner.wrongStringPrompt": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -85976,7 +85353,6 @@
       }
     },
     "tuningCategories.custom": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -86114,7 +85490,6 @@
       }
     },
     "tuningCategories.extras": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -86252,7 +85627,6 @@
       }
     },
     "tuningCategories.open": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -86390,7 +85764,6 @@
       }
     },
     "tuningCategories.power": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -86528,7 +85901,6 @@
       }
     },
     "tuningCategories.standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -86666,7 +86038,6 @@
       }
     },
     "tuningPicker.allIncludedFooter": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -86804,7 +86175,6 @@
       }
     },
     "tuningPicker.allInstruments": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -86942,7 +86312,6 @@
       }
     },
     "tuningPicker.clearSearch": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -87080,7 +86449,6 @@
       }
     },
     "tuningPicker.courseLabel": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -87218,7 +86586,6 @@
       }
     },
     "tuningPicker.courseProgress": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -87356,7 +86723,6 @@
       }
     },
     "tuningPicker.customCountEmpty": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -87494,7 +86860,6 @@
       }
     },
     "tuningPicker.customize": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -87632,7 +86997,6 @@
       }
     },
     "tuningPicker.noResults": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -87770,7 +87134,6 @@
       }
     },
     "tuningPicker.pairedBadge": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -87908,7 +87271,6 @@
       }
     },
     "tuningPicker.presetsCount": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -88046,7 +87408,6 @@
       }
     },
     "tuningPicker.searchPlaceholder": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -88184,7 +87545,6 @@
       }
     },
     "tuningPresets.balalaika-alto": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -88322,7 +87682,6 @@
       }
     },
     "tuningPresets.balalaika-bass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -88460,7 +87819,6 @@
       }
     },
     "tuningPresets.balalaika-contrabass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -88598,7 +87956,6 @@
       }
     },
     "tuningPresets.balalaika-prima": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -88736,7 +88093,6 @@
       }
     },
     "tuningPresets.balalaika-prima-alt": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -88874,7 +88230,6 @@
       }
     },
     "tuningPresets.balalaika-secunda": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89012,7 +88367,6 @@
       }
     },
     "tuningPresets.banjo-4-plectrum": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89150,7 +88504,6 @@
       }
     },
     "tuningPresets.banjo-4-tenor": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89288,7 +88641,6 @@
       }
     },
     "tuningPresets.banjo-4-tenor-irish": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89426,7 +88778,6 @@
       }
     },
     "tuningPresets.banjo-5-c-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89564,7 +88915,6 @@
       }
     },
     "tuningPresets.banjo-5-double-c": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89702,7 +89052,6 @@
       }
     },
     "tuningPresets.banjo-5-g-minor": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89840,7 +89189,6 @@
       }
     },
     "tuningPresets.banjo-5-open-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -89978,7 +89326,6 @@
       }
     },
     "tuningPresets.banjo-5-open-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -90116,7 +89463,6 @@
       }
     },
     "tuningPresets.banjo-5-sawmill": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -90254,7 +89600,6 @@
       }
     },
     "tuningPresets.bass-5-drop-a": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -90392,7 +89737,6 @@
       }
     },
     "tuningPresets.bass-5-full-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -90530,7 +89874,6 @@
       }
     },
     "tuningPresets.bass-5-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -90668,7 +90011,6 @@
       }
     },
     "tuningPresets.bass-5-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -90806,7 +90148,6 @@
       }
     },
     "tuningPresets.bass-5-tenor-eadgc": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -90944,7 +90285,6 @@
       }
     },
     "tuningPresets.bass-6-drop-a": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -91082,7 +90422,6 @@
       }
     },
     "tuningPresets.bass-6-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -91220,7 +90559,6 @@
       }
     },
     "tuningPresets.bass-6-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -91358,7 +90696,6 @@
       }
     },
     "tuningPresets.bass-bead": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -91496,7 +90833,6 @@
       }
     },
     "tuningPresets.bass-drop-c": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -91634,7 +90970,6 @@
       }
     },
     "tuningPresets.bass-drop-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -91772,7 +91107,6 @@
       }
     },
     "tuningPresets.bass-full-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -91910,7 +91244,6 @@
       }
     },
     "tuningPresets.bass-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -92048,7 +91381,6 @@
       }
     },
     "tuningPresets.bass-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -92186,7 +91518,6 @@
       }
     },
     "tuningPresets.cavaquinho-alt-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -92324,7 +91655,6 @@
       }
     },
     "tuningPresets.cavaquinho-portuguese": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -92462,7 +91792,6 @@
       }
     },
     "tuningPresets.cavaquinho-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -92600,7 +91929,6 @@
       }
     },
     "tuningPresets.cello-drop-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -92738,7 +92066,6 @@
       }
     },
     "tuningPresets.cello-solo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -92876,7 +92203,6 @@
       }
     },
     "tuningPresets.cello-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93014,7 +92340,6 @@
       }
     },
     "tuningPresets.chromatic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93152,7 +92477,6 @@
       }
     },
     "tuningPresets.double-bass-5-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93290,7 +92614,6 @@
       }
     },
     "tuningPresets.double-bass-solo": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93428,7 +92751,6 @@
       }
     },
     "tuningPresets.double-bass-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93566,7 +92888,6 @@
       }
     },
     "tuningPresets.guitar-12-dadgad": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93704,7 +93025,6 @@
       }
     },
     "tuningPresets.guitar-12-drop-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93842,7 +93162,6 @@
       }
     },
     "tuningPresets.guitar-12-full-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -93980,7 +93299,6 @@
       }
     },
     "tuningPresets.guitar-12-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -94118,7 +93436,6 @@
       }
     },
     "tuningPresets.guitar-12-open-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -94256,7 +93573,6 @@
       }
     },
     "tuningPresets.guitar-12-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -94394,7 +93710,6 @@
       }
     },
     "tuningPresets.guitar-7-drop-a": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -94532,7 +93847,6 @@
       }
     },
     "tuningPresets.guitar-7-drop-ab": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -94670,7 +93984,6 @@
       }
     },
     "tuningPresets.guitar-7-drop-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -94808,7 +94121,6 @@
       }
     },
     "tuningPresets.guitar-7-full-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -94946,7 +94258,6 @@
       }
     },
     "tuningPresets.guitar-7-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -95084,7 +94395,6 @@
       }
     },
     "tuningPresets.guitar-7-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -95222,7 +94532,6 @@
       }
     },
     "tuningPresets.guitar-8-drop-e": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -95360,7 +94669,6 @@
       }
     },
     "tuningPresets.guitar-8-drop-eb": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -95498,7 +94806,6 @@
       }
     },
     "tuningPresets.guitar-8-e-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -95636,7 +94943,6 @@
       }
     },
     "tuningPresets.guitar-8-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -95774,7 +95080,6 @@
       }
     },
     "tuningPresets.guitar-8-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -95912,7 +95217,6 @@
       }
     },
     "tuningPresets.guitar-a-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -96050,7 +95354,6 @@
       }
     },
     "tuningPresets.guitar-all-fourths": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -96188,7 +95491,6 @@
       }
     },
     "tuningPresets.guitar-b-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -96326,7 +95628,6 @@
       }
     },
     "tuningPresets.guitar-c-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -96464,7 +95765,6 @@
       }
     },
     "tuningPresets.guitar-cs-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -96602,7 +95902,6 @@
       }
     },
     "tuningPresets.guitar-dadgad": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -96740,7 +96039,6 @@
       }
     },
     "tuningPresets.guitar-double-drop-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -96878,7 +96176,6 @@
       }
     },
     "tuningPresets.guitar-drop-a": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97016,7 +96313,6 @@
       }
     },
     "tuningPresets.guitar-drop-as": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97154,7 +96450,6 @@
       }
     },
     "tuningPresets.guitar-drop-b": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97292,7 +96587,6 @@
       }
     },
     "tuningPresets.guitar-drop-c": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97430,7 +96724,6 @@
       }
     },
     "tuningPresets.guitar-drop-cs": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97568,7 +96861,6 @@
       }
     },
     "tuningPresets.guitar-drop-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97706,7 +96998,6 @@
       }
     },
     "tuningPresets.guitar-facgce": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97844,7 +97135,6 @@
       }
     },
     "tuningPresets.guitar-full-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -97982,7 +97272,6 @@
       }
     },
     "tuningPresets.guitar-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -98120,7 +97409,6 @@
       }
     },
     "tuningPresets.guitar-nashville": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -98258,7 +97546,6 @@
       }
     },
     "tuningPresets.guitar-new-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -98396,7 +97683,6 @@
       }
     },
     "tuningPresets.guitar-open-a": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -98534,7 +97820,6 @@
       }
     },
     "tuningPresets.guitar-open-a2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -98672,7 +97957,6 @@
       }
     },
     "tuningPresets.guitar-open-am": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -98810,7 +98094,6 @@
       }
     },
     "tuningPresets.guitar-open-c": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -98948,7 +98231,6 @@
       }
     },
     "tuningPresets.guitar-open-c2": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -99086,7 +98368,6 @@
       }
     },
     "tuningPresets.guitar-open-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -99224,7 +98505,6 @@
       }
     },
     "tuningPresets.guitar-open-dm": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -99362,7 +98642,6 @@
       }
     },
     "tuningPresets.guitar-open-e": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -99500,7 +98779,6 @@
       }
     },
     "tuningPresets.guitar-open-em": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -99638,7 +98916,6 @@
       }
     },
     "tuningPresets.guitar-open-f": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -99776,7 +99053,6 @@
       }
     },
     "tuningPresets.guitar-open-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -99914,7 +99190,6 @@
       }
     },
     "tuningPresets.guitar-orkney": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -100052,7 +99327,6 @@
       }
     },
     "tuningPresets.guitar-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -100190,7 +99464,6 @@
       }
     },
     "tuningPresets.mandolin-8-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -100328,7 +99601,6 @@
       }
     },
     "tuningPresets.mandolin-cross-a": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -100466,7 +99738,6 @@
       }
     },
     "tuningPresets.mandolin-gdad": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -100604,7 +99875,6 @@
       }
     },
     "tuningPresets.mandolin-open-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -100742,7 +100012,6 @@
       }
     },
     "tuningPresets.mandolin-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -100880,7 +100149,6 @@
       }
     },
     "tuningPresets.ukulele-baritone": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101018,7 +100286,6 @@
       }
     },
     "tuningPresets.ukulele-canadian": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101156,7 +100423,6 @@
       }
     },
     "tuningPresets.ukulele-d-tuning": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101294,7 +100560,6 @@
       }
     },
     "tuningPresets.ukulele-half-step-down": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101432,7 +100697,6 @@
       }
     },
     "tuningPresets.ukulele-low-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101570,7 +100834,6 @@
       }
     },
     "tuningPresets.ukulele-open-c": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101708,7 +100971,6 @@
       }
     },
     "tuningPresets.ukulele-slack-key": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101846,7 +101108,6 @@
       }
     },
     "tuningPresets.ukulele-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -101984,7 +101245,6 @@
       }
     },
     "tuningPresets.viola-cross-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -102122,7 +101382,6 @@
       }
     },
     "tuningPresets.viola-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -102260,7 +101519,6 @@
       }
     },
     "tuningPresets.violin-cajun": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -102398,7 +101656,6 @@
       }
     },
     "tuningPresets.violin-calico": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -102536,7 +101793,6 @@
       }
     },
     "tuningPresets.violin-cross-a": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -102674,7 +101930,6 @@
       }
     },
     "tuningPresets.violin-cross-g": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -102812,7 +102067,6 @@
       }
     },
     "tuningPresets.violin-old-time-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -102950,7 +102204,6 @@
       }
     },
     "tuningPresets.violin-open-d": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -103088,7 +102341,6 @@
       }
     },
     "tuningPresets.violin-standard": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -103226,7 +102478,6 @@
       }
     },
     "tuningVariants.12-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -103364,7 +102615,6 @@
       }
     },
     "tuningVariants.3-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -103502,7 +102752,6 @@
       }
     },
     "tuningVariants.4-course": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -103640,7 +102889,6 @@
       }
     },
     "tuningVariants.4-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -103778,7 +103026,6 @@
       }
     },
     "tuningVariants.5-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -103916,7 +103163,6 @@
       }
     },
     "tuningVariants.6-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -104054,7 +103300,6 @@
       }
     },
     "tuningVariants.7-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -104192,7 +103437,6 @@
       }
     },
     "tuningVariants.8-string": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -104330,7 +103574,6 @@
       }
     },
     "tuningVariants.cello": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -104468,7 +103711,6 @@
       }
     },
     "tuningVariants.chromatic": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -104606,7 +103848,6 @@
       }
     },
     "tuningVariants.double-bass": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -104744,7 +103985,6 @@
       }
     },
     "tuningVariants.viola": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -104882,7 +104122,6 @@
       }
     },
     "tuningVariants.violin": {
-      "comment": "spina i18n_sha256:8b6c2737160287d74bfb171a7381c18e60a0bbef6aacc275fe6992e113e359ca",
       "extractionState": "manual",
       "localizations": {
         "ar": {

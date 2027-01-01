@@ -1,5 +1,5 @@
 schema_version = 1
-spina_version = "0.5.0"
+spina_version = "0.8.0"
 app_name = "tonus"
 archetype = "inproc"
 platforms = ["macos", "ios", "android", "windows", "linux", "web"]

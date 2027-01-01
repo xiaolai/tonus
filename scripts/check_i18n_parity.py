@@ -338,9 +338,26 @@ def check_contract_and_generated(root: pathlib.Path) -> tuple[list[str], int, in
     if apple_scene_rtl_count < 2:
         errors.append(f"apple TonusApp.swift: expected RTL override on BOTH MenuBarExtra and Settings scenes (found {apple_scene_rtl_count})")
 
-    def check_gen_val(platform: str, code: str, key: str, val: str, is_android: bool = False) -> None:
+    def check_gen_val(
+        platform: str,
+        code: str,
+        key: str,
+        val: str,
+        is_android: bool = False,
+        is_windows: bool = False,
+    ) -> None:
         if not val.strip():
             errors.append(f"{platform} {code}.{key}: empty generated value")
+            return
+        if is_windows:
+            # Spina 0.8.0+ emits .NET composite format placeholders ({0}, {1}, ...) and literal % in .resw.
+            win_ph = re.findall(r"\{[0-9]+\}", val)
+            stripped = re.sub(r"\{[0-9]+\}", "", val)
+            if "{" in stripped or "}" in stripped:
+                errors.append(f"{platform} {code}.{key}: invalid generated brace placeholder in {val!r}")
+            exp_win = [f"{{{i}}}" for i in range(len([t for t in en_ph_map[key] if t != "%%"]))]
+            if win_ph != exp_win:
+                errors.append(f"{platform} {code}.{key}: placeholder mismatch {win_ph} != {exp_win}")
             return
         # Android XML escapes % -> % or positional %1$d; check exact token list via parse_placeholders.
         ph, bad = parse_placeholders(val)
@@ -442,7 +459,7 @@ def check_contract_and_generated(root: pathlib.Path) -> tuple[list[str], int, in
                     f"extra={len(set(found_win) - win_expected_names)}"
                 )
             for name in sorted(win_expected_names & set(found_win.keys())):
-                check_gen_val("windows", code, win_name_to_key[name], found_win[name])
+                check_gen_val("windows", code, win_name_to_key[name], found_win[name], is_windows=True)
 
     return errors, len(EXPECTED_LOCALES), len(en_keys)
 
