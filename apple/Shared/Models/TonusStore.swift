@@ -341,7 +341,7 @@ public final class TonusStore {
     public func syncEngine() { audioEngine.updateRuntime(runtimeParams()); updateMixAction(mixParams()); audioEngine.updateMetronome(metroParams()); audioEngine.updateMetronomeAdvanced(metroAdvancedParams()); audioEngine.debugRecorder.updateContext(currentDebugContext()); saveState() }
 
     // MARK: - Seam 1: Capo FSM
-    public func effectiveMidi(for str: TuningStringDef) -> Int32 { str.midi + Int32(tunerCapoFret) }
+    public func effectiveMidi(for str: TuningStringDef) -> Int32 { str.midi + Int32(tunerCapoFret > 0 ? tunerCapoFret : ((capoDetectMode && capoEstimate.state == .detected) ? capoEstimate.estimatedCapo : 0)) }
     public func setCapoFret(_ fret: UInt8) { selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil; runKernel("set_capo_fret", ["fret": Int(fret)]) }
     public func applyTunerCapo(_ k: UInt8, syncChords: Bool = true) { if syncChords { selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil }; runKernel("apply_tuner_capo", ["fret": Int(k), "sync_chords": syncChords]) }
     private func clearCapoDetectState() {
@@ -381,7 +381,7 @@ public final class TonusStore {
         return MenuBarPitchSummary(noteLabel: v.note, cents: v.cents, centsLabel: v.centsLabel, centsNorm: v.centsNorm, hzLabel: v.hzLabel, hasSignal: v.hasSignal, inTune: v.inTune)
     }
     public func runtimeParams() -> TonusRuntimeParams {
-        let midis = currentPreset?.strings.map { effectiveMidi(for: $0) } ?? chordInstrument.openMidis.map { $0 + Int32(tunerCapoFret) }
+        let midis = currentPreset?.strings.map { $0.midi + Int32(tunerCapoFret) } ?? chordInstrument.openMidis.map { $0 + Int32(tunerCapoFret) }
         return snap.runtimeParams(stringMidis: midis, instrument: currentPreset?.instrumentKind ?? .guitar, routeIsSpeaker: TonusAudioEngine.currentRouteIsSpeaker())
     }
     public func selectPreset(_ preset: TuningPresetModel) { let prev = chordInstrument; runKernel("select_preset", ["preset_id": preset.id]); if chordInstrument != prev { selectedPracticeCapoVoicing = nil; selectedPracticeCapoOpenMidis = nil } }

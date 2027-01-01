@@ -4146,6 +4146,35 @@ final class TonusAppTests: XCTestCase {
         )
     }
 
+    func testEffectiveMidiShiftsDisplayOnlyForAutoDetectedCapoWithoutDoubleShiftingRuntimeParams() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("tonus-capo-shift-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let store = TonusStore(stateFileURL: dir.appendingPathComponent("state.json"))
+        store.selectPreset(store.presets.first { $0.id == "guitar-standard" }!)
+        store.tunerCapoFret = 0
+        store.capoDetectMode = true
+        store.capoEstimate = TonusCapoEstimateSnapshot(
+            state: .detected,
+            estimatedCapo: 2,
+            runnerUpCapo: 0,
+            matchedCount: 6,
+            unmatchedCount: 0,
+            observationCount: 6,
+            activeMode: true,
+            huberMeanCc: 0,
+            margin: 2,
+            matchedStringMask: 0x3f,
+            distinguishingStringMask: 0
+        )
+
+        let b3 = store.currentPreset!.strings[4]
+        XCTAssertEqual(b3.midi, 59)
+        XCTAssertEqual(store.effectiveMidi(for: b3), 61)
+        XCTAssertEqual(store.runtimeParams().stringMidis[4], 59)
+    }
+
     #if os(macOS)
     func testMacAppDelegateMainWindowPredicate() {
         final class TestMainWindow: NSWindow {

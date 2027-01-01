@@ -124,7 +124,7 @@ const state = {
   accidental: "auto" as "auto" | "sharps" | "flats",
   soundEnabled: true,
   hapticsEnabled: true,
-  chimeBlankMs: 900,
+  chimeBlankMs: 0,
   presetId: "guitar-standard",
   selectedStringIdx: 0,
   autoMode: true,
@@ -1184,7 +1184,7 @@ async function playReferenceTone(midi: number, preview = false): Promise<void> {
 }
 
 function supportsSmartTuning(preset: TuningPreset | undefined): boolean {
-  return !!preset && ["guitar", "bass", "ukulele"].includes(preset.instrument)
+  return !!preset && preset.instrument !== "chromatic"
     && preset.strings.length >= 3 && preset.strings.length <= 12
     && new Set(preset.strings.map((s) => s.midi)).size >= 3;
 }

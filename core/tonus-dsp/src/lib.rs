@@ -72,14 +72,14 @@ mod tests {
         p.set_config(RuntimeConfig {
             sound_enabled: true,
             route_is_speaker: true,
-            chime_blank_ms: 500,
+            chime_blank_ms: 900,
             ..RuntimeConfig::default()
         });
         let mut block = [0.0f32; 1024];
         let mut phase = 0.0f64;
         let mut saw_chime = false;
-        let mut saw_blank = false;
-        for _ in 0..45 {
+        let mut blank_blocks = 0usize;
+        for _ in 0..80 {
             for s in block.iter_mut() {
                 *s = (0.3 * (2.0 * std::f64::consts::PI * phase).sin()
                     + 0.25 * (4.0 * std::f64::consts::PI * phase).sin()
@@ -88,10 +88,10 @@ mod tests {
             }
             let f = p.process_block(&block, None);
             if f.chime_triggered { saw_chime = true; }
-            if f.mic_blank_active { saw_blank = true; }
+            if f.mic_blank_active { blank_blocks += 1; }
         }
         assert!(saw_chime, "expected in-tune chime to trigger once");
-        assert!(saw_blank, "expected speaker route to arm mic blanking window");
+        assert!(blank_blocks >= 35, "expected ~900 ms speaker blanking (~42 blocks), got {blank_blocks}");
     }
 
     #[test]

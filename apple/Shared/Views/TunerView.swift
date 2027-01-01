@@ -397,6 +397,12 @@ public struct CapoPopoverView: View {
         max(1, store.currentPreset?.strings.count ?? 6)
     }
 
+    private var supportsAutoCapo: Bool {
+        guard let preset = store.currentPreset, preset.headstockType != "none" else { return false }
+        let n = preset.strings.count
+        return n >= 3 && n <= 12 && Set(preset.strings.map(\.midi)).count >= 3
+    }
+
     private var estimate: TonusCapoEstimateSnapshot {
         store.capoEstimate
     }
@@ -407,7 +413,7 @@ public struct CapoPopoverView: View {
                 Text(store.t("tuner", "capoLabel", fallback: "Capo"))
                     .font(.headline)
                 Spacer(minLength: TonusMetrics.spaceXS)
-                if !isChromatic {
+                if supportsAutoCapo {
                     Toggle(store.t("tuner", "capoDetectToggle", fallback: "Detect"), isOn: Binding(
                         get: { store.capoDetectMode },
                         set: { store.setCapoDetectMode($0) }
@@ -495,7 +501,7 @@ public struct CapoPopoverView: View {
             RoundedRectangle(cornerRadius: TonusMetrics.radiusSM, style: .continuous)
                 .strokeBorder(store.palette.borderSubtle, lineWidth: TonusMetrics.hairline)
             VStack(alignment: .leading, spacing: TonusMetrics.spaceXS) {
-                if !isChromatic {
+                if supportsAutoCapo {
                     progressDotsRow
                 }
                 statusBody
@@ -540,6 +546,11 @@ public struct CapoPopoverView: View {
     private var statusBody: some View {
         if isChromatic {
             Text(store.t("tuner", "capoChromaticHint", fallback: "Auto detection requires a stringed instrument preset."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if !supportsAutoCapo {
+            Text(store.t("tuner", "capoDistinctPitchesHint", fallback: "Auto detection requires at least 3 distinct string pitches."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

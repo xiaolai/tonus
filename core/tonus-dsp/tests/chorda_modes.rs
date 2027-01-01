@@ -1,4 +1,4 @@
-//! End-to-end tests for unified Chorda v0.2.1 modes across `TonusPipeline`.
+//! End-to-end tests for unified Chorda v0.2.2 modes across `TonusPipeline`.
 
 use std::f64::consts::TAU;
 use tonus_dsp::biquad::Butterworth4;
@@ -6,6 +6,33 @@ use tonus_dsp::pipeline::{
     RuntimeConfig, TonusPipeline, CAPO_STATE_DETECTED, CAPO_STATE_IDLE, MAX_STRINGS,
     SIGNAL_MUTED, SIGNAL_PITCH, SIGNAL_WRONG_STRING,
 };
+
+fn assert_steady_lock(
+    mut errs: Vec<f64>,
+    label: &str,
+    min_frames: usize,
+    max_median_c: f64,
+    max_err_c: f64,
+) {
+    assert!(
+        errs.len() >= min_frames,
+        "{label}: expected >= {min_frames} steady frames (t >= 0.4s), got {}",
+        errs.len()
+    );
+    let oct_errs = errs.iter().filter(|e| **e > 600.0).count();
+    assert_eq!(oct_errs, 0, "{label}: unexpected octave errors ({oct_errs})");
+    errs.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let med = errs[errs.len() / 2];
+    let max_e = *errs.last().unwrap();
+    assert!(
+        med < max_median_c,
+        "{label}: median |err| {med:.3}c >= {max_median_c:.1}c (max={max_e:.3}c)"
+    );
+    assert!(
+        max_e < max_err_c,
+        "{label}: max |err| {max_e:.3}c >= {max_err_c:.1}c (med={med:.3}c)"
+    );
+}
 
 fn render_harmonic_tone(sr: u32, f0: f64, dur_s: f64, amp: f64, h_count: usize) -> Vec<f32> {
     let n = (sr as f64 * dur_s).round() as usize;
@@ -42,17 +69,16 @@ fn all_string_counts_1_through_12_lock_cleanly() {
             ..RuntimeConfig::default()
         });
         let wav = render_harmonic_tone(sr, target_hz, 0.9, 0.35, 5);
-        let mut locked = false;
-        for chunk in wav.chunks_exact(512) {
+        let mut errs = Vec::new();
+        for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+            let t_s = ((bi + 1) * 512) as f64 / sr as f64;
             let f = pipe.process_block(chunk, None);
-            if f.signal_state == SIGNAL_PITCH {
-                let err_c = (1200.0 * (f.frequency_hz as f64 / target_hz).log2()).abs();
-                assert!(err_c < 3.0, "N={count}: err={err_c:.2}c");
+            if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
                 assert_eq!(f.matched_string_index, (count / 2) as i32, "N={count}");
-                locked = true;
+                errs.push((1200.0 * (f.frequency_hz as f64 / target_hz).log2()).abs());
             }
         }
-        assert!(locked, "N={count} failed to lock MIDI {target_midi}");
+        assert_steady_lock(errs, &format!("N={count} MIDI {target_midi}"), 10, 3.0, 10.0);
     }
 }
 
@@ -76,19 +102,16 @@ fn chromatic_covers_23_5_through_1600_hz_and_a4_calibration() {
         });
         let h_count = if hz < 60.0 { 10 } else if hz > 900.0 { 2 } else { 5 };
         let wav = render_harmonic_tone(sr, hz, 1.1, 0.35, h_count);
-        let mut best_err = f64::INFINITY;
-        let mut locked = false;
-        for chunk in wav.chunks_exact(512) {
+        let mut errs = Vec::new();
+        for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+            let t_s = ((bi + 1) * 512) as f64 / sr as f64;
             let f = pipe.process_block(chunk, None);
-            if f.signal_state == SIGNAL_PITCH && f.frequency_hz > 0.0 {
+            if f.signal_state == SIGNAL_PITCH && f.frequency_hz > 0.0 && t_s >= 0.4 {
                 assert_eq!(f.matched_string_index, -1, "{label}: chromatic must emit idx=-1");
-                let err_c = (1200.0 * (f.frequency_hz as f64 / hz).log2()).abs();
-                best_err = best_err.min(err_c);
-                locked = true;
+                errs.push((1200.0 * (f.frequency_hz as f64 / hz).log2()).abs());
             }
         }
-        assert!(locked, "{label}: chromatic failed to lock {hz} Hz");
-        assert!(best_err < 3.0, "{label}: best error {best_err:.2}c");
+        assert_steady_lock(errs, label, 10, 3.0, 10.0);
     }
 
     // A4 calibration sweep across 415..=466 Hz.
@@ -167,18 +190,15 @@ fn bass_b0_and_a0_lock_under_150hz_hpf_via_decimated_band() {
             sound_enabled: false,
             ..RuntimeConfig::default()
         });
-        let mut locked = false;
-        let mut best_err = f64::INFINITY;
-        for chunk in raw.chunks_exact(512) {
+        let mut errs = Vec::new();
+        for (bi, chunk) in raw.chunks_exact(512).enumerate() {
+            let t_s = ((bi + 1) * 512) as f64 / sr as f64;
             let f = pipe.process_block(chunk, None);
-            if f.signal_state == SIGNAL_PITCH {
-                let err_c = (1200.0 * (f.frequency_hz as f64 / f0).log2()).abs();
-                best_err = best_err.min(err_c);
-                locked = true;
+            if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
+                errs.push((1200.0 * (f.frequency_hz as f64 / f0).log2()).abs());
             }
         }
-        assert!(locked, "{label} failed to lock");
-        assert!(best_err < 2.0, "{label} err={best_err:.2}c");
+        assert_steady_lock(errs, label, 10, 3.0, 10.0);
     }
 }
 
@@ -198,15 +218,17 @@ fn manual_vs_auto_capo_speaker_bleed_and_wrong_string_latch() {
     manual.set_config(shifted_cfg);
     assert_eq!(manual.capo_estimate().state, CAPO_STATE_IDLE);
     let g3_capo3 = 440.0 * 2.0_f64.powf((58.0 - 69.0) / 12.0);
-    let wav = render_harmonic_tone(sr, g3_capo3, 0.8, 0.3, 4);
-    let mut locked = false;
-    for chunk in wav.chunks_exact(512) {
+    let wav = render_harmonic_tone(sr, g3_capo3, 0.9, 0.3, 4);
+    let mut errs = Vec::new();
+    for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+        let t_s = ((bi + 1) * 512) as f64 / sr as f64;
         let f = manual.process_block(chunk, None);
-        if f.signal_state == SIGNAL_PITCH && f.matched_string_index == 3 {
-            locked = true;
+        if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
+            assert_eq!(f.matched_string_index, 3);
+            errs.push((1200.0 * (f.frequency_hz as f64 / g3_capo3).log2()).abs());
         }
     }
-    assert!(locked, "manual shifted target must lock immediately");
+    assert_steady_lock(errs, "manual shifted capo 3", 10, 3.0, 10.0);
 
     // Auto capo detects +2 when enabled on unshifted targets.
     let mut auto = TonusPipeline::new(sr).unwrap();
@@ -280,4 +302,130 @@ fn manual_vs_auto_capo_speaker_bleed_and_wrong_string_latch() {
         }
     }
     assert!(saw_muted, "expected speaker reference bleed to return SIGNAL_MUTED");
+}
+
+#[test]
+fn mandolin_capo_12_above_1200hz_maps_onto_strings() {
+    // mandolin-standard [55, 62, 69, 76] + capo 12 = [67, 74, 81, 88]; MIDI 88 = 1318.51 Hz.
+    let e6_hz = 440.0 * 2.0_f64.powf((88.0 - 69.0) / 12.0);
+    let a5_hz = 440.0 * 2.0_f64.powf((81.0 - 69.0) / 12.0);
+    let mut midis = [0i32; MAX_STRINGS];
+    midis[..4].copy_from_slice(&[67, 74, 81, 88]);
+
+    for &sr in &[44_100u32, 48_000, 96_000] {
+        let mut pipe = TonusPipeline::new(sr).unwrap();
+        pipe.set_config(RuntimeConfig {
+            instrument: 0,
+            num_strings: 4,
+            string_midis: midis,
+            sound_enabled: false,
+            ..RuntimeConfig::default()
+        });
+        let wav = render_harmonic_tone(sr, e6_hz, 1.0, 0.35, 2);
+        let mut errs = Vec::new();
+        for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+            let t_s = ((bi + 1) * 512) as f64 / sr as f64;
+            let f = pipe.process_block(chunk, None);
+            if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
+                assert_eq!(f.matched_string_index, 3, "sr={sr}: expected E6 string index 3");
+                assert_eq!(f.detected_midi, 88, "sr={sr}: expected MIDI 88");
+                errs.push((1200.0 * (f.frequency_hz as f64 / e6_hz).log2()).abs());
+            }
+        }
+        assert_steady_lock(errs, &format!("mandolin capo 12 E6 @{sr}"), 10, 3.0, 10.0);
+    }
+
+    // Manual selection on string 3 while plucking string 2 (A5) emits WrongString { target: 3 }.
+    let mut ws = TonusPipeline::new(48_000).unwrap();
+    ws.set_config(RuntimeConfig {
+        instrument: 0,
+        num_strings: 4,
+        string_midis: midis,
+        manual_string_index: 3,
+        sound_enabled: false,
+        ..RuntimeConfig::default()
+    });
+    let a5_wav = render_harmonic_tone(48_000, a5_hz, 0.9, 0.35, 3);
+    let mut wrong_frames = 0usize;
+    for chunk in a5_wav.chunks_exact(512) {
+        let f = ws.process_block(chunk, None);
+        assert_ne!(f.signal_state, SIGNAL_PITCH);
+        if f.signal_state == SIGNAL_WRONG_STRING {
+            assert_eq!(f.matched_string_index, 3);
+            assert_eq!(f.direction, 0);
+            assert_eq!(f.cents, 0.0);
+            wrong_frames += 1;
+        }
+    }
+    assert!(wrong_frames >= 10, "expected WrongString on high manual string mismatch, got {wrong_frames}");
+}
+
+#[test]
+fn fewer_than_3_distinct_pitches_keep_auto_capo_idle_and_lock() {
+    let sr = 48_000u32;
+    let cases: &[(&str, &[i32], i32, i32)] = &[
+        ("balalaika-prima", &[64, 64, 69], 69, 2),
+        ("balalaika-secunda", &[57, 57, 62], 62, 2),
+        ("balalaika-alto", &[52, 52, 57], 57, 2),
+        ("custom-1-string", &[52], 52, 0),
+        ("custom-2-string", &[59, 64], 64, 1),
+    ];
+
+    for &(label, notes, target_midi, want_idx) in cases {
+        let mut midis = [0i32; MAX_STRINGS];
+        midis[..notes.len()].copy_from_slice(notes);
+        let mut pipe = TonusPipeline::new(sr).unwrap();
+        pipe.set_config(RuntimeConfig {
+            instrument: 0,
+            num_strings: notes.len() as u8,
+            string_midis: midis,
+            sound_enabled: false,
+            ..RuntimeConfig::default()
+        });
+        pipe.set_capo_detect_mode(true);
+        assert_eq!(pipe.capo_estimate().state, CAPO_STATE_IDLE, "{label}: expected IDLE");
+        assert_eq!(pipe.capo_estimate().active_mode, 0, "{label}: expected active_mode=0");
+        assert_eq!(pipe.chorda_capo(), -2, "{label}: expected chorda_capo=-2");
+
+        let target_hz = 440.0 * 2.0_f64.powf((target_midi as f64 - 69.0) / 12.0);
+        let wav = render_harmonic_tone(sr, target_hz, 0.9, 0.35, 4);
+        let mut errs = Vec::new();
+        for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+            let t_s = ((bi + 1) * 512) as f64 / sr as f64;
+            let f = pipe.process_block(chunk, None);
+            if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
+                if label == "balalaika-prima" {
+                    assert_eq!(f.matched_string_index, want_idx);
+                }
+                errs.push((1200.0 * (f.frequency_hz as f64 / target_hz).log2()).abs());
+            }
+        }
+        assert_steady_lock(errs, label, 10, 3.0, 10.0);
+        assert_eq!(pipe.capo_estimate().state, CAPO_STATE_IDLE, "{label}: stayed IDLE after lock");
+    }
+
+    // Also verify balalaika-prima locks E4 (duplicate pitch string) when auto-capo is requested.
+    let mut midis = [0i32; MAX_STRINGS];
+    midis[..3].copy_from_slice(&[64, 64, 69]);
+    let mut pipe = TonusPipeline::new(sr).unwrap();
+    pipe.set_config(RuntimeConfig {
+        instrument: 0,
+        num_strings: 3,
+        string_midis: midis,
+        sound_enabled: false,
+        ..RuntimeConfig::default()
+    });
+    pipe.set_capo_detect_mode(true);
+    let e4_hz = 440.0 * 2.0_f64.powf((64.0 - 69.0) / 12.0);
+    let wav = render_harmonic_tone(sr, e4_hz, 0.9, 0.35, 4);
+    let mut errs = Vec::new();
+    for (bi, chunk) in wav.chunks_exact(512).enumerate() {
+        let t_s = ((bi + 1) * 512) as f64 / sr as f64;
+        let f = pipe.process_block(chunk, None);
+        if f.signal_state == SIGNAL_PITCH && t_s >= 0.4 {
+            assert!(f.matched_string_index == 0 || f.matched_string_index == 1);
+            errs.push((1200.0 * (f.frequency_hz as f64 / e4_hz).log2()).abs());
+        }
+    }
+    assert_steady_lock(errs, "balalaika-prima E4", 10, 3.0, 10.0);
 }

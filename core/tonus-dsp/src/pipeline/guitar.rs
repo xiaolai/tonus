@@ -46,6 +46,37 @@ macro_rules! for_strings {
     };
 }
 
+#[inline]
+fn distinct_midis(midis: &[i32]) -> usize {
+    let mut unique = 0usize;
+    for (i, &m) in midis.iter().enumerate() {
+        if !midis[..i].contains(&m) {
+            unique += 1;
+        }
+    }
+    unique
+}
+
+/// Shared Auto Capo eligibility predicate: non-chromatic, 3..=12 strings,
+/// and at least 3 distinct integer MIDI pitches.
+#[inline]
+pub(super) fn supports_auto_capo(cfg: &RuntimeConfig) -> bool {
+    let n = (cfg.num_strings as usize).min(MAX_STRINGS);
+    cfg.instrument != 3
+        && (3..=MAX_STRINGS).contains(&n)
+        && distinct_midis(&cfg.string_midis[..n]) >= 3
+}
+
+/// Return true when any configured target pitch exceeds Chorda's 1200 Hz ceiling
+/// (with margin for flat/sharp tuning around the peak).
+#[inline]
+fn has_high_target_above_chorda_cap(cfg: &RuntimeConfig) -> bool {
+    let n = (cfg.num_strings as usize).min(MAX_STRINGS);
+    cfg.string_midis[..n]
+        .iter()
+        .any(|&m| midi_to_hz(m, cfg.a4_milli_hz, cfg.temperament) > 1160.0)
+}
+
 impl TunerEngine {
     pub(super) fn new_for_config(
         cfg: &RuntimeConfig,
@@ -54,15 +85,21 @@ impl TunerEngine {
         use_bass_band: bool,
     ) -> Self {
         let n = (cfg.num_strings as usize).min(MAX_STRINGS);
-        if cfg.instrument == 3 || n == 0 {
+        // Note: `auto_capo == true` on presets whose capoed pitch exceeds 1200 Hz
+        // remains capped by chorda v0.2.2 (1200 Hz).
+        let effective_auto_capo = auto_capo && supports_auto_capo(cfg);
+        if cfg.instrument == 3
+            || n == 0
+            || (!effective_auto_capo && has_high_target_above_chorda_cap(cfg))
+        {
             return TunerEngine::Chromatic(Chromatic::new(floor));
         }
-        if !auto_capo && cfg.instrument == 0 && n == 6 && !use_bass_band {
+        if !effective_auto_capo && cfg.instrument == 0 && n == 6 && !use_bass_band {
             return TunerEngine::Guitar6Fixed(Tracker::new(floor));
         }
         macro_rules! build {
             ($variant:ident) => {
-                TunerEngine::$variant(if auto_capo {
+                TunerEngine::$variant(if effective_auto_capo {
                     AutoTuner::new(floor)
                 } else {
                     AutoTuner::new_fixed(floor)
@@ -92,10 +129,14 @@ impl TunerEngine {
         use_bass_band: bool,
     ) -> bool {
         let n = (cfg.num_strings as usize).min(MAX_STRINGS);
-        if cfg.instrument == 3 || n == 0 {
+        let effective_auto_capo = auto_capo && supports_auto_capo(cfg);
+        if cfg.instrument == 3
+            || n == 0
+            || (!effective_auto_capo && has_high_target_above_chorda_cap(cfg))
+        {
             return matches!(self, TunerEngine::Chromatic(_));
         }
-        if !auto_capo && cfg.instrument == 0 && n == 6 && !use_bass_band {
+        if !effective_auto_capo && cfg.instrument == 0 && n == 6 && !use_bass_band {
             return matches!(self, TunerEngine::Guitar6Fixed(_));
         }
         let count = match self {
@@ -113,7 +154,7 @@ impl TunerEngine {
             TunerEngine::Strings11(_) => 11,
             TunerEngine::Strings12(_) => 12,
         };
-        count == n && self.is_auto_capo() == auto_capo
+        count == n && self.is_auto_capo() == effective_auto_capo
     }
 
     pub(super) fn is_chromatic(&self) -> bool {
@@ -520,17 +561,21 @@ impl TonusPipeline {
         self.reset_lock();
     }
 
-    /// Return `-2` when auto-capo is disabled, `-1` while awaiting confirmation,
-    /// or `0..=12` when a capo offset is confirmed.
+    /// Return `-2` when auto-capo is disabled or ineligible, `-1` while awaiting
+    /// confirmation, or `0..=12` when a capo offset is confirmed.
     pub fn chorda_capo(&self) -> i32 {
-        if self.engine.is_chromatic() || !self.engine.is_auto_capo() {
+        if !self.capo_detect_mode
+            || !supports_auto_capo(&self.cfg)
+            || self.engine.is_chromatic()
+            || !self.engine.is_auto_capo()
+        {
             return -2;
         }
         self.engine.detected_capo().map_or(-1, i32::from)
     }
 
     pub fn chorda_string_cents(&self, index: usize) -> Option<f64> {
-        if !self.engine.is_auto_capo() {
+        if !self.engine.is_auto_capo() || !supports_auto_capo(&self.cfg) {
             return None;
         }
         self.engine.string_cents(index)
@@ -539,8 +584,11 @@ impl TonusPipeline {
     /// Return the latest zero-alloc Auto Capo estimate mapped from Chorda's `CapoStatus`.
     #[inline]
     pub fn capo_estimate(&self) -> CapoEstimate {
-        let n = (self.cfg.num_strings as usize).min(MAX_STRINGS);
-        if !self.capo_detect_mode || self.engine.is_chromatic() || n < 3 || !self.engine.is_auto_capo() {
+        if !self.capo_detect_mode
+            || !supports_auto_capo(&self.cfg)
+            || self.engine.is_chromatic()
+            || !self.engine.is_auto_capo()
+        {
             return CapoEstimate {
                 state: CAPO_STATE_IDLE,
                 active_mode: 0,
@@ -603,7 +651,7 @@ impl TonusPipeline {
         let cfg = self.cfg;
         let prior = self.chorda_capo();
         let is_chromatic = self.engine.is_chromatic();
-        let auto_capo = self.engine.is_auto_capo();
+        let auto_capo = self.engine.is_auto_capo() && supports_auto_capo(&cfg);
         let is_guitar6_fixed = matches!(self.engine, TunerEngine::Guitar6Fixed(_));
         let n = (cfg.num_strings as usize).min(MAX_STRINGS);
         let mut targets = [0.0; MAX_STRINGS];
@@ -843,7 +891,7 @@ impl TonusPipeline {
         self.b_ema_valid = next_b_valid;
         hz *= stretch_factor;
 
-        let (idx, target, midi) = if is_chromatic {
+        let (idx, target, midi) = if is_chromatic && (cfg.instrument == 3 || n == 0) {
             let midi = (69.0 + 12.0 * (hz / a4_hz).log2()).round() as i32;
             let target = midi_to_hz(midi, cfg.a4_milli_hz, cfg.temperament);
             cents = 1200.0 * (hz / target).log2();
@@ -855,6 +903,65 @@ impl TonusPipeline {
                 2
             };
             (-1, target, midi)
+        } else if is_chromatic {
+            // High-pitch fixed presets (e.g. mandolin capo 12 > 1160 Hz) route
+            // through Chromatic (full 23.5..=1600 Hz band) and map back onto targets[..n].
+            let midi = (69.0 + 12.0 * (hz / a4_hz).log2()).round() as i32;
+            let mapped = if let Some(m) = manual {
+                let c_m = (1200.0 * (hz / targets[m]).log2()).abs();
+                let other_hit = (0..n)
+                    .any(|i| i != m && (1200.0 * (hz / targets[i]).log2()).abs() <= 90.0);
+                if c_m > 230.0 && other_hit {
+                    let conf = if self.last_raw_confidence > 0.0 {
+                        self.last_raw_confidence
+                    } else {
+                        0.85
+                    };
+                    self.reset_lock();
+                    self.last_raw_hz = hz as f32;
+                    self.last_raw_confidence = conf;
+                    self.last_matched_idx = m as i32;
+                    self.last_target_hz = targets[m] as f32;
+                    self.last_midi = midi;
+                    self.last_signal_state = SIGNAL_WRONG_STRING;
+                    self.last_gate_state = 12;
+                    self.last_reject_reason = 0;
+                    self.emitted = EmittedDecision::WrongString {
+                        target_idx: m as i32,
+                        target_hz: targets[m] as f32,
+                        detected_hz: hz as f32,
+                        detected_midi: midi,
+                        confidence: conf,
+                    };
+                    return false;
+                }
+                m
+            } else {
+                let mut best = (0usize, f64::INFINITY);
+                for (i, &t) in targets[..n].iter().enumerate() {
+                    let dc = (1200.0 * (hz / t).log2()).abs();
+                    if dc < best.1 {
+                        best = (i, dc);
+                    }
+                }
+                if best.1 > 260.0 {
+                    self.last_gate_state = 10;
+                    self.last_reject_reason = 10;
+                    self.commit_identifying();
+                    return false;
+                }
+                best.0
+            };
+            let target = targets[mapped];
+            cents = 1200.0 * (hz / target).log2();
+            dir = if cents.abs() <= tol_cents {
+                3
+            } else if cents < 0.0 {
+                1
+            } else {
+                2
+            };
+            (mapped as i32, target, midi)
         } else {
             let target = targets[eff_index];
             let midi = (69.0 + 12.0 * (hz / a4_hz).log2()).round() as i32;
@@ -917,12 +1024,9 @@ impl TonusPipeline {
         {
             self.set_string_chimed(idx, true);
             self.synth.trigger_chime();
-            // Spectral rejection is active by default; arm deaf blanking only for
-            // explicit non-default speaker isolation intervals requested by clients.
-            if cfg.route_is_speaker
-                && cfg.chime_blank_ms > 0
-                && cfg.chime_blank_ms != RuntimeConfig::default().chime_blank_ms
-            {
+            // Spectral rejection is active by default (chime_blank_ms = 0); arm
+            // deaf blanking whenever speaker clients explicitly request > 0 ms.
+            if cfg.route_is_speaker && cfg.chime_blank_ms > 0 {
                 self.blank_rem_us = cfg.chime_blank_ms as u64 * 1000;
             }
             self.chime_cooldown_rem_us = 1_500_000;

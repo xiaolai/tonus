@@ -200,7 +200,7 @@ impl Default for RuntimeConfig {
         Self {
             a4_milli_hz: 440_000,
             tolerance_centi_cents: 400,
-            chime_blank_ms: 900,
+            chime_blank_ms: 0,
             noise_gate_rms: 0.0040,
             manual_string_index: -1,
             instrument: 0,
