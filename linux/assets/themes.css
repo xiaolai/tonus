@@ -1,3 +1,14 @@
+/* Spacing & radius tokens dropped from spina-tokens.generated.css in Spina 0.8.0 */
+:root {
+  --tonus-space-xxs: 2px;
+  --tonus-space-xs: 4px;
+  --tonus-space-md: 12px;
+  --tonus-space-xl: 20px;
+  --tonus-radius-xs: 6px;
+  --tonus-radius-sm: 10px;
+  --tonus-radius-md: 14px;
+}
+
 window.tonus-theme-emerald, window.tonus-theme-emerald .tonus-pane { background-color: @tonus_emerald_bg; color: @tonus_emerald_fg; }
 window.tonus-theme-emerald headerbar { background-color: @tonus_emerald_surface; color: @tonus_emerald_fg; border-bottom: 1px solid @tonus_emerald_border; /* faber-allow: semantic-separator */ }
 window.tonus-theme-emerald .navigation-sidebar { background-color: @tonus_emerald_surface; color: @tonus_emerald_fg; }
