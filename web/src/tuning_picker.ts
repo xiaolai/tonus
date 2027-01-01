@@ -726,7 +726,7 @@ export function buildTuningPickerDialogHtml(params: {
         ${ed.error ? `<div class="tonus-custom-error" role="alert">${escHtml(ed.error)}</div>` : ""}
         <label class="tonus-custom-field">
           <span>${escHtml(t("customTuning", "nameLabel", "Name"))}</span>
-          <input type="text" class="tonus-input" id="custom-name-input" maxlength="${MAX_CUSTOM_NAME_LEN}" value="${escHtml(ed.name)}" placeholder="${escHtml(t("customTuning", "namePlaceholder", "e.g. Open Dsus4"))}" />
+          <input type="text" class="tonus-input" id="custom-name-input" maxlength="${MAX_CUSTOM_NAME_LEN}" value="${escHtml(ed.name)}" />
         </label>
         <div class="tonus-custom-meta-grid">
           <label class="tonus-custom-field">
@@ -877,7 +877,7 @@ export function buildTuningPickerDialogHtml(params: {
         </div>
         ${picker.level === "families" ? `
           <div class="tonus-picker-search-wrap">
-            <input type="search" class="tonus-input" id="picker-search-input" value="${escHtml(picker.searchQuery)}" placeholder="${escHtml(t("tuningPicker", "searchPlaceholder", "Search instruments, tunings, or notes…"))}" />
+            <input type="search" class="tonus-input" id="picker-search-input" value="${escHtml(picker.searchQuery)}" />
           </div>
         ` : ""}
         <div class="tonus-picker-body">${bodyHtml}</div>

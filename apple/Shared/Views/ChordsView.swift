@@ -856,6 +856,12 @@ public struct ChordsView: View {
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
 
+                        let starLabel = String(
+                            format: starred
+                                ? store.t("chords", "unstarChord", fallback: "Unstar %@")
+                                : store.t("chords", "starChord", fallback: "Star %@"),
+                            item.symbol
+                        )
                         Button {
                             store.toggleStarredChord(rootPC: item.rootPC, quality: item.quality, bassPC: item.bassPC)
                         } label: {
@@ -866,24 +872,10 @@ public struct ChordsView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(starLabel)
+                        .help(starLabel)
                         .padding(.top, TonusMetrics.spaceSM)
                         .padding(.trailing, TonusMetrics.spaceXS)
-                        .help(
-                            String(
-                                format: starred
-                                    ? store.t("chords", "unstarChord", fallback: "Unstar %@")
-                                    : store.t("chords", "starChord", fallback: "Star %@"),
-                                item.symbol
-                            )
-                        )
-                        .accessibilityLabel(
-                            String(
-                                format: starred
-                                    ? store.t("chords", "unstarChord", fallback: "Unstar %@")
-                                    : store.t("chords", "starChord", fallback: "Star %@"),
-                                item.symbol
-                            )
-                        )
                     }
                 }
             }

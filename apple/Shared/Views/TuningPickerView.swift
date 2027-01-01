@@ -356,6 +356,7 @@ private struct FamilyTuningsView: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel(store.localizedCategoryName(section.category))
                             .help(store.localizedCategoryName(section.category))
                             .accessibilityIdentifier("tuning-group-\(familyId)-\(section.category)")
                         }
@@ -443,6 +444,7 @@ private struct FamilyTuningsView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(store.localizedCategoryName(section.category))
                         .help(store.localizedCategoryName(section.category))
                         .accessibilityIdentifier("tuning-group-\(familyId)-\(section.category)")
                         if isExp {

@@ -2084,6 +2084,9 @@ function wireTuningPickerEvents(main: HTMLElement, _activePreset: TuningPreset |
     render();
   });
   const searchEl = document.getElementById("picker-search-input") as HTMLInputElement | null;
+  if (searchEl) {
+    searchEl.placeholder = t("tuningPicker", "searchPlaceholder", "Search instruments, tunings, or notes…");
+  }
   searchEl?.addEventListener("input", () => {
     pickerState.searchQuery = searchEl.value;
     const pos = searchEl.selectionStart ?? searchEl.value.length;
@@ -2174,6 +2177,9 @@ function wireTuningPickerEvents(main: HTMLElement, _activePreset: TuningPreset |
   const ed = pickerState.editor;
   if (pickerState.level === "custom_editor" && ed) {
     const nameInput = document.getElementById("custom-name-input") as HTMLInputElement | null;
+    if (nameInput) {
+      nameInput.placeholder = t("customTuning", "namePlaceholder", "e.g. Open Dsus4");
+    }
     nameInput?.addEventListener("input", () => {
       ed.name = nameInput.value;
       ed.error = undefined;
