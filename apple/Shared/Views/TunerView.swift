@@ -104,12 +104,15 @@ public struct TunerView: View {
     #endif
 
     private var topBarRow: some View {
-        ViewThatFits(in: .horizontal) {
+        let showCapo = store.currentPreset?.headstockType != "none"
+        return ViewThatFits(in: .horizontal) {
             HStack(spacing: TonusMetrics.spaceMD) {
                 presetPickerButton
                     .fixedSize(horizontal: true, vertical: false)
-                capoControlButton
-                    .fixedSize(horizontal: true, vertical: false)
+                if showCapo {
+                    capoControlButton
+                        .fixedSize(horizontal: true, vertical: false)
+                }
                 Spacer(minLength: TonusMetrics.spaceSM)
                 materialPicker
                     .fixedSize(horizontal: true, vertical: false)
@@ -118,15 +121,19 @@ public struct TunerView: View {
                 HStack(spacing: TonusMetrics.spaceSM) {
                     presetPickerButton
                         .fixedSize(horizontal: true, vertical: false)
-                    capoControlButton
-                        .fixedSize(horizontal: true, vertical: false)
+                    if showCapo {
+                        capoControlButton
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
                 }
                 materialPicker
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: TonusMetrics.spaceSM) {
                 presetPickerButton
-                capoControlButton
+                if showCapo {
+                    capoControlButton
+                }
                 materialPicker
             }
             .frame(maxWidth: .infinity, alignment: .leading)

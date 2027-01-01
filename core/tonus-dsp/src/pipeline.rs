@@ -157,7 +157,7 @@ fn effective_band_bounds(profile: AcousticProfile, cfg: &RuntimeConfig) -> (f64,
         return (profile.min_freq_hz.max(68.0), profile.max_freq_hz, 28.0, false);
     }
     if cfg.instrument == 1 && min_midi >= 23 && max_midi <= 43 {
-        return (profile.min_freq_hz, profile.max_freq_hz, 22.0, true);
+        return (profile.min_freq_hz, profile.max_freq_hz, 22.0, min_midi < 28);
     }
     if cfg.instrument == 2 && min_midi >= 55 && max_midi <= 72 {
         return (profile.min_freq_hz, profile.max_freq_hz, 120.0, false);
@@ -171,7 +171,7 @@ fn effective_band_bounds(profile: AcousticProfile, cfg: &RuntimeConfig) -> (f64,
     let eff_min_hz = (lo_hz * 0.65).clamp(23.5, base_min_cap);
     let eff_max_hz = (hi_hz * 1.45).max(profile.max_freq_hz).min(1600.0);
     let eff_hp_hz = (eff_min_hz * 0.75).clamp(18.0, 110.0);
-    let use_bass_band = max_midi <= 50;
+    let use_bass_band = min_midi < 28 && max_midi <= 50;
     (eff_min_hz, eff_max_hz, eff_hp_hz, use_bass_band)
 }
 
@@ -350,6 +350,11 @@ pub struct TonusPipeline {
     last_best_score: f32,
     last_n_harmonics: u8,
     last_chime_mask_active: bool,
+    // Minimal stack-only acoustic guard state (0-alloc)
+    prelock_hz: f64,
+    prelock_accum_us: u64,
+    b_ema: f64,
+    b_ema_valid: bool,
     // Route-aware in-graph crosstalk / self-echo suppression telemetry (0-alloc)
     ref_tail_rem_us: u64,
     ref_chord_tail_rem_us: u64,
@@ -380,7 +385,7 @@ impl TonusPipeline {
         let (hann_bass, norm_bass) = make_hann_window(BASS_WIN_N);
         let (hann_bass_init, norm_bass_init) = make_hann_window(BASS_INIT_WIN_N);
         Ok(Self {
-            engine: TunerEngine::new_for_config(&cfg, init_floor, false),
+            engine: TunerEngine::new_for_config(&cfg, init_floor, false, eff_use_bass_band),
             capo_detect_mode: false,
             sample_rate,
             cfg,
@@ -460,6 +465,10 @@ impl TonusPipeline {
             last_best_score: 0.0,
             last_n_harmonics: 0,
             last_chime_mask_active: false,
+            prelock_hz: 0.0,
+            prelock_accum_us: 0,
+            b_ema: 0.0,
+            b_ema_valid: false,
             ref_tail_rem_us: 0,
             ref_chord_tail_rem_us: 0,
             click_tail_rem_us: 0,
@@ -480,8 +489,8 @@ impl TonusPipeline {
             raw_confidence: self.last_raw_confidence,
             env_fast_rms: self.env_fast_sq.max(0.0).sqrt() as f32,
             env_slow_rms: self.env_slow_sq.max(0.0).sqrt() as f32,
-            noise_floor_rms: self.noise_floor_rms,
-            inharmonicity_b: 0.0,
+            noise_floor_rms: self.engine.noise_floor_rms(),
+            inharmonicity_b: if self.b_ema_valid { self.b_ema as f32 } else { 0.0 },
             gate_state: self.last_gate_state,
             reject_reason: self.last_reject_reason,
             hop_ran: self.last_hop_ran as u8,
@@ -513,20 +522,27 @@ impl TonusPipeline {
         let tuning_changed = capo_tuning_changed
             || cfg.tolerance_centi_cents != self.cfg.tolerance_centi_cents;
         let manual_changed = cfg.manual_string_index != self.cfg.manual_string_index;
-        let variant_changed = !self.engine.matches_config(&cfg);
+        let variant_changed = !self.engine.matches_config(&cfg, self.capo_detect_mode, new_use_bass);
         self.cfg = cfg;
         self.profile = new_profile;
         self.eff_min_freq_hz = new_min_freq;
         self.eff_high_pass_hz = new_hp_hz;
         self.eff_use_bass_band = new_use_bass;
         if variant_changed {
-            self.engine = TunerEngine::new_for_config(&self.cfg, self.noise_floor_rms, self.capo_detect_mode);
+            self.engine = TunerEngine::new_for_config(
+                &self.cfg,
+                self.noise_floor_rms,
+                self.capo_detect_mode,
+                self.eff_use_bass_band,
+            );
             self.blank_rem_us = 0;
             self.chimed_mask = 0;
+            self.clear_acoustic_guards();
             self.reset_lock();
         } else if capo_tuning_changed && self.engine.is_chromatic() {
-            self.engine.release_if_chromatic();
+            self.engine.release();
             self.chimed_mask = 0;
+            self.clear_acoustic_guards();
             self.reset_lock();
         } else if tuning_changed || manual_changed {
             if tuning_changed {
@@ -534,6 +550,7 @@ impl TonusPipeline {
                 self.already_chimed = false;
                 self.out_of_tune_accum_us = 0;
             }
+            self.clear_acoustic_guards();
             self.reset_lock();
         }
         if profile_changed || hpf_changed || band_changed {
@@ -751,7 +768,8 @@ impl TonusPipeline {
     /// Re-acquire fresh pitch evidence after speaker chime blanking ends while keeping
     /// `chimed_mask` and `chime_cooldown_rem_us` intact so the chime never double-rings.
     fn reset_after_blanking(&mut self) {
-        self.engine.release_if_chromatic();
+        self.engine.release();
+        self.clear_acoustic_guards();
         self.has_lock = false;
         self.last_matched_idx = -1;
         self.last_dir = 0;
@@ -1177,7 +1195,7 @@ impl TonusPipeline {
             let e_sum: f64 = self.full_scratch.iter().map(|&v| (v as f64) * (v as f64)).sum();
             (e_sum / self.full_scratch.len() as f64).sqrt()
         };
-        let chime = self.chorda_hop(df, win_rms, ref_env, hop_dt_us);
+        let chime = self.chorda_hop(eff_sr, bass_win_len, df, win_rms, ref_env, hop_dt_us);
         if is_blanked {
             self.last_gate_state = 2;
             self.last_reject_reason = 2;
