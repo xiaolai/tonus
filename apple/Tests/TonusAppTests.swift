@@ -3979,6 +3979,81 @@ final class TonusAppTests: XCTestCase {
         XCTAssertTrue(TonusAudioEngine.shouldRestartForOutputDeviceChange(wasRunning: true, activeID: 0, currentID: 20))
     }
 
+    func testCanDeallocateRTStateRequiresFullTeardown() {
+        XCTAssertTrue(TonusAudioEngine.canDeallocateRTState(
+            tapRemoved: true,
+            nodeDetached: true,
+            engineStopped: true,
+            engineIsRunning: false
+        ))
+        XCTAssertFalse(TonusAudioEngine.canDeallocateRTState(
+            tapRemoved: false,
+            nodeDetached: true,
+            engineStopped: true,
+            engineIsRunning: false
+        ))
+        XCTAssertFalse(TonusAudioEngine.canDeallocateRTState(
+            tapRemoved: true,
+            nodeDetached: false,
+            engineStopped: true,
+            engineIsRunning: false
+        ))
+        XCTAssertFalse(TonusAudioEngine.canDeallocateRTState(
+            tapRemoved: true,
+            nodeDetached: true,
+            engineStopped: false,
+            engineIsRunning: false
+        ))
+        XCTAssertFalse(TonusAudioEngine.canDeallocateRTState(
+            tapRemoved: true,
+            nodeDetached: true,
+            engineStopped: true,
+            engineIsRunning: true
+        ))
+    }
+
+    func testShouldSuppressStaleConfigChangeAndTrainerReplayCommands() {
+        XCTAssertTrue(TonusAudioEngine.shouldSuppressStaleConfigChange(
+            isRunning: true,
+            activeID: 42,
+            currentID: 42,
+            nowNs: 100,
+            suppressUntilNs: 200
+        ))
+        XCTAssertFalse(TonusAudioEngine.shouldSuppressStaleConfigChange(
+            isRunning: false,
+            activeID: 42,
+            currentID: 42,
+            nowNs: 100,
+            suppressUntilNs: 200
+        ))
+        XCTAssertFalse(TonusAudioEngine.shouldSuppressStaleConfigChange(
+            isRunning: true,
+            activeID: 42,
+            currentID: 99,
+            nowNs: 100,
+            suppressUntilNs: 200
+        ))
+        XCTAssertFalse(TonusAudioEngine.shouldSuppressStaleConfigChange(
+            isRunning: true,
+            activeID: 0,
+            currentID: 0,
+            nowNs: 100,
+            suppressUntilNs: 200
+        ))
+        XCTAssertFalse(TonusAudioEngine.shouldSuppressStaleConfigChange(
+            isRunning: true,
+            activeID: 42,
+            currentID: 42,
+            nowNs: 200,
+            suppressUntilNs: 200
+        ))
+
+        XCTAssertEqual(TonusAudioEngine.ActiveTrainerState.stopped.replayCommands, [])
+        XCTAssertEqual(TonusAudioEngine.ActiveTrainerState.running.replayCommands, [0])
+        XCTAssertEqual(TonusAudioEngine.ActiveTrainerState.paused.replayCommands, [0, 3])
+    }
+
     func testTonusAudioEngineErrorDescriptions() {
         XCTAssertEqual(
             TonusAudioEngineError.invalidOutputFormat.errorDescription,
