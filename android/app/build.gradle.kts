@@ -29,8 +29,8 @@ android {
         applicationId = "com.lixiaolai.tonus"
         minSdk = 28
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.1.0"
+        versionCode = 7
+        versionName = "1.2.0"
         ndk {
             abiFilters += tonusAbiFilters
         }
