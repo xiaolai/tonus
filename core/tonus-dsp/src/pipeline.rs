@@ -1,29 +1,26 @@
 //! Lock-free, zero-allocation real-time audio processing pipeline combining:
-//! - Dual-band analyzer (full-rate 44.1/48 kHz or ÷2 decimated 96→48 kHz + ~12 kHz decimated bass band for B0/A0)
-//! - DC blocker + gentle Butterworth HPF tuned to the active preset span
-//! - Unified Chorda pitch engine (`Chromatic` + `AutoTuner<1..=12>`)
+//! - `chorda::frontend::PcmFrontend` (5 Hz DC blocker, 28 Hz HPF, 96→48 kHz AA decimation,
+//!   adaptive 50/60 Hz notch, 2048/4096 10 ms Phase Vocoder, MPM/NSDF, fixed 2×-pad Bass FFT)
+//! - Unified Chorda v0.4.0 pitch engine (`Chromatic`, `Tracker`, `AutoTuner<1..=12>`)
+//! - `chorda::meter::DisplayMeter` (`PitchKalman` stabilizer + Schmitt hysteresis)
 //! - Proved rational `metronome_clock` + pre-allocated `TonusSynth`
 
 mod guitar;
 
-use crate::biquad::{BassDecimator, Biquad, Butterworth4, DcBlocker};
-use crate::fft::{make_hann_window, RealFft};
 use crate::metronome::{MetroAdvancedConfig, MetroConfig, MetroEvent, MetronomeClock};
 use crate::sequencer::{PatternSequencer, TrainerConfig, TrainerFrame};
 use crate::synth::{TonusSynth, MAX_VOICES};
+use chorda::frontend::{self, DcBlocker, HighPass2, PcmFrontend};
+use chorda::meter::{DisplayMeter, MeterConfig};
 use guitar::TunerEngine;
 use tonus_theory::pitch::{midi_to_freq_hz, Temperament};
 
 pub const MAX_STRINGS: usize = 12;
-pub const FULL_WIN_N: usize = 4096;
-pub const FULL_FFT_N: usize = 8192;
-pub const BASS_INIT_WIN_N: usize = 2048;
-pub const BASS_WIN_N: usize = 3072;
-pub const BASS_FFT_N: usize = 4096;
-const FULL_RING_CAP: usize = 8192;
-const BASS_RING_CAP: usize = 4096;
-const ANALYSIS_48K_CAP: usize = 8192;
-const CHIME_UNLATCH_HOLD_US: u64 = 180_000;
+pub const FULL_WIN_N: usize = frontend::WINDOW_LEN;
+pub const FULL_FFT_N: usize = frontend::FFT_LEN;
+pub const BASS_INIT_WIN_N: usize = frontend::WINDOW_LEN;
+pub const BASS_WIN_N: usize = frontend::WINDOW_LEN;
+pub const BASS_FFT_N: usize = frontend::FFT_LEN;
 
 pub const SIGNAL_IDLE: u8 = 0;
 pub const SIGNAL_SILENT: u8 = 1;
@@ -278,9 +275,52 @@ fn rms_to_db(rms: f32) -> f32 {
     if rms <= 1e-5 { -80.0 } else { (20.0 * rms.log10()).clamp(-80.0, 0.0) }
 }
 
+fn configure_frontend(
+    frontend: &mut PcmFrontend,
+    cfg: &RuntimeConfig,
+    auto_capo: bool,
+    eff_use_bass_band: bool,
+) {
+    let n = (cfg.num_strings as usize).min(MAX_STRINGS);
+    if cfg.instrument == 3 || n == 0 {
+        frontend.set_notch_skip(false, false);
+        frontend.set_use_bass_band(true);
+        return;
+    }
+    let mut targets = [0.0_f64; MAX_STRINGS];
+    let scale = if !auto_capo && cfg.capo_fret > 0 {
+        2.0_f64.powf(cfg.capo_fret.min(12) as f64 / 12.0)
+    } else {
+        1.0
+    };
+    let mut min_hz = f64::INFINITY;
+    let mut max_hz = 0.0_f64;
+    for (i, slot) in targets[..n].iter_mut().enumerate() {
+        let hz = midi_to_hz(cfg.string_midis[i], cfg.a4_milli_hz, cfg.temperament) * scale;
+        *slot = hz;
+        min_hz = min_hz.min(hz);
+        max_hz = max_hz.max(hz);
+    }
+    let force_bass = eff_use_bass_band || (!auto_capo && max_hz <= 350.0);
+    frontend.set_use_bass_band(force_bass);
+    if auto_capo {
+        frontend.set_targets_with_capo_range(&targets[..n], 12);
+    } else {
+        frontend.set_targets(&targets[..n]);
+    }
+}
+
+#[inline]
+fn stiffness_enabled(cfg: &RuntimeConfig) -> bool {
+    cfg.instrument == 1 || (cfg.instrument == 0 && cfg.string_material != 1)
+}
+
 /// Complete real-time DSP + metronome + synth pipeline with 0 heap allocations in `process_block`.
 pub struct TonusPipeline {
     engine: TunerEngine,
+    meter: DisplayMeter,
+    frontend: PcmFrontend,
+    stiffness: chorda::harmonics::StiffnessEstimator,
     capo_detect_mode: bool,
     sample_rate: u32,
     cfg: RuntimeConfig,
@@ -288,50 +328,25 @@ pub struct TonusPipeline {
     eff_min_freq_hz: f64,
     eff_high_pass_hz: f64,
     eff_use_bass_band: bool,
-    dc_blocker: DcBlocker,
-    hp: Biquad,
-    decimator: BassDecimator,
-    full_ring: Vec<f32>,
-    full_head: usize,
-    full_filled: usize,
-    full_scratch: Vec<f32>,
-    sr96_decim_lp: Butterworth4,
-    sr96_phase: usize,
-    ring_48k: Vec<f32>,
-    ring_48k_head: usize,
-    ring_48k_filled: usize,
-    bass_ring: Vec<f32>,
-    bass_head: usize,
-    bass_filled: usize,
-    bass_scratch: Vec<f32>,
-    fft_full: RealFft,
-    hann_full: Vec<f64>,
-    norm_full: f64,
-    fft_bass: RealFft,
-    hann_bass: Vec<f64>,
-    norm_bass: f64,
-    hann_bass_init: Vec<f64>,
-    norm_bass_init: f64,
-    psd_buf: [f64; 513],
+    env_dc: DcBlocker,
+    env_hp: HighPass2,
     metro: MetronomeClock,
     sequencer: PatternSequencer,
     synth: TonusSynth,
     metro_events: [MetroEvent; 32],
     // State machine timers (microseconds) & dt-invariant envelopes
     frame_index: u64,
-    hop_accum_frames: usize,
     alpha_fast: f64,
     alpha_slow: f64,
     env_fast_sq: f64,
     env_slow_sq: f64,
     noise_floor_rms: f32,
-    in_tune_accum_us: u64,
-    out_of_tune_accum_us: u64,
     lock_hold_us: u64,
-    chime_cooldown_rem_us: u64,
+    prelock_hold_us: u64,
+    prelock_idx: i32,
+    prelock_midi: i32,
+    prelock_cents: f64,
     blank_rem_us: u64,
-    already_chimed: bool,
-    chimed_mask: u16,
     last_dir: u64,
     last_matched_idx: i32,
     last_freq_hz: f32,
@@ -347,17 +362,13 @@ pub struct TonusPipeline {
     // Read-only diagnostic telemetry state (0-alloc)
     last_raw_hz: f32,
     last_raw_confidence: f32,
+    last_partial_spread_cents: f32,
     last_gate_state: u8,
     last_reject_reason: u8,
     last_hop_ran: bool,
     last_best_score: f32,
     last_n_harmonics: u8,
     last_chime_mask_active: bool,
-    // Minimal stack-only acoustic guard state (0-alloc)
-    prelock_hz: f64,
-    prelock_accum_us: u64,
-    b_ema: f64,
-    b_ema_valid: bool,
     // Route-aware in-graph crosstalk / self-echo suppression telemetry (0-alloc)
     ref_tail_rem_us: u64,
     ref_chord_tail_rem_us: u64,
@@ -382,13 +393,21 @@ impl TonusPipeline {
         let alpha_fast = 1.0 - (-1.0 / (sr_f * 0.006)).exp();
         let alpha_slow = 1.0 - (-1.0 / (sr_f * 0.045)).exp();
         let init_floor = 0.0012;
-        let mut decimator = BassDecimator::new(sample_rate);
-        decimator.set_hpf_hz(if eff_min_freq_hz < 32.0 { 16.0 } else { 22.0 });
-        let (hann_full, norm_full) = make_hann_window(FULL_WIN_N);
-        let (hann_bass, norm_bass) = make_hann_window(BASS_WIN_N);
-        let (hann_bass_init, norm_bass_init) = make_hann_window(BASS_INIT_WIN_N);
+        let mut frontend = PcmFrontend::new(sr_f);
+        configure_frontend(&mut frontend, &cfg, false, eff_use_bass_band);
+        let hop_dt_us = frontend.hop_dt_us();
+        let meter = DisplayMeter::new(MeterConfig {
+            hop_dt_us,
+            pin_zero_when_confirmed: false,
+            ..MeterConfig::default()
+        });
+        let mut stiffness = chorda::harmonics::StiffnessEstimator::new();
+        stiffness.set_enabled(stiffness_enabled(&cfg));
         Ok(Self {
             engine: TunerEngine::new_for_config(&cfg, init_floor, false, eff_use_bass_band),
+            meter,
+            frontend,
+            stiffness,
             capo_detect_mode: false,
             sample_rate,
             cfg,
@@ -396,31 +415,8 @@ impl TonusPipeline {
             eff_min_freq_hz,
             eff_high_pass_hz,
             eff_use_bass_band,
-            dc_blocker: DcBlocker::new(sr_f),
-            hp: Biquad::butterworth_hp2(sr_f, eff_high_pass_hz),
-            decimator,
-            full_ring: vec![0.0; FULL_RING_CAP],
-            full_head: 0,
-            full_filled: 0,
-            full_scratch: vec![0.0; FULL_WIN_N],
-            sr96_decim_lp: Butterworth4::lowpass(sr_f, 12_000.0),
-            sr96_phase: 0,
-            ring_48k: vec![0.0; if sample_rate == 96_000 { ANALYSIS_48K_CAP } else { 0 }],
-            ring_48k_head: 0,
-            ring_48k_filled: 0,
-            bass_ring: vec![0.0; BASS_RING_CAP],
-            bass_head: 0,
-            bass_filled: 0,
-            bass_scratch: vec![0.0; BASS_WIN_N],
-            fft_full: RealFft::new(FULL_FFT_N),
-            hann_full,
-            norm_full,
-            fft_bass: RealFft::new(BASS_FFT_N),
-            hann_bass,
-            norm_bass,
-            hann_bass_init,
-            norm_bass_init,
-            psd_buf: [0.0; 513],
+            env_dc: DcBlocker::new(sr_f),
+            env_hp: HighPass2::with_cutoff(sr_f, eff_high_pass_hz),
             metro: MetronomeClock::new(sample_rate),
             sequencer: PatternSequencer::new(),
             synth: TonusSynth::new(sample_rate),
@@ -435,19 +431,17 @@ impl TonusPipeline {
                 is_gap: false,
             }; 32],
             frame_index: 0,
-            hop_accum_frames: 0,
             alpha_fast,
             alpha_slow,
             env_fast_sq: 0.0,
             env_slow_sq: 0.0,
             noise_floor_rms: init_floor,
-            in_tune_accum_us: 0,
-            out_of_tune_accum_us: 0,
             lock_hold_us: 0,
-            chime_cooldown_rem_us: 0,
+            prelock_hold_us: 0,
+            prelock_idx: -1,
+            prelock_midi: 0,
+            prelock_cents: 0.0,
             blank_rem_us: 0,
-            already_chimed: false,
-            chimed_mask: 0,
             last_dir: 0,
             last_matched_idx: -1,
             last_freq_hz: 0.0,
@@ -462,16 +456,13 @@ impl TonusPipeline {
             emitted: EmittedDecision::Silent { signal_state: SIGNAL_SILENT },
             last_raw_hz: 0.0,
             last_raw_confidence: 0.0,
+            last_partial_spread_cents: 0.0,
             last_gate_state: 0,
             last_reject_reason: 0,
             last_hop_ran: false,
             last_best_score: 0.0,
             last_n_harmonics: 0,
             last_chime_mask_active: false,
-            prelock_hz: 0.0,
-            prelock_accum_us: 0,
-            b_ema: 0.0,
-            b_ema_valid: false,
             ref_tail_rem_us: 0,
             ref_chord_tail_rem_us: 0,
             click_tail_rem_us: 0,
@@ -493,13 +484,13 @@ impl TonusPipeline {
             env_fast_rms: self.env_fast_sq.max(0.0).sqrt() as f32,
             env_slow_rms: self.env_slow_sq.max(0.0).sqrt() as f32,
             noise_floor_rms: self.engine.noise_floor_rms(),
-            inharmonicity_b: if self.b_ema_valid { self.b_ema as f32 } else { 0.0 },
+            inharmonicity_b: self.stiffness.b_ema() as f32,
             gate_state: self.last_gate_state,
             reject_reason: self.last_reject_reason,
             hop_ran: self.last_hop_ran as u8,
             _pad0: 0,
             h1_hz: 0.0,
-            partial_spread_cents: 0.0,
+            partial_spread_cents: self.last_partial_spread_cents,
             flux: 0.0,
             best_score: self.last_best_score,
             n_harmonics: self.last_n_harmonics,
@@ -540,32 +531,31 @@ impl TonusPipeline {
                 self.eff_use_bass_band,
             );
             self.blank_rem_us = 0;
-            self.chimed_mask = 0;
-            self.clear_acoustic_guards();
+            self.meter.clear_tuned_mask();
             self.reset_lock();
         } else if capo_tuning_changed && self.engine.is_chromatic() {
             self.engine.release();
-            self.chimed_mask = 0;
-            self.clear_acoustic_guards();
+            self.meter.clear_tuned_mask();
             self.reset_lock();
         } else if tuning_changed || manual_changed {
             if tuning_changed {
-                self.chimed_mask = 0;
-                self.already_chimed = false;
-                self.out_of_tune_accum_us = 0;
+                self.meter.clear_tuned_mask();
             }
-            self.clear_acoustic_guards();
             self.reset_lock();
         }
+        if profile_changed || hpf_changed || band_changed || capo_tuning_changed || variant_changed {
+            self.stiffness.set_enabled(stiffness_enabled(&self.cfg));
+            self.stiffness.reset();
+            configure_frontend(
+                &mut self.frontend,
+                &self.cfg,
+                self.capo_detect_mode,
+                self.eff_use_bass_band,
+            );
+        }
         if profile_changed || hpf_changed || band_changed {
-            self.hp = Biquad::butterworth_hp2(self.sample_rate as f64, self.eff_high_pass_hz);
-            self.decimator.reset();
-            self.decimator.set_hpf_hz(if self.eff_min_freq_hz < 32.0 { 16.0 } else { 22.0 });
-            self.sr96_decim_lp.reset();
-            self.sr96_phase = 0;
-            self.full_filled = 0;
-            self.ring_48k_filled = 0;
-            self.bass_filled = 0;
+            self.env_hp = HighPass2::with_cutoff(self.sample_rate as f64, self.eff_high_pass_hz);
+            self.frontend.reset();
             self.reset_lock();
         }
     }
@@ -714,51 +704,17 @@ impl TonusPipeline {
         self.sequencer.snapshot(&self.synth)
     }
 
-    #[inline]
-    fn is_string_chimed(&self, idx: i32) -> bool {
-        if idx >= 0 && (idx as usize) < MAX_STRINGS {
-            (self.chimed_mask & (1u16 << (idx as u32))) != 0
-        } else {
-            self.already_chimed
-        }
-    }
-
-    #[inline]
-    fn set_string_chimed(&mut self, idx: i32, chimed: bool) {
-        if idx >= 0 && (idx as usize) < MAX_STRINGS {
-            let bit = 1u16 << (idx as u32);
-            if chimed {
-                self.chimed_mask |= bit;
-            } else {
-                self.chimed_mask &= !bit;
-            }
-        }
-        self.already_chimed = chimed;
-    }
-
-    fn commit_silent(&mut self, signal_state: u8) {
-        self.last_signal_state = signal_state;
-        self.last_decay_frozen = false;
-        self.emitted = EmittedDecision::Silent { signal_state };
-    }
-
-    fn commit_identifying(&mut self) {
-        self.in_tune_accum_us = 0;
-        self.already_chimed = false;
-        self.last_dir = 0;
-        self.last_decay_frozen = false;
-        self.last_signal_state = SIGNAL_IDENTIFYING;
-        self.emitted = EmittedDecision::Identifying;
-    }
-
     fn reset_lock(&mut self) {
+        self.meter.clear_lock();
+        self.stiffness.reset();
         self.has_lock = false;
         self.last_matched_idx = -1;
         self.last_dir = 0;
-        self.in_tune_accum_us = 0;
-        self.out_of_tune_accum_us = 0;
         self.lock_hold_us = 0;
-        self.already_chimed = false;
+        self.prelock_hold_us = 0;
+        self.prelock_idx = -1;
+        self.prelock_midi = 0;
+        self.prelock_cents = 0.0;
         self.last_freq_hz = 0.0;
         self.last_target_hz = 0.0;
         self.last_cents = 0.0;
@@ -766,18 +722,25 @@ impl TonusPipeline {
         self.last_midi = 0;
         self.last_signal_state = SIGNAL_SILENT;
         self.last_decay_frozen = false;
+        self.last_partial_spread_cents = 0.0;
         self.emitted = EmittedDecision::Silent { signal_state: SIGNAL_SILENT };
     }
 
     /// Re-acquire fresh pitch evidence after speaker chime blanking ends while keeping
-    /// `chimed_mask` and `chime_cooldown_rem_us` intact so the chime never double-rings.
+    /// `DisplayMeter`'s tuned completion mask and chime cooldown intact so the chime never double-rings.
     fn reset_after_blanking(&mut self) {
         self.engine.release();
-        self.clear_acoustic_guards();
+        self.frontend.reset();
+        self.meter.clear_lock();
+        self.stiffness.reset();
         self.has_lock = false;
         self.last_matched_idx = -1;
         self.last_dir = 0;
-        self.in_tune_accum_us = 0;
+        self.lock_hold_us = 0;
+        self.prelock_hold_us = 0;
+        self.prelock_idx = -1;
+        self.prelock_midi = 0;
+        self.prelock_cents = 0.0;
         self.last_freq_hz = 0.0;
         self.last_target_hz = 0.0;
         self.last_cents = 0.0;
@@ -785,18 +748,8 @@ impl TonusPipeline {
         self.last_midi = 0;
         self.last_signal_state = SIGNAL_SILENT;
         self.last_decay_frozen = false;
+        self.last_partial_spread_cents = 0.0;
         self.emitted = EmittedDecision::Silent { signal_state: SIGNAL_SILENT };
-    }
-
-    fn copy_ring_tail(ring: &[f32], head: usize, dst: &mut [f32]) {
-        let cap = ring.len();
-        let len = dst.len();
-        let start = (head + cap - len) % cap;
-        let first = (cap - start).min(len);
-        dst[..first].copy_from_slice(&ring[start..start + first]);
-        if first < len {
-            dst[first..].copy_from_slice(&ring[..len - first]);
-        }
     }
 
     fn build_frame_from_emitted(&self, chime_triggered: bool, is_blanked: bool, metro_flags: u8) -> TunerFrame {
@@ -1154,59 +1107,6 @@ impl TonusPipeline {
         false
     }
 
-    fn run_hop(&mut self, hop_dt_us: u64, is_blanked: bool) -> bool {
-        self.last_hop_ran = true;
-        self.ref_rms_ring[self.ref_rms_ring_idx] = self.ref_rms_hop_peak;
-        self.ref_rms_ring_idx = (self.ref_rms_ring_idx + 1) % self.ref_rms_ring.len();
-        self.ref_rms_hop_peak = self.synth.ref_bus_rms();
-        let ref_env = self.ref_rms_ring.iter().copied().fold(self.ref_rms_hop_peak, f32::max);
-
-        // Select analysis band: bass (~12 kHz decimated, 2.93 Hz/bin, 2048 -> 3072 samples)
-        // vs full (44.1/48 kHz or ÷2 decimated 96->48 kHz).
-        let use_bass = self.eff_use_bass_band;
-        let bass_win_len = if self.bass_filled >= BASS_WIN_N { BASS_WIN_N } else { BASS_INIT_WIN_N };
-        let (eff_sr, fft_n, ready) = if use_bass {
-            (self.decimator.effective_rate(), BASS_FFT_N, self.bass_filled >= BASS_INIT_WIN_N)
-        } else if self.sample_rate == 96_000 {
-            (48_000.0, FULL_FFT_N, self.ring_48k_filled >= FULL_WIN_N)
-        } else {
-            (self.sample_rate as f64, FULL_FFT_N, self.full_filled >= FULL_WIN_N)
-        };
-        if !ready {
-            self.last_gate_state = 7;
-            self.last_reject_reason = 7;
-            return false;
-        }
-        let df = eff_sr / (fft_n as f64);
-
-        let win_rms = if use_bass {
-            Self::copy_ring_tail(&self.bass_ring, self.bass_head, &mut self.bass_scratch);
-            let b_win = &self.bass_scratch[BASS_WIN_N - bass_win_len..];
-            if bass_win_len == BASS_INIT_WIN_N {
-                self.fft_bass.compute_hann_psd(b_win, &self.hann_bass_init, self.norm_bass_init, &mut self.psd_buf);
-            } else {
-                self.fft_bass.compute_hann_psd(b_win, &self.hann_bass, self.norm_bass, &mut self.psd_buf);
-            }
-            let e_sum: f64 = b_win.iter().map(|&v| (v as f64) * (v as f64)).sum();
-            (e_sum / b_win.len() as f64).sqrt()
-        } else {
-            if self.sample_rate == 96_000 {
-                Self::copy_ring_tail(&self.ring_48k, self.ring_48k_head, &mut self.full_scratch);
-            } else {
-                Self::copy_ring_tail(&self.full_ring, self.full_head, &mut self.full_scratch);
-            }
-            self.fft_full.compute_hann_psd(&self.full_scratch, &self.hann_full, self.norm_full, &mut self.psd_buf);
-            let e_sum: f64 = self.full_scratch.iter().map(|&v| (v as f64) * (v as f64)).sum();
-            (e_sum / self.full_scratch.len() as f64).sqrt()
-        };
-        let chime = self.chorda_hop(eff_sr, bass_win_len, df, win_rms, ref_env, hop_dt_us);
-        if is_blanked {
-            self.last_gate_state = 2;
-            self.last_reject_reason = 2;
-        }
-        chime
-    }
-
     fn build_synth_only_frame(&self, metro_flags: u8) -> TunerFrame {
         self.build_frame_from_emitted(false, self.blank_rem_us > 0, metro_flags)
     }
@@ -1264,12 +1164,9 @@ impl TonusPipeline {
         let n_frames = mic_in.len();
         let dt_us = ((n_frames as u128 * 1_000_000) / self.sample_rate as u128) as u64;
 
-        self.chime_cooldown_rem_us = self.chime_cooldown_rem_us.saturating_sub(dt_us);
         self.update_crosstalk_telemetry(dt_us);
         self.blank_rem_us = self.blank_rem_us.saturating_sub(dt_us);
 
-        let target_hop = ((self.sample_rate as usize) / 50).max(256);
-        let hop_dt_us = ((target_hop as u128 * 1_000_000) / self.sample_rate as u128) as u64;
         let is_blanked = self.blank_rem_us > 0;
         if self.was_blanked && !is_blanked {
             self.reset_after_blanking();
@@ -1278,41 +1175,84 @@ impl TonusPipeline {
         let mut chime_triggered = false;
 
         for &raw in mic_in {
-            let dc = self.dc_blocker.process_sample(raw);
-            let hp_s = self.hp.process_sample(dc);
-            let hp_d = hp_s as f64;
-            let sq = hp_d * hp_d;
+            let s = if raw.is_finite() { raw as f64 } else { 0.0 };
+            let dc = self.env_dc.process(s);
+            let hp_s = self.env_hp.process(dc);
+            let sq = hp_s * hp_s;
             self.env_fast_sq += self.alpha_fast * (sq - self.env_fast_sq);
             self.env_slow_sq += self.alpha_slow * (sq - self.env_slow_sq);
 
-            self.full_ring[self.full_head] = hp_s;
-            self.full_head = (self.full_head + 1) % FULL_RING_CAP;
-            if self.full_filled < FULL_RING_CAP { self.full_filled += 1; }
-            if self.sample_rate == 96_000 {
-                let aa = self.sr96_decim_lp.process_sample(hp_s);
-                self.sr96_phase += 1;
-                if self.sr96_phase >= 2 {
-                    self.sr96_phase = 0;
-                    self.ring_48k[self.ring_48k_head] = aa;
-                    self.ring_48k_head = (self.ring_48k_head + 1) % ANALYSIS_48K_CAP;
-                    if self.ring_48k_filled < ANALYSIS_48K_CAP { self.ring_48k_filled += 1; }
+            if let Some(frame) = self.frontend.push_sample(raw) {
+                if chime_triggered && self.blank_rem_us > 0 {
+                    continue;
                 }
-            }
-            if let Some(dec) = self.decimator.push(dc) {
-                self.bass_ring[self.bass_head] = dec;
-                self.bass_head = (self.bass_head + 1) % BASS_RING_CAP;
-                if self.bass_filled < BASS_RING_CAP { self.bass_filled += 1; }
-            }
-
-            self.hop_accum_frames += 1;
-            if self.hop_accum_frames >= target_hop {
-                self.hop_accum_frames = 0;
-                if self.run_hop(hop_dt_us, self.blank_rem_us > 0) {
+                let hop_dt_us = frame.hop_dt_us;
+                self.last_hop_ran = true;
+                self.ref_rms_ring[self.ref_rms_ring_idx] = self.ref_rms_hop_peak;
+                self.ref_rms_ring_idx = (self.ref_rms_ring_idx + 1) % self.ref_rms_ring.len();
+                self.ref_rms_hop_peak = self.synth.ref_bus_rms();
+                let ref_env = self
+                    .ref_rms_ring
+                    .iter()
+                    .copied()
+                    .fold(self.ref_rms_hop_peak, f32::max);
+                let chime = guitar::run_chorda_hop(
+                    frame,
+                    ref_env,
+                    hop_dt_us,
+                    self.cfg,
+                    self.capo_detect_mode,
+                    self.sample_rate,
+                    self.eff_use_bass_band,
+                    &mut self.engine,
+                    &mut self.meter,
+                    &mut self.stiffness,
+                    &mut self.synth,
+                    &mut self.sequencer,
+                    &mut self.noise_floor_rms,
+                    &mut self.lock_hold_us,
+                    &mut self.prelock_hold_us,
+                    &mut self.prelock_idx,
+                    &mut self.prelock_midi,
+                    &mut self.prelock_cents,
+                    &mut self.blank_rem_us,
+                    &mut self.last_dir,
+                    &mut self.last_matched_idx,
+                    &mut self.last_freq_hz,
+                    &mut self.last_target_hz,
+                    &mut self.last_cents,
+                    &mut self.last_confidence,
+                    &mut self.last_midi,
+                    &mut self.last_signal_state,
+                    &mut self.last_decay_frozen,
+                    &mut self.has_lock,
+                    &mut self.emitted,
+                    &mut self.last_raw_hz,
+                    &mut self.last_raw_confidence,
+                    &mut self.last_partial_spread_cents,
+                    &mut self.last_gate_state,
+                    &mut self.last_reject_reason,
+                    &mut self.last_best_score,
+                    &mut self.last_n_harmonics,
+                    &mut self.last_chime_mask_active,
+                    self.ref_tail_rem_us,
+                    self.ref_chord_tail_rem_us,
+                    &self.ref_tones_cache[..self.ref_tones_cache_len],
+                );
+                if chime {
                     chime_triggered = true;
+                }
+                if self.blank_rem_us > 0 {
+                    self.last_gate_state = 2;
+                    self.last_reject_reason = 2;
                 }
             }
         }
 
+        if !self.last_hop_ran && !self.has_lock {
+            self.last_gate_state = 7;
+            self.last_reject_reason = 7;
+        }
         if is_blanked {
             self.last_gate_state = 2;
             self.last_reject_reason = 2;
