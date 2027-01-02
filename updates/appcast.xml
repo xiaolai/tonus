@@ -5,13 +5,13 @@
     <link>https://github.com/xiaolai/tonus/releases</link>
     <description>The latest Tonus release.</description>
     <item>
-      <title>Tonus 1.1.0</title>
-      <link>https://github.com/xiaolai/tonus/releases/tag/v1.1.0</link>
-      <pubDate>Thu, 31 Dec 2026 09:26:05 GMT</pubDate>
-      <sparkle:version>6</sparkle:version>
-      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
-      <sparkle:releaseNotesLink>https://github.com/xiaolai/tonus/releases/tag/v1.1.0</sparkle:releaseNotesLink>
-      <enclosure url="https://github.com/xiaolai/tonus/releases/download/v1.1.0/Tonus-1.1.0.zip" length="7718615" type="application/octet-stream" sparkle:edSignature="4wFno/Ce/2uMQPIVoukL2YNVOA0MBxLE8e+AML/f2/Y/p8m8nMx9s5JVN8ZkxVnCSH6i40kj+06niPpNjz2RDw==" />
+      <title>Tonus 1.2.0</title>
+      <link>https://github.com/xiaolai/tonus/releases/tag/v1.2.0</link>
+      <pubDate>Sat, 02 Jan 2027 06:28:27 GMT</pubDate>
+      <sparkle:version>7</sparkle:version>
+      <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+      <sparkle:releaseNotesLink>https://github.com/xiaolai/tonus/releases/tag/v1.2.0</sparkle:releaseNotesLink>
+      <enclosure url="https://github.com/xiaolai/tonus/releases/download/v1.2.0/Tonus-1.2.0.zip" length="7779525" type="application/octet-stream" sparkle:edSignature="0EBxcUUZb9BUdnnEYPH5seTnHtVYic19dxBdEyirE++A/PMHG+pUeSti5/Vuh0RcyLzKPhynAtPF8/pS8pP/Aw==" />
     </item>
   </channel>
 </rss>
